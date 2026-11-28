@@ -56,8 +56,6 @@ def _overrides(command):
         (family, dataset)
         for family in [
             "within_session",
-            "within_dataset",
-            "multi_dataset",
             "sample_efficiency",
         ]
         for dataset in ["neuroprobev2", "kelesbyd2024", "berezutskayapippi2022"]
@@ -69,8 +67,6 @@ def test_family_shell_configs_compose_and_pass_runtime_contract(
 ):
     if family == "within_session":
         settings = dataset_pairings(dataset)
-    elif family in {"within_dataset", "multi_dataset"}:
-        settings = [{"MODEL": "popt"}]
     else:
         settings = [{}]
     lines = []
@@ -111,13 +107,8 @@ def test_family_shell_configs_compose_and_pass_runtime_contract(
             seen.add(signature)
             cfg = compose(config_name="config", overrides=overrides)
             validate_eval_config(cfg)
-            expected_cap = (
-                "auto" if family in {"within_dataset", "multi_dataset"} else None
-            )
-            assert cfg.dataset.max_train_samples_per_subject == expected_cap
-            assert cfg.dataset.decodable_subject_sessions_only == (
-                family in {"within_dataset", "multi_dataset"}
-            )
+            assert cfg.dataset.max_train_samples_per_subject is None
+            assert cfg.dataset.decodable_subject_sessions_only is False
             if cfg.model.name == "linear_baseline":
                 assert cfg.preprocessor.chain[4].device == cfg.model.device == "cpu"
                 assert (
@@ -139,7 +130,7 @@ def test_family_shell_configs_compose_and_pass_runtime_contract(
     assert not (tmp_path / "runs").exists()
 
 
-@pytest.mark.parametrize("rule", [None, "stft_or_htnet_500hz_val_mean0p60_v0.1.1"])
+@pytest.mark.parametrize("rule", [None, "stft_or_htnet_500hz_val_mean0p60_v0.2.0"])
 def test_population_filter_matches_manifest_and_dry_run_is_read_only(tmp_path, rule):
     args = _args(
         "--model",
@@ -147,14 +138,14 @@ def test_population_filter_matches_manifest_and_dry_run_is_read_only(tmp_path, r
         "--experiment",
         "decodable",
         "--regime",
-        "hold-in-session",
+        "within-session",
     )
     args.decodable_rule = rule
     args.output_root = tmp_path / "runs"
     population = json.loads(
         (
             launch.POPULATION_DIR
-            / "stft_or_htnet_500hz_val_mean0p60_v0.1.1/neuroprobev2.json"
+            / "stft_or_htnet_500hz_val_mean0p60_v0.2.0/neuroprobev2.json"
         ).read_text()
     )
     expected = {
@@ -247,7 +238,7 @@ def test_cli_requires_explicit_task_and_target(missing):
     assert exc.value.code == 2
 
 
-def test_transfer_preset_composes_with_packaged_manifest():
+def test_decodable_preset_composes_with_native_manifest():
     with initialize_config_dir(config_dir=str(CONF), version_base="1.1"):
         cfg = compose(
             config_name="config",
@@ -256,12 +247,12 @@ def test_transfer_preset_composes_with_packaged_manifest():
                 "model=popt",
                 "preprocessor=multi_stft_2048Hz",
                 "experiment=decodable",
-                "dataset.regime=hold-in-session",
+                "dataset.regime=within-session",
             ],
         )
     validate_eval_config(cfg)
     assert Path(cfg.paths.decodable_subject_sessions_dir) == (
-        launch.POPULATION_DIR / "stft_or_htnet_500hz_val_mean0p60_v0.1.1"
+        launch.POPULATION_DIR / "stft_or_htnet_500hz_val_mean0p60_v0.2.0"
     )
 
 
@@ -269,10 +260,11 @@ def test_empty_decodable_tasks_are_skipped(tmp_path):
     (tmp_path / "neuroprobev2.json").write_text(
         json.dumps(
             {
+                "temporal_protocol": "shared-temporal-v1",
                 "tasks": {
                     "onset": {"subject_sessions": []},
                     "speech": {"subject_sessions": ["sub1_sess1"]},
-                }
+                },
             }
         )
     )
@@ -282,7 +274,7 @@ def test_empty_decodable_tasks_are_skipped(tmp_path):
         "--experiment",
         "decodable",
         "--decodable-rule",
-        "stft_or_htnet_500hz_val_mean0p60_v0.1.1",
+        "stft_or_htnet_500hz_val_mean0p60_v0.2.0",
         "--decodable-dir",
         str(tmp_path),
         "--task",

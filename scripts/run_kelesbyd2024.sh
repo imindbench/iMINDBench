@@ -4,21 +4,21 @@ set -euo pipefail
 # Edit this file, then run: bash scripts/run_kelesbyd2024.sh
 # One model/input pairing across every task and subject/session listed below.
 # Configure checkpoints and model settings in YAML; see README.md.
+# Uses processed 1.2.0 and this release's temporal preprocessing.
+# EXPERIMENT=default evaluates All; decodable selects the fixed Main cohort.
 
 # ── Model and input settings ───────────────────────────────────────────────────
 # Valid combinations (names refer to YAML configs under imindbench/conf/):
-# MODEL              PREPROCESSOR                   EXPERIMENT
-# logistic/mlp/cnn   multi_stft_1000Hz              default
-# logistic/mlp/cnn   wav_hpf_robust_1000to500Hz     default
-# htnet_500Hz        wav_hpf_robust_1000to500Hz     default
-# popt (PopT-v2)     multi_stft_1000Hz              default
-# linear_baseline    stft_brainbert_1000Hz          default
-# barista            wav_barista_1000to2048Hz       default
-# diver              wav_diver_1000to500Hz          default
+# MODEL              PREPROCESSOR                                       EXPERIMENT
+# logistic/mlp/cnn    temporal_block_multi_stft_1000Hz                   default
+# logistic/mlp/cnn    temporal_block_wav_1000Hz                          default
+# htnet_500Hz         temporal_block_wav_1000Hz                          default
+# popt (PopT-v2)      temporal_block_multi_stft_1000Hz                   default
+# barista             temporal_block_barista_1000to2048Hz                default
+# diver               temporal_block_diver_1000to500Hz                   default
 MODEL=logistic
-PREPROCESSOR=multi_stft_1000Hz
-EXPERIMENT=default                  # default or decodable cohort mode.
-TRANSFER_EXPERIMENT=decodable      # Transfer preset: Main cohort and sample cap.
+PREPROCESSOR=temporal_block_multi_stft_1000Hz
+EXPERIMENT=default                  # default (All) or decodable (Main).
 
 # ── Paths, tasks and subject/session pairs ─────────────────────────────────────
 DATASET=kelesbyd2024
@@ -41,12 +41,8 @@ TARGETS=(
   sub62_sess2
 )
 
-# Uncomment optional commands below; comment out within-session to run only those.
-# Transfer blocks require MODEL=popt and its multi-STFT PREPROCESSOR;
-# they use TRANSFER_EXPERIMENT instead of EXPERIMENT.
-
 # ── Within-session ────────────────────────────────────────────────────────────
-# Runs the selected pairing for all listed tasks/targets, without a cohort filter.
+# Runs the selected pairing and cohort across the listed tasks/targets.
 python -m imindbench.launch \
   --dataset "$DATASET" \
   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
@@ -54,26 +50,3 @@ python -m imindbench.launch \
   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
   --experiment "$EXPERIMENT" \
   --output-group within_session
-
-# ── Within-dataset ─────────────────────────────────────────────────────────────
-# Optional PopT-v2 experiment on the validation-selected Main cohort.
-# The preset applies an automatic per-subject/session training-sample cap.
-# python -m imindbench.launch \
-#   --dataset "$DATASET" \
-#   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
-#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
-#   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
-#   --experiment "$TRANSFER_EXPERIMENT" \
-#   --regime hold-in-session \
-#   --output-group within_dataset
-
-# ── Multi-dataset ──────────────────────────────────────────────────────────────
-# Optional PopT-v2 experiment: Main cohort, training across all three datasets.
-# The preset applies the same automatic training-sample cap across sources.
-# python -m imindbench.launch \
-#   --dataset "${DATASET}_multi_dataset_train" \
-#   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
-#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
-#   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
-#   --experiment "$TRANSFER_EXPERIMENT" \
-#   --output-group multi_dataset

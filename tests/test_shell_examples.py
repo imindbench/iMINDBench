@@ -28,7 +28,11 @@ def test_dataset_default_covers_all_tasks_targets_and_pairings(
         for target in targets
     }
     rate = 1000 if dataset == "kelesbyd2024" else 2048
-    spectral = f"multi_stft_{rate}Hz"
+    spectral = (
+        "pippi_temporal_block_multi_stft_50hz"
+        if dataset == "berezutskayapippi2022"
+        else f"temporal_block_multi_stft_{rate}Hz"
+    )
     expected_pairings = {("logistic", spectral)}
     actual = set()
     for line in result.stdout.splitlines():
@@ -51,51 +55,6 @@ def test_dataset_default_covers_all_tasks_targets_and_pairings(
         (pairing, unit) for pairing in expected_pairings for unit in expected_units
     }
     assert len(result.stdout.splitlines()) == len(actual)
-    assert not (tmp_path / "runs").exists()
-
-
-@pytest.mark.parametrize("family", ["within_dataset", "multi_dataset"])
-@pytest.mark.parametrize(
-    "dataset", ["neuroprobev2", "kelesbyd2024", "berezutskayapippi2022"]
-)
-def test_optional_transfer_uses_main_cohort(tmp_path, dataset_script, family, dataset):
-    import json
-
-    script = dataset_script(dataset=dataset, family=family, MODEL="popt")
-    result = subprocess.run(
-        ["bash", script], text=True, capture_output=True, check=True
-    )
-    manifest = json.loads(
-        (
-            ROOT
-            / "imindbench/decodable_subject_sessions/stft_or_htnet_500hz_val_mean0p60_v0.1.1"
-            / f"{dataset}.json"
-        ).read_text()
-    )
-    expected = {
-        (task, target)
-        for task, values in manifest["tasks"].items()
-        for target in values["subject_sessions"]
-    }
-    actual = set()
-    for line in result.stdout.splitlines():
-        fields = dict(
-            token.split("=", 1) for token in shlex.split(line) if "=" in token
-        )
-        actual.add(
-            (
-                fields["dataset.task"],
-                f"sub{fields['dataset.test_subject']}_sess{fields['dataset.test_session']}",
-            )
-        )
-        assert fields["dataset"] == (
-            dataset if family == "within_dataset" else f"{dataset}_multi_dataset_train"
-        )
-        assert fields["dataset.regime"] == (
-            "hold-in-session" if family == "within_dataset" else "within-session"
-        )
-    assert actual == expected
-    assert len(result.stdout.splitlines()) == len(expected)
     assert not (tmp_path / "runs").exists()
 
 
