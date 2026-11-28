@@ -16,6 +16,7 @@ dataset_dirname: neuroprobe_2025
 # diver_checkpoint: /path/to/ieeg_checkpoint.pt
 # diver_shape_cache_dir: /path/to/diver_shapes
 # train_source_cache_dir: /path/to/train_cache
+# temporal_block_cache_dir: /path/to/filtered_blocks
 # preprocessed_split_cache_dir: /path/to/preprocessed_cache
 # decodable_subject_sessions_dir: /path/to/population_manifests
 # With training-source caching enabled, null uses the dataset root's

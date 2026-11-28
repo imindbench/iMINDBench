@@ -1,0 +1,1173 @@
+{
+  "complete": true,
+  "temporal_protocol": "shared-temporal-v1",
+  "rule_name": "logistic_multistft_or_htnet_500hz_supported_val_mean0p60",
+  "selector_id": "logistic_multistft_or_htnet_500hz_supported_val_mean0p60",
+  "partition_id": "supported_main_folds_vs_all_remaining_evaluable_folds_v1",
+  "provider": "berezutskayapippi2022",
+  "mean_val_threshold": 0.6,
+  "tasks": {
+    "delta_volume": {
+      "subject_sessions": [
+        "sub23_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/delta_volume",
+          "provider": "berezutskayapippi2022",
+          "task": "delta_volume",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.565804157021605,
+            "htnet": 0.5268361786265432
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub9_sess2/delta_volume",
+          "provider": "berezutskayapippi2022",
+          "task": "delta_volume",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5656872106481481,
+            "htnet": 0.5682236207561728
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/delta_volume",
+          "provider": "berezutskayapippi2022",
+          "task": "delta_volume",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5166623263888889,
+            "htnet": 0.5215545428240741
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub23_sess1/delta_volume",
+          "provider": "berezutskayapippi2022",
+          "task": "delta_volume",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5905497685185186,
+            "htnet": 0.6794048996913581
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub42_sess1/delta_volume",
+          "provider": "berezutskayapippi2022",
+          "task": "delta_volume",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5742691454475308,
+            "htnet": 0.5887403549382717
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "face_num": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub21_sess1",
+        "sub23_sess1",
+        "sub42_sess1",
+        "sub9_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/face_num",
+          "provider": "berezutskayapippi2022",
+          "task": "face_num",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6151502267573695,
+            "htnet": 0.6245039682539683
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub9_sess2/face_num",
+          "provider": "berezutskayapippi2022",
+          "task": "face_num",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7092545351473922,
+            "htnet": 0.6906179138321995
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub21_sess1/face_num",
+          "provider": "berezutskayapippi2022",
+          "task": "face_num",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.49128401360544216,
+            "htnet": 0.6147250566893424
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub23_sess1/face_num",
+          "provider": "berezutskayapippi2022",
+          "task": "face_num",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.480654761904762,
+            "htnet": 0.795422335600907
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub42_sess1/face_num",
+          "provider": "berezutskayapippi2022",
+          "task": "face_num",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6857993197278911,
+            "htnet": 0.7420634920634921
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "frame_brightness": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub23_sess1",
+        "sub42_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/frame_brightness",
+          "provider": "berezutskayapippi2022",
+          "task": "frame_brightness",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6141498216409037,
+            "htnet": 0.5951248513674198
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub9_sess2/frame_brightness",
+          "provider": "berezutskayapippi2022",
+          "task": "frame_brightness",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5172413793103449,
+            "htnet": 0.4866230677764566
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/frame_brightness",
+          "provider": "berezutskayapippi2022",
+          "task": "frame_brightness",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.45957193816884667,
+            "htnet": 0.4988109393579072
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub23_sess1/frame_brightness",
+          "provider": "berezutskayapippi2022",
+          "task": "frame_brightness",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.46135552913198574,
+            "htnet": 0.6590368608799049
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub42_sess1/frame_brightness",
+          "provider": "berezutskayapippi2022",
+          "task": "frame_brightness",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4875148632580262,
+            "htnet": 0.7586206896551725
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "global_flow": {
+      "subject_sessions": [
+        "sub21_sess1",
+        "sub42_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/global_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "global_flow",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.47309750297265163,
+            "htnet": 0.40309155766944116
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub9_sess2/global_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "global_flow",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.45407253269916764,
+            "htnet": 0.5341854934601664
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/global_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "global_flow",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.605231866825208,
+            "htnet": 0.6310939357907253
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub23_sess1/global_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "global_flow",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4078478002378121,
+            "htnet": 0.495243757431629
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub42_sess1/global_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "global_flow",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7086801426872772,
+            "htnet": 0.7434601664684899
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "gpt2_surprisal": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub42_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/gpt2_surprisal",
+          "provider": "berezutskayapippi2022",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6551954317558328,
+            "htnet": 0.5769437827332066
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub9_sess2/gpt2_surprisal",
+          "provider": "berezutskayapippi2022",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.46183211358691445,
+            "htnet": 0.5640080494663788
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/gpt2_surprisal",
+          "provider": "berezutskayapippi2022",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5075291750156947,
+            "htnet": 0.5523117276253215
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub23_sess1/gpt2_surprisal",
+          "provider": "berezutskayapippi2022",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4710957078112503,
+            "htnet": 0.507488239695221
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub42_sess1/gpt2_surprisal",
+          "provider": "berezutskayapippi2022",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6229072677393555,
+            "htnet": 0.5289247598489866
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "local_flow": {
+      "subject_sessions": [
+        "sub21_sess1",
+        "sub23_sess1",
+        "sub42_sess1",
+        "sub9_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/local_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "local_flow",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.42121063240110856,
+            "htnet": 0.5786331569664903
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub9_sess2/local_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "local_flow",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6813403880070547,
+            "htnet": 0.6548412698412698
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub21_sess1/local_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "local_flow",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6879717813051146,
+            "htnet": 0.7082136558327035
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub23_sess1/local_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "local_flow",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6242768959435627,
+            "htnet": 0.6358578987150416
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub42_sess1/local_flow",
+          "provider": "berezutskayapippi2022",
+          "task": "local_flow",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.637236079617032,
+            "htnet": 0.7030700428319476
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "onset": {
+      "subject_sessions": [
+        "sub21_sess1",
+        "sub23_sess1",
+        "sub42_sess1",
+        "sub9_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/onset",
+          "provider": "berezutskayapippi2022",
+          "task": "onset",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.560553633217993,
+            "htnet": 0.5363321799307958
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub9_sess2/onset",
+          "provider": "berezutskayapippi2022",
+          "task": "onset",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.7750865051903114,
+            "htnet": 0.8235294117647058
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub21_sess1/onset",
+          "provider": "berezutskayapippi2022",
+          "task": "onset",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.7993079584775087,
+            "htnet": 0.6747404844290658
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub23_sess1/onset",
+          "provider": "berezutskayapippi2022",
+          "task": "onset",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.8512110726643598,
+            "htnet": 0.8581314878892734
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub42_sess1/onset",
+          "provider": "berezutskayapippi2022",
+          "task": "onset",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.9930795847750865,
+            "htnet": 0.9273356401384083
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "pitch": {
+      "subject_sessions": [
+        "sub1_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/pitch",
+          "provider": "berezutskayapippi2022",
+          "task": "pitch",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6869876969785261,
+            "htnet": 0.6293599515225154
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub9_sess2/pitch",
+          "provider": "berezutskayapippi2022",
+          "task": "pitch",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4903290091561694,
+            "htnet": 0.45756060073026183
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/pitch",
+          "provider": "berezutskayapippi2022",
+          "task": "pitch",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5026355176614263,
+            "htnet": 0.4709204832870462
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub23_sess1/pitch",
+          "provider": "berezutskayapippi2022",
+          "task": "pitch",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5094196340011903,
+            "htnet": 0.5077025616507141
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub42_sess1/pitch",
+          "provider": "berezutskayapippi2022",
+          "task": "pitch",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.37652034566554254,
+            "htnet": 0.5079539184933545
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "speech": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub21_sess1",
+        "sub23_sess1",
+        "sub42_sess1",
+        "sub9_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/speech",
+          "provider": "berezutskayapippi2022",
+          "task": "speech",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7991450485788156,
+            "htnet": 0.7935134197535734
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub9_sess2/speech",
+          "provider": "berezutskayapippi2022",
+          "task": "speech",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8824323280088082,
+            "htnet": 0.8893734073511053
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub21_sess1/speech",
+          "provider": "berezutskayapippi2022",
+          "task": "speech",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7210588551464661,
+            "htnet": 0.8218848922898485
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub23_sess1/speech",
+          "provider": "berezutskayapippi2022",
+          "task": "speech",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8511203538202357,
+            "htnet": 0.8497354016024942
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub42_sess1/speech",
+          "provider": "berezutskayapippi2022",
+          "task": "speech",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.965663178441443,
+            "htnet": 0.9472676677478502
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "volume": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub21_sess1",
+        "sub9_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/volume",
+          "provider": "berezutskayapippi2022",
+          "task": "volume",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.49425,
+            "htnet": 0.61805
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub9_sess2/volume",
+          "provider": "berezutskayapippi2022",
+          "task": "volume",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.57445,
+            "htnet": 0.64525
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub21_sess1/volume",
+          "provider": "berezutskayapippi2022",
+          "task": "volume",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.62035,
+            "htnet": 0.6249
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub23_sess1/volume",
+          "provider": "berezutskayapippi2022",
+          "task": "volume",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.53435,
+            "htnet": 0.4676
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub42_sess1/volume",
+          "provider": "berezutskayapippi2022",
+          "task": "volume",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.55145,
+            "htnet": 0.52315
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_gap": {
+      "subject_sessions": [],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/word_gap",
+          "provider": "berezutskayapippi2022",
+          "task": "word_gap",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub9_sess2/word_gap",
+          "provider": "berezutskayapippi2022",
+          "task": "word_gap",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/word_gap",
+          "provider": "berezutskayapippi2022",
+          "task": "word_gap",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub23_sess1/word_gap",
+          "provider": "berezutskayapippi2022",
+          "task": "word_gap",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub42_sess1/word_gap",
+          "provider": "berezutskayapippi2022",
+          "task": "word_gap",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        }
+      ]
+    },
+    "word_head_pos": {
+      "subject_sessions": [],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/word_head_pos",
+          "provider": "berezutskayapippi2022",
+          "task": "word_head_pos",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4426017655676149,
+            "htnet": 0.4481003620021572
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub9_sess2/word_head_pos",
+          "provider": "berezutskayapippi2022",
+          "task": "word_head_pos",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4994249508040407,
+            "htnet": 0.5817395590651901
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/word_head_pos",
+          "provider": "berezutskayapippi2022",
+          "task": "word_head_pos",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5616938838060272,
+            "htnet": 0.543575815479209
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub23_sess1/word_head_pos",
+          "provider": "berezutskayapippi2022",
+          "task": "word_head_pos",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4488581140308142,
+            "htnet": 0.5223728127408668
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub42_sess1/word_head_pos",
+          "provider": "berezutskayapippi2022",
+          "task": "word_head_pos",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.46996430986148985,
+            "htnet": 0.5487994371908611
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_index": {
+      "subject_sessions": [
+        "sub21_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/word_index",
+          "provider": "berezutskayapippi2022",
+          "task": "word_index",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.49609375,
+            "htnet": 0.51953125
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub9_sess2/word_index",
+          "provider": "berezutskayapippi2022",
+          "task": "word_index",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.56640625,
+            "htnet": 0.5859375
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/word_index",
+          "provider": "berezutskayapippi2022",
+          "task": "word_index",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.64453125,
+            "htnet": 0.5703125
+          },
+          "is_main": true
+        },
+        {
+          "unit": "pippi/sub23_sess1/word_index",
+          "provider": "berezutskayapippi2022",
+          "task": "word_index",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.5625,
+            "htnet": 0.59765625
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub42_sess1/word_index",
+          "provider": "berezutskayapippi2022",
+          "task": "word_index",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0
+          ],
+          "validation_auc": {
+            "logistic": 0.265625,
+            "htnet": 0.5234375
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_length": {
+      "subject_sessions": [],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/word_length",
+          "provider": "berezutskayapippi2022",
+          "task": "word_length",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4467617283950618,
+            "htnet": 0.4657469135802469
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub9_sess2/word_length",
+          "provider": "berezutskayapippi2022",
+          "task": "word_length",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4948,
+            "htnet": 0.5765777777777779
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/word_length",
+          "provider": "berezutskayapippi2022",
+          "task": "word_length",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5518370370370371,
+            "htnet": 0.5659376543209876
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub23_sess1/word_length",
+          "provider": "berezutskayapippi2022",
+          "task": "word_length",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.3895462962962963,
+            "htnet": 0.5304271604938272
+          },
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub42_sess1/word_length",
+          "provider": "berezutskayapippi2022",
+          "task": "word_length",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5801117283950616,
+            "htnet": 0.586879012345679
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_part_speech": {
+      "subject_sessions": [],
+      "subject_session_details": [
+        {
+          "unit": "pippi/sub1_sess1/word_part_speech",
+          "provider": "berezutskayapippi2022",
+          "task": "word_part_speech",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub9_sess2/word_part_speech",
+          "provider": "berezutskayapippi2022",
+          "task": "word_part_speech",
+          "subject_session": "sub9_sess2",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub21_sess1/word_part_speech",
+          "provider": "berezutskayapippi2022",
+          "task": "word_part_speech",
+          "subject_session": "sub21_sess1",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub23_sess1/word_part_speech",
+          "provider": "berezutskayapippi2022",
+          "task": "word_part_speech",
+          "subject_session": "sub23_sess1",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        },
+        {
+          "unit": "pippi/sub42_sess1/word_part_speech",
+          "provider": "berezutskayapippi2022",
+          "task": "word_part_speech",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [],
+          "validation_auc": null,
+          "is_main": false
+        }
+      ]
+    }
+  }
+}

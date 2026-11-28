@@ -1,0 +1,1278 @@
+{
+  "complete": true,
+  "temporal_protocol": "shared-temporal-v1",
+  "rule_name": "logistic_multistft_or_htnet_500hz_supported_val_mean0p60",
+  "selector_id": "logistic_multistft_or_htnet_500hz_supported_val_mean0p60",
+  "partition_id": "supported_main_folds_vs_all_remaining_evaluable_folds_v1",
+  "provider": "neuroprobev2",
+  "mean_val_threshold": 0.6,
+  "tasks": {
+    "delta_volume": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/delta_volume",
+          "provider": "neuroprobev2",
+          "task": "delta_volume",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8242358707434192,
+            "htnet": 0.8474333530573025
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/delta_volume",
+          "provider": "neuroprobev2",
+          "task": "delta_volume",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7768407437856406,
+            "htnet": 0.7529075399672198
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/delta_volume",
+          "provider": "neuroprobev2",
+          "task": "delta_volume",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7955194163480057,
+            "htnet": 0.7677807357062187
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/delta_volume",
+          "provider": "neuroprobev2",
+          "task": "delta_volume",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6070304604412233,
+            "htnet": 0.5476150579413412
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/delta_volume",
+          "provider": "neuroprobev2",
+          "task": "delta_volume",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.72152417408061,
+            "htnet": 0.7007550963768989
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "face_num": {
+      "subject_sessions": [
+        "sub1_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/face_num",
+          "provider": "neuroprobev2",
+          "task": "face_num",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6008933387094242,
+            "htnet": 0.5970550194010547
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/face_num",
+          "provider": "neuroprobev2",
+          "task": "face_num",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5287559761008331,
+            "htnet": 0.547478910189612
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/face_num",
+          "provider": "neuroprobev2",
+          "task": "face_num",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5224066922879943,
+            "htnet": 0.5099147058137531
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/face_num",
+          "provider": "neuroprobev2",
+          "task": "face_num",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4967979096083658,
+            "htnet": 0.5198906628824573
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/face_num",
+          "provider": "neuroprobev2",
+          "task": "face_num",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.46714126376532317,
+            "htnet": 0.5042074891736354
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "frame_brightness": {
+      "subject_sessions": [
+        "sub4_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/frame_brightness",
+          "provider": "neuroprobev2",
+          "task": "frame_brightness",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5352858317318518,
+            "htnet": 0.540302352737879
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/frame_brightness",
+          "provider": "neuroprobev2",
+          "task": "frame_brightness",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5476873077807569,
+            "htnet": 0.544064272599343
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/frame_brightness",
+          "provider": "neuroprobev2",
+          "task": "frame_brightness",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6348909261103717,
+            "htnet": 0.6115961760213365
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/frame_brightness",
+          "provider": "neuroprobev2",
+          "task": "frame_brightness",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5555927925474815,
+            "htnet": 0.5995763710340423
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/frame_brightness",
+          "provider": "neuroprobev2",
+          "task": "frame_brightness",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5056395245843109,
+            "htnet": 0.5164363274141869
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "global_flow": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/global_flow",
+          "provider": "neuroprobev2",
+          "task": "global_flow",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6828726128324494,
+            "htnet": 0.6205195607664071
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/global_flow",
+          "provider": "neuroprobev2",
+          "task": "global_flow",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6730236138884065,
+            "htnet": 0.6713607000497923
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/global_flow",
+          "provider": "neuroprobev2",
+          "task": "global_flow",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5194349424876475,
+            "htnet": 0.6303315956452793
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/global_flow",
+          "provider": "neuroprobev2",
+          "task": "global_flow",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6143772025826182,
+            "htnet": 0.5939628945012018
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/global_flow",
+          "provider": "neuroprobev2",
+          "task": "global_flow",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5637728094187417,
+            "htnet": 0.5648868314468277
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "gpt2_surprisal": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6268687588037849,
+            "htnet": 0.6018882645874462
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6898030570406715,
+            "htnet": 0.6554493137629668
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5728444718982555,
+            "htnet": 0.5438196116612346
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5516575988773047,
+            "htnet": 0.5538228717750002
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6183228691567741,
+            "htnet": 0.5906429839398017
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "local_flow": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/local_flow",
+          "provider": "neuroprobev2",
+          "task": "local_flow",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6058156035796385,
+            "htnet": 0.5554278443098095
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/local_flow",
+          "provider": "neuroprobev2",
+          "task": "local_flow",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6261801653671538,
+            "htnet": 0.6111567846090202
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/local_flow",
+          "provider": "neuroprobev2",
+          "task": "local_flow",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5463530232252872,
+            "htnet": 0.6102738320577431
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/local_flow",
+          "provider": "neuroprobev2",
+          "task": "local_flow",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5410459289204007,
+            "htnet": 0.5858306845613686
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/local_flow",
+          "provider": "neuroprobev2",
+          "task": "local_flow",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.553580934369533,
+            "htnet": 0.5317140584191523
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "onset": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/onset",
+          "provider": "neuroprobev2",
+          "task": "onset",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9595191685036073,
+            "htnet": 0.9561260065017889
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/onset",
+          "provider": "neuroprobev2",
+          "task": "onset",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9521140525879437,
+            "htnet": 0.9562249614205245
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/onset",
+          "provider": "neuroprobev2",
+          "task": "onset",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8888108809373108,
+            "htnet": 0.8815016444470309
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/onset",
+          "provider": "neuroprobev2",
+          "task": "onset",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9062583475557622,
+            "htnet": 0.9296411294151907
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/onset",
+          "provider": "neuroprobev2",
+          "task": "onset",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9440431817065635,
+            "htnet": 0.9352512879132662
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "pitch": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/pitch",
+          "provider": "neuroprobev2",
+          "task": "pitch",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6783797370253812,
+            "htnet": 0.6022692164696888
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/pitch",
+          "provider": "neuroprobev2",
+          "task": "pitch",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6112876959087601,
+            "htnet": 0.5705062078138337
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/pitch",
+          "provider": "neuroprobev2",
+          "task": "pitch",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5564076283199051,
+            "htnet": 0.5798096365608157
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/pitch",
+          "provider": "neuroprobev2",
+          "task": "pitch",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5642879210761956,
+            "htnet": 0.5428446501788249
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/pitch",
+          "provider": "neuroprobev2",
+          "task": "pitch",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5483114041101524,
+            "htnet": 0.5647074080371197
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "speech": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/speech",
+          "provider": "neuroprobev2",
+          "task": "speech",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9712021322832501,
+            "htnet": 0.9707989254800518
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/speech",
+          "provider": "neuroprobev2",
+          "task": "speech",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9513297969827563,
+            "htnet": 0.9588100686498856
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/speech",
+          "provider": "neuroprobev2",
+          "task": "speech",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8199393618859605,
+            "htnet": 0.8651665977200487
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/speech",
+          "provider": "neuroprobev2",
+          "task": "speech",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8986363354196052,
+            "htnet": 0.8979081086710315
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/speech",
+          "provider": "neuroprobev2",
+          "task": "speech",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8736208494572417,
+            "htnet": 0.8786556980452325
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "volume": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/volume",
+          "provider": "neuroprobev2",
+          "task": "volume",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7782074577549236,
+            "htnet": 0.7250784158685442
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/volume",
+          "provider": "neuroprobev2",
+          "task": "volume",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8244186885376499,
+            "htnet": 0.7417300857480831
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/volume",
+          "provider": "neuroprobev2",
+          "task": "volume",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.645284636679364,
+            "htnet": 0.6856668452902219
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/volume",
+          "provider": "neuroprobev2",
+          "task": "volume",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6712602850738818,
+            "htnet": 0.5823440956363075
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/volume",
+          "provider": "neuroprobev2",
+          "task": "volume",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6546624837888928,
+            "htnet": 0.7234075203199286
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "word_gap": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_gap",
+          "provider": "neuroprobev2",
+          "task": "word_gap",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6088815462195436,
+            "htnet": 0.6311338489493059
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_gap",
+          "provider": "neuroprobev2",
+          "task": "word_gap",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6605638020923927,
+            "htnet": 0.6446325912118418
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_gap",
+          "provider": "neuroprobev2",
+          "task": "word_gap",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6226274140909497,
+            "htnet": 0.5882991360470489
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_gap",
+          "provider": "neuroprobev2",
+          "task": "word_gap",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48858273337299024,
+            "htnet": 0.5260717398560868
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_gap",
+          "provider": "neuroprobev2",
+          "task": "word_gap",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6006913855170923,
+            "htnet": 0.6814337010877041
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "word_head_pos": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_head_pos",
+          "provider": "neuroprobev2",
+          "task": "word_head_pos",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6114526441464321,
+            "htnet": 0.6095937036901278
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_head_pos",
+          "provider": "neuroprobev2",
+          "task": "word_head_pos",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6395933371384884,
+            "htnet": 0.6413449303290063
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_head_pos",
+          "provider": "neuroprobev2",
+          "task": "word_head_pos",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5746809691625342,
+            "htnet": 0.5431169456822835
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_head_pos",
+          "provider": "neuroprobev2",
+          "task": "word_head_pos",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5277689049007954,
+            "htnet": 0.5437688839549875
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_head_pos",
+          "provider": "neuroprobev2",
+          "task": "word_head_pos",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5568914326408998,
+            "htnet": 0.5583288387120423
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_index": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_index",
+          "provider": "neuroprobev2",
+          "task": "word_index",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7609215219976219,
+            "htnet": 0.7768370986920332
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_index",
+          "provider": "neuroprobev2",
+          "task": "word_index",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7772297422490282,
+            "htnet": 0.827527608795299
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_index",
+          "provider": "neuroprobev2",
+          "task": "word_index",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7138478767259298,
+            "htnet": 0.6885889658832867
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_index",
+          "provider": "neuroprobev2",
+          "task": "word_index",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6018717723334952,
+            "htnet": 0.5800773182011474
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_index",
+          "provider": "neuroprobev2",
+          "task": "word_index",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7827294828839861,
+            "htnet": 0.7617794114698702
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "word_length": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_length",
+          "provider": "neuroprobev2",
+          "task": "word_length",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6137462101178726,
+            "htnet": 0.5802407720624814
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_length",
+          "provider": "neuroprobev2",
+          "task": "word_length",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6381716404233149,
+            "htnet": 0.6040666286151155
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_length",
+          "provider": "neuroprobev2",
+          "task": "word_length",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6044962183099667,
+            "htnet": 0.6072241913735306
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_length",
+          "provider": "neuroprobev2",
+          "task": "word_length",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5553545339819552,
+            "htnet": 0.5286669564170101
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_length",
+          "provider": "neuroprobev2",
+          "task": "word_length",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6069676230173484,
+            "htnet": 0.5796752352476057
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "word_part_speech": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_part_speech",
+          "provider": "neuroprobev2",
+          "task": "word_part_speech",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6090542945636095,
+            "htnet": 0.6158093333949705
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_part_speech",
+          "provider": "neuroprobev2",
+          "task": "word_part_speech",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6507106032943031,
+            "htnet": 0.6169350125485655
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_part_speech",
+          "provider": "neuroprobev2",
+          "task": "word_part_speech",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5841167061784418,
+            "htnet": 0.5466578968627638
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_part_speech",
+          "provider": "neuroprobev2",
+          "task": "word_part_speech",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6229032212817749,
+            "htnet": 0.5527354026041902
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_part_speech",
+          "provider": "neuroprobev2",
+          "task": "word_part_speech",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5662374445701377,
+            "htnet": 0.5567634578488914
+          },
+          "is_main": false
+        }
+      ]
+    }
+  }
+}
