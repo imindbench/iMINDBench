@@ -47,3 +47,28 @@ def read_recording_window(
     )
     window = series.slice(slice_start, slice_end, eps=eps)
     return np.asarray(window.data)
+
+
+def recording_window_indices(recording, start, end):
+    """Native ceil/timestamp row bounds for split-local block filtering.
+
+    Return half-open raw row indices without loading waveform arrays. Irregular
+    storage uses its explicit timestamps; regular storage requires one domain.
+    """
+    if not np.isfinite([start, end]).all() or end <= start:
+        raise ValueError("Raw support needs finite increasing window boundaries.")
+    from torch_brain.data import IrregularTimeSeries, RegularTimeSeries
+
+    series = recording.seeg_data
+    if isinstance(series, IrregularTimeSeries):
+        return tuple(
+            int(index) for index in np.searchsorted(series.timestamps, [start, end])
+        )
+    if not isinstance(series, RegularTimeSeries) or len(series.domain) != 1:
+        raise ValueError(
+            "Raw support requires regular contiguous or irregular signals."
+        )
+    return (
+        int(series._time_to_idx(start, eps=1e-9)[0]),
+        int(series._time_to_idx(end, eps=1e-9)[0]),
+    )

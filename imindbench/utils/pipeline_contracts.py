@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,87 @@ from imindbench.utils.window_slicing import (
 )
 
 AUTO_MAX_TRAIN_SAMPLES_PER_SUBJECT = "auto"
+
+
+def load_decodable_manifest(*, manifest_dir: str, dataset_provider: str) -> dict:
+    """Read the provider's cohort only when it declares this release's protocol."""
+    from torch_brain.utils.split import PROTOCOL_VERSION
+
+    if not isinstance(manifest_dir, str):
+        raise TypeError("paths.decodable_subject_sessions_dir must be a str.")
+    if not manifest_dir.strip() or manifest_dir != manifest_dir.strip():
+        raise ValueError(
+            "paths.decodable_subject_sessions_dir must be a nonempty path without surrounding whitespace."
+        )
+    path = Path(manifest_dir) / f"{dataset_provider}.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(payload, dict)
+        or payload.get("temporal_protocol") != PROTOCOL_VERSION
+    ):
+        raise ValueError(
+            f"Decodable manifest '{path}' must declare temporal_protocol='{PROTOCOL_VERSION}'. "
+            "Use the original iMINDBench release for 1.1.x cohorts."
+        )
+    tasks = payload.get("tasks")
+    if not isinstance(tasks, dict):
+        raise ValueError(f"Decodable manifest '{path}' must contain a tasks mapping.")
+    return tasks
+
+
+def resolve_class_coverage_skip_result(
+    train_class_counts: dict[int, int],
+    val_class_counts: dict[int, int],
+    test_class_counts: dict[int, int],
+    *,
+    merge_val_into_test: bool = False,
+) -> dict | None:
+    """Apply basic evaluation coverage to already-counted selected labels.
+
+    Evaluation needs two observed classes, not every training class. Separate
+    eval splits must contain no unseen labels. The historical sklearn merged
+    mode checks the combined eval split and retains its existing label policy.
+    Callers enable merging only for sklearn; Torch evaluates separate splits.
+    """
+    eval_counts = None
+    if len(train_class_counts) < 2:
+        insufficient = ["train"]
+    elif merge_val_into_test:
+        eval_counts = dict(test_class_counts)
+        for label, count in val_class_counts.items():
+            eval_counts[label] = eval_counts.get(label, 0) + count
+        insufficient = ["eval"] if len(eval_counts) < 2 else []
+    else:
+        insufficient = [
+            split
+            for split, counts in (
+                ("val", val_class_counts),
+                ("test", test_class_counts),
+            )
+            if len(counts) < 2
+        ]
+        if not insufficient:
+            insufficient = [
+                split
+                for split, counts in (
+                    ("val", val_class_counts),
+                    ("test", test_class_counts),
+                )
+                if set(counts).difference(train_class_counts)
+            ]
+    if not insufficient:
+        return None
+    result = {
+        "status": "skipped",
+        "skip_reason": "insufficient_class_coverage",
+        "insufficient_splits": insufficient,
+        "train_class_counts": dict(sorted(train_class_counts.items())),
+        "val_class_counts": dict(sorted(val_class_counts.items())),
+        "test_class_counts": dict(sorted(test_class_counts.items())),
+    }
+    if eval_counts is not None:
+        result["eval_class_counts"] = dict(sorted(eval_counts.items()))
+    return result
 
 
 # =========================
@@ -79,8 +161,7 @@ def _require_torch_brain_berezutskaya_pippi_2022():
 # Routing
 # =========================
 
-# Keep all provider facts in one place so public/private variants can differ by
-# a small localized patch instead of scattering provider checks across helpers.
+# Keep provider capabilities together for routing and configuration validation.
 _PROVIDER_SPECS: dict[str, dict[str, Any]] = {
     "neuroprobev2": {
         "dataset_class_loader": _require_torch_brain_neuroprobe_v2,
@@ -240,11 +321,13 @@ def build_processed_split_provider(
     regime: str,
 ):
     """Instantiate one split provider object via dataset.provider."""
-    dataset_cls = get_dataset_class(dataset_provider)
+    from torch_brain.utils.split import PROTOCOL_VERSION
 
+    validate_native_temporal_config(dataset_cfg)
+    dataset_cls = get_dataset_class(dataset_provider)
     # Constructor kwargs are intentionally mirrored from dataset_cfg so this
     # helper stays a thin adapter over dataset-class APIs.
-    return dataset_cls(
+    provider = dataset_cls(
         root=dataset_cfg.root,
         dirname=dataset_cfg.dirname,
         subset_tier=dataset_cfg.subset_tier,
@@ -258,6 +341,33 @@ def build_processed_split_provider(
         uniquify_channel_ids_with_subject=dataset_cfg.uniquify_channel_ids_with_subject,
         uniquify_channel_ids_with_session=dataset_cfg.uniquify_channel_ids_with_session,
     )
+
+    selection = provider.describe_selection()
+    if selection.get("temporal_protocol") != PROTOCOL_VERSION:
+        raise ValueError(
+            f"This release requires processed 1.2.0 with {PROTOCOL_VERSION} splits. "
+            "Use iMINDBench 0.1.1 for original 1.1.x recordings."
+        )
+    return provider
+
+
+def validate_native_temporal_config(dataset_cfg) -> None:
+    """Require this release's binary within-session evaluation contract."""
+    if not hasattr(dataset_cfg, "get"):
+        dataset_cfg = vars(dataset_cfg)
+    if (
+        dataset_cfg.get("provider")
+        not in {"neuroprobev2", "kelesbyd2024", "berezutskayapippi2022"}
+        or dataset_cfg.get("regime") != "within-session"
+        or dataset_cfg.get("label_mode") != "binary"
+        or dataset_cfg.get("train_sources")
+        or dataset_cfg.get("merge_val_into_test", False)
+        or dataset_cfg.get("window_slicing_policy", "ceil") != "ceil"
+    ):
+        raise ValueError(
+            "Native temporal evaluation requires a supported binary within-session provider, "
+            "ceil slicing, separate validation/test, and no train_sources"
+        )
 
 
 # =========================
@@ -847,6 +957,21 @@ def validate_eval_config(cfg: DictConfig) -> None:
     if not isinstance(dataset_cfg, dict):
         raise TypeError("cfg.dataset must resolve to a mapping/dict.")
 
+    if dataset_cfg.get("temporal_split_manifest_dir") is not None:
+        raise ValueError(
+            "temporal_split_manifest_dir was removed; reprepare native temporal H5 files"
+        )
+    retired = {
+        "min_samples_per_class",
+        "main_min_samples_per_class",
+        "main_membership_required",
+    }.intersection(dataset_cfg)
+    if retired:
+        raise ValueError(
+            f"Removed dataset settings: {', '.join(sorted(retired))}. "
+            "Class-count cutoffs belong to decodable manifest generation; "
+            "use decodable_subject_sessions_only and manifest supported_folds for Main selection."
+        )
     validate_window_slicing_policy(
         dataset_cfg.get("window_slicing_policy", DEFAULT_WINDOW_SLICING_POLICY)
     )
@@ -1074,3 +1199,5 @@ def validate_eval_config(cfg: DictConfig) -> None:
             value = submitter_cfg.get(key)
             if value is not None and not isinstance(value, str):
                 raise TypeError(f"submitter.{key} must be a str or null.")
+
+    validate_native_temporal_config(dataset_cfg)

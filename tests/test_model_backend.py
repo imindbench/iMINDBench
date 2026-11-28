@@ -69,17 +69,17 @@ def test_launcher_uses_custom_model_backend_for_device(tmp_path, backend):
     assert ("model.device=cpu" in job["command"]) == (backend == "torch")
 
 
-@pytest.mark.parametrize("merge_val_into_test", [False, True])
 @pytest.mark.parametrize(
     "preprocessor", [{"name": "raw"}, {"chain": [{"name": "raw"}]}]
 )
 def test_custom_sklearn_model_runs_through_evaluation_entrypoint(
-    tmp_path, monkeypatch, merge_val_into_test, preprocessor
+    tmp_path, monkeypatch, preprocessor
 ):
     cfg = _config()
+    # Tiny in-memory fixtures need no multiprocessing data-loader workers.
+    cfg.runner.num_workers = 0
     cfg.model.name = "custom_linear"
     cfg.preprocessor = preprocessor
-    cfg.dataset.merge_val_into_test = merge_val_into_test
     validation_calls = []
 
     def validate(config):
