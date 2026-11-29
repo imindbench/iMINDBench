@@ -1,5 +1,7 @@
 # Decodable subject/session units
 
+Packaged as `stft_or_htnet_500hz_val_mean0p60_v0.1.1` for iMINDBench 0.1.1 and processed 1.1.2.
+
 These provider manifests use the `stft_or_htnet_500hz_val_mean0p60` rule:
 a subject/session is eligible when the maximum of its best STFT validation
 mean ROC AUC and its HTNet 500 Hz validation mean ROC AUC is strictly greater
@@ -12,8 +14,8 @@ Files are named by provider:
 - `berezutskayapippi2022.json`
 - `neuroprobev2.json`
 
-The `within-dataset` and `multi-dataset` cases in `scripts/run_experiments.sh` (relative
-to the project root) select this named rule.
+The within-dataset and multi-dataset blocks in the dataset scripts select this
+manifest through `experiment=decodable`.
 `imindbench-grid` filters evaluation targets before creating run directories and
 passes the same directory to training through
 `paths.decodable_subject_sessions_dir`. With

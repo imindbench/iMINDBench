@@ -17,24 +17,38 @@ CPU evaluation is tested on Python 3.10–3.13; GPU models on newer Python versi
 are not yet validated. The default environment uses Python 3.10. From this project directory:
 
 ```bash
-conda env create -f environment.yml
+conda create -n imindbench python=3.10 pip
 conda activate imindbench
-python -m pip install "torch_brain @ git+https://github.com/neuro-galaxy/torch_brain.git@8afc9df0f79870a0f4d32dc089429687171e2886"
-python -m pip install -e '.[models]'
+python -m pip install --upgrade pip
+python -m pip install -e .
 python -m pip check
 ```
 
-- Includes the software dependencies for all bundled models.
+- Includes baseline evaluation dependencies. For DIVER, install
+  `python -m pip install -e '.[diver]'`; use `.[barista,warmup]`
+  for BaRISTA or `.[models]` for all models. BaRISTA requires compatible CUDA/xformers.
 - The editable installation lets you change code or configs without reinstalling.
+- TorchBrain temporarily follows its development branch while the dataset PR is
+  under review. Run `python -m pip install --upgrade -e .` to pick up updates.
+  The release will pin a reviewed commit after the PR merges.
 - Requires internet access and Git; GPU models also need a compatible CUDA runtime.
 - Obtain pretrained weights separately; see [Pretrained weights](#pretrained-weights).
 
 ### 2. Prepare data
 
+This release uses **processed 1.1.2** and the original benchmark splits,
+preprocessing, and decodable manifests. Within-session, transfer, multi-dataset,
+and sample-efficiency commands below use that protocol. Processed 1.2.0 temporal
+evaluation uses a separate iMINDBench release; keep its installation and data separate.
+
+The selected TorchBrain pipeline installs Neuroprobe **0.1.7** in Brainsets' isolated
+preparation environment. The iMINDBench package version is independent of the
+processed-data version. Dependencies and the TorchBrain branch are declared in [pyproject.toml](pyproject.toml).
+
 The first pipeline step is **`brainsets prepare <dataset>`**:
 
 ```bash
-brainsets prepare neuroprobe_2025 --raw-dir /path/to/raw --processed-dir /path/to/processed
+brainsets prepare neuroprobe_2025 --raw-dir /path/to/raw --processed-dir /path/to/processed_1.1.2
 ```
 
 - Replace `/path/to/...` with absolute paths outside the checkout.
@@ -58,7 +72,7 @@ mkdir -p /path/to/config/paths
 cp imindbench/conf/paths/example.yaml /path/to/config/paths/local.yaml
 ```
 
-Set `dataset_root: /path/to/processed` and `dataset_dirname: neuroprobe_2025`.
+Set `dataset_root: /path/to/processed_1.1.2` and `dataset_dirname: neuroprobe_2025`.
 BYD and PIPPI configs select their own subdirectories under that root. These two
 fields are enough for the first baseline. Add checkpoint/cache paths only when
 needed; omitted optional resources inherit packaged `null` defaults.
@@ -115,7 +129,8 @@ EXPERIMENT=default
 model/input pairing:
 
 - `default`: unfiltered cohort, no training-sample cap.
-- `decodable`: decodable cohort with automatic training-sample caps.
+- `decodable`: decodable cohort with automatic training-sample caps, using
+  `stft_or_htnet_500hz_val_mean0p60_v0.1.1`.
 
 Training hyperparameters live in the model YAML. Supported inputs are:
 

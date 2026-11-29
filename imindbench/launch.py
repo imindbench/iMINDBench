@@ -112,7 +112,10 @@ def build_commands(args):
         base["dataset.train_same_subject_only"] = False
     decodable_dir = args.decodable_dir
     if decodable_dir is None and args.decodable_rule is not None:
-        _validate_name(args.decodable_rule, "decodable-rule")
+        if not isinstance(args.decodable_rule, str) or not re.fullmatch(
+            r"[\w-]+(?:\.[\w-]+)*", args.decodable_rule
+        ):
+            raise ValueError("decodable-rule must be a simple directory name")
         decodable_dir = POPULATION_DIR / args.decodable_rule
     if decodable_dir is not None:
         decodable_dir = decodable_dir.expanduser().resolve()
