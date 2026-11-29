@@ -6,7 +6,7 @@
 # Optional resources inherit null defaults from conf/config.yaml.
 
 # Root holding the processed brainsets, and the directory name under it.
-dataset_root: /path/to/brainsets/processed
+dataset_root: /path/to/brainsets/processed_1.1.2
 dataset_dirname: neuroprobe_2025
 
 # Add only the resources you use, for example:
