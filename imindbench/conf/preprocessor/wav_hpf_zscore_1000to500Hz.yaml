@@ -5,6 +5,8 @@ chain:
     sampling_rate: 1000
 
   - name: time_domain_filter
+    notch_freqs: [60, 120, 180, 240, 300, 360]
+    notch_zero_phase: false
     sampling_rate: 1000
     high_gamma: false
     notch_q: 30

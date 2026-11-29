@@ -68,7 +68,17 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
             raise ValueError("notch_freqs contains no frequency below Nyquist.")
         high_gamma = bool(self.cfg.get("high_gamma", False))
         self.notch_zero_phase = bool(self.cfg.get("notch_zero_phase", False))
-        high_pass_hz = float(self.cfg.get("high_pass_hz", 0.0))
+        high_pass_hz = self.cfg.get("high_pass_hz", 0.0)
+        # Zero disables high-pass filtering; malformed values must not silently
+        # select that path (for example negative cutoffs or NaN).
+        if isinstance(high_pass_hz, (bool, np.bool_)) or not isinstance(
+            high_pass_hz, Real
+        ):
+            raise TypeError("high_pass_hz must be a number; use 0.0 to disable it.")
+        if not np.isfinite(high_pass_hz) or not 0 <= high_pass_hz < nyquist:
+            raise ValueError(
+                f"high_pass_hz must be finite and in [0, Nyquist ({nyquist}))."
+            )
         self.high_pass_zero_phase = bool(
             self.cfg.get("high_pass_zero_phase", self.notch_zero_phase)
         )
@@ -102,10 +112,6 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
 
         self._high_pass_sos = None
         if high_pass_hz > 0.0:
-            if high_pass_hz >= nyquist:
-                raise ValueError(
-                    f"high_pass_hz must be < Nyquist ({nyquist}), got {high_pass_hz}"
-                )
             self._high_pass_sos = signal.butter(
                 int(self.cfg.get("high_pass_order", 4)),
                 high_pass_hz,
@@ -117,7 +123,7 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
         self.filter_identity = self._build_filter_identity(
             sampling_rate=sampling_rate,
             high_gamma=high_gamma,
-            high_pass_hz=high_pass_hz,
+            high_pass_hz=float(high_pass_hz),
             high_pass_order=int(self.cfg.get("high_pass_order", 4)),
             high_pass_zero_phase=self.high_pass_zero_phase,
             notch_q=notch_q,

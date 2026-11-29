@@ -23,6 +23,16 @@ Notable changes and upgrade actions are recorded here.
 
 ### Changed
 
+- Shared-filter presets explicitly record notch frequencies, high-pass cutoffs,
+  and phase settings in exported preprocessing configs, preserving their existing
+  numerical defaults. High-pass cutoffs reject invalid types, non-finite/negative
+  values, and values at or above Nyquist; use `0.0` to disable high-pass filtering.
+- Train-source and preprocessed-split caches made before configurable notch
+  filtering are invalidated, including entries whose config already contained
+  a previously ignored `notch_freqs` field. Rebuild these caches with `read_write`
+  or `refresh` before using `read_only`. Existing filtered-block arrays remain
+  reusable when their filter identity is unchanged. Use a new output root when
+  effective settings change: completed result JSONs are still skipped by filename.
 - Standard experiment names now select this release's temporal cohort policy.
   Native data and cohort protocol metadata are required; original 1.1.x workflows
   remain in iMINDBench 0.1.1.

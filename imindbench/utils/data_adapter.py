@@ -272,8 +272,10 @@ def _build_fresh_preprocessor(
     return None
 
 
-_TRAIN_SOURCE_CACHE_VERSION = 5
-_PREPROCESSED_SPLIT_CACHE_VERSION = 2
+# Older caches may contain outputs made when custom notch_freqs were ignored.
+# Invalidate outer caches even if the serialized preprocessing config matches.
+_TRAIN_SOURCE_CACHE_VERSION = 6
+_PREPROCESSED_SPLIT_CACHE_VERSION = 3
 _PREPROCESSED_SPLIT_CACHE_MODES = {"read_only", "read_write", "refresh"}
 
 
