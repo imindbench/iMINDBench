@@ -76,10 +76,10 @@ def test_temporal_waveform_recipe_roundtrip(
         for stage in cfg.preprocessor.chain[1:]
     )
 
-    domain = Interval(start=[0.0], end=[20.0])
-    starts = np.arange(0.1, 19, 0.5)
+    domain = Interval(start=[0.0], end=[100.0])
+    starts = np.arange(0.1, 99, 0.25)
     folds = generate_temporal_folds(
-        starts, starts + 1, np.arange(len(starts)) % 2, domain=[0, 20]
+        starts, starts + 1, np.arange(len(starts)) % 2, domain=[0, 100]
     )
     splits, masks = Data(domain=domain), Data()
     for fold, parts in folds.items():
@@ -116,7 +116,7 @@ def test_temporal_waveform_recipe_roundtrip(
         seeg_data=RegularTimeSeries(
             sampling_rate=rate,
             data=np.random.default_rng(42)
-            .normal(size=(20 * rate, 3))
+            .normal(size=(100 * rate, 3))
             .astype(np.float32),
         ),
         splits=splits,
@@ -127,7 +127,7 @@ def test_temporal_waveform_recipe_roundtrip(
     with h5py.File(path, "w") as handle:
         recording.to_hdf5(handle)
         handle["seeg_data"].attrs.update(unit="uV", scale_to_uV=1.0)
-        handle.attrs["temporal_splits_json"] = json.dumps(temporal_metadata([0, 20]))
+        handle.attrs["temporal_splits_json"] = json.dumps(temporal_metadata([0, 100]))
     fold = build_neuroprobe_torch_fold(
         cfg.dataset,
         build_preprocessor(cfg.preprocessor),
@@ -144,3 +144,27 @@ def test_temporal_waveform_recipe_roundtrip(
         if model == "barista":
             np.testing.assert_allclose(sample["x"].mean(axis=-1), 0, atol=1e-6)
             np.testing.assert_allclose(sample["x"].std(axis=-1), 1, atol=1e-5)
+
+    full_records = {
+        split: fold[f"{split}_split"].training_window_records()
+        for split in ("train", "val", "test")
+    }
+    cfg.dataset.train_sample_fraction = 0.0625
+    fractional = build_neuroprobe_torch_fold(
+        cfg.dataset,
+        build_preprocessor(cfg.preprocessor),
+        preprocessor_cfg=cfg.preprocessor,
+        fold_idx=0,
+        seed=42,
+        require_coords=cfg.model.requires_coords,
+        needs_pool=False,
+    )
+    selected = {
+        split: fractional[f"{split}_split"].training_window_records()
+        for split in ("train", "val", "test")
+    }
+    assert selected["val"] == full_records["val"]
+    assert selected["test"] == full_records["test"]
+    assert len(selected["train"]) == int(np.ceil(len(full_records["train"]) / 16))
+    assert all(row in full_records["train"] for row in selected["train"])
+    assert {row["label"] for row in selected["train"]} == {0, 1}

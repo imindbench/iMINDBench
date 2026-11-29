@@ -58,12 +58,22 @@ def test_dataset_default_covers_all_tasks_targets_and_pairings(
     assert not (tmp_path / "runs").exists()
 
 
-@pytest.mark.parametrize("model", ["logistic", "mlp", "cnn", "popt"])
+@pytest.mark.parametrize(
+    "model", ["logistic", "mlp", "cnn", "htnet_500Hz", "popt", "barista", "diver"]
+)
 def test_neuroprobe_sample_efficiency_covers_models_units_and_fractions(
     tmp_path, dataset_script, dataset_selections, model
 ):
+    recipe = {
+        "htnet_500Hz": "temporal_block_wav_2048Hz",
+        "barista": "temporal_block_barista_2048Hz",
+        "diver": "temporal_block_diver_2048to500Hz",
+    }.get(model, "temporal_block_multi_stft_2048Hz")
     script = dataset_script(
-        family="sample_efficiency", MODEL=model, EXPERIMENT="default"
+        family="sample_efficiency",
+        MODEL=model,
+        PREPROCESSOR=recipe,
+        EXPERIMENT="default",
     )
     result = subprocess.run(
         ["bash", script], text=True, capture_output=True, check=True

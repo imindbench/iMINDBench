@@ -44,3 +44,15 @@ python -m imindbench.launch \
   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
   --experiment "$EXPERIMENT" \
   --output-group within_session
+
+# ── Sample efficiency ──────────────────────────────────────────────────────────
+# Optional within-session training-fraction sweep for any supported model.
+# Select its matching preprocessor above; validation and test stay fixed.
+# python -m imindbench.launch \
+#   --dataset "$DATASET" \
+#   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
+#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+#   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
+#   --experiment "$EXPERIMENT" \
+#   --sweep dataset.train_sample_fraction=1.0,0.5,0.25,0.125,0.0625 \
+#   --output-group sample_efficiency

@@ -46,8 +46,8 @@ python -m imindbench.launch \
   --output-group within_session
 
 # ── Sample efficiency ──────────────────────────────────────────────────────────
-# Optional within-session sweep of the selected model, using training data only.
-# Supported: logistic, mlp, cnn or popt, with the matching multi-STFT table entry.
+# Optional within-session training-fraction sweep for any supported model.
+# Select its matching preprocessor above; validation and test stay fixed.
 # python -m imindbench.launch \
 #   --dataset "$DATASET" \
 #   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \

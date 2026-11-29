@@ -163,10 +163,12 @@ and per-window channel/time normalization. Other 500 Hz waveform models use
 `temporal_block_wav_1000Hz`, `temporal_block_wav_2048Hz`, or
 `pippi_temporal_block_wav_50hz`.
 
-Within-session evaluation is enabled by default. NeuroprobeV2 also provides a
-commented sample-efficiency command for Logistic, MLP, CNN and PopT-v2 using
+Within-session evaluation is enabled by default. Each script also provides a
+commented sample-efficiency command for any supported model, using
 training fractions 1, 1/2, 1/4, 1/8 and 1/16. Both commands use `EXPERIMENT` to
-select All (`default`) or Main (`decodable`). Transfer and multi-dataset workflows
+select All (`default`) or Main (`decodable`). Fractions select training windows only;
+validation/test and Main membership stay fixed. Use the selected model's preprocessing
+recipe and keep its training budget explicit. Transfer and multi-dataset workflows
 remain available in the original iMINDBench 0.1.1 release.
 
 **The complete target grid has 15 tasks × 39 subject/session pairs = 585

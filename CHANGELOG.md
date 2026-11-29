@@ -6,6 +6,8 @@ Notable changes and upgrade actions are recorded here.
 
 ### Added
 
+- Sample-efficiency workflows across all supported models and datasets, with
+  training-only fractions and fixed validation/test selections.
 - Temporal evaluation for processed 1.2.0 recordings using `shared-temporal-v1`
   binary within-session splits and independent filtering of each split block.
 - Release-scoped `decodable` (Main) and `default` (All) presets, with packaged Main membership and
