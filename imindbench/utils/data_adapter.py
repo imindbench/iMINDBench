@@ -236,13 +236,22 @@ _PREPROCESSOR_CONFIG_DIR = (
 )
 
 
-def _build_preprocessor_from_name(name: str):
+def _load_preprocessor_config(name: str, paths_cfg):
     cfg_path = _PREPROCESSOR_CONFIG_DIR / f"{name}.yaml"
     if not cfg_path.exists():
         raise ValueError(
             f"Unknown preprocessor config '{name}'. Expected file at '{cfg_path}'."
         )
-    return build_preprocessor(OmegaConf.load(cfg_path))
+    paths = (
+        OmegaConf.to_container(paths_cfg, resolve=True)
+        if OmegaConf.is_config(paths_cfg)
+        else paths_cfg
+    )
+    # Source presets need the same path context as the top-level Hydra chain.
+    context = OmegaConf.create(
+        {"paths": paths or {}, "preprocessor": OmegaConf.load(cfg_path)}
+    )
+    return OmegaConf.create(OmegaConf.to_container(context.preprocessor, resolve=True))
 
 
 def _build_fresh_preprocessor(
@@ -250,9 +259,12 @@ def _build_fresh_preprocessor(
     preprocessor_name: str | None,
     preprocessor_cfg: Any | None,
     preprocessor: Any | None,
+    paths_cfg=None,
 ):
     if preprocessor_name is not None:
-        return _build_preprocessor_from_name(preprocessor_name)
+        return build_preprocessor(
+            _load_preprocessor_config(preprocessor_name, paths_cfg)
+        )
     if preprocessor_cfg is not None:
         return build_preprocessor(deepcopy(preprocessor_cfg))
     if preprocessor is not None:
@@ -270,17 +282,17 @@ def _serialize_preprocessor_cache_identity(
     preprocessor_name: str | None,
     preprocessor_cfg: Any | None,
     preprocessor: Any | None,
+    paths_cfg=None,
 ) -> Any:
     # Cache identity should change when the effective preprocessor config changes,
     # even if the public preprocessor name stays the same.
     if preprocessor_name is not None:
-        cfg_path = _PREPROCESSOR_CONFIG_DIR / f"{preprocessor_name}.yaml"
-        if cfg_path.exists():
-            return {
-                "name": str(preprocessor_name),
-                "config_text": cfg_path.read_text(encoding="utf-8"),
-            }
-        return {"name": str(preprocessor_name)}
+        return {
+            "name": str(preprocessor_name),
+            "config": OmegaConf.to_container(
+                _load_preprocessor_config(preprocessor_name, paths_cfg), resolve=True
+            ),
+        }
     if preprocessor_cfg is not None:
         if OmegaConf.is_config(preprocessor_cfg):
             return OmegaConf.to_container(preprocessor_cfg, resolve=True)
@@ -404,7 +416,7 @@ def _build_train_source_cache_identity(
     # Cache identity is derived from the actual source split payload instead of
     # the requested test target so hold-in train sources can be reused across
     # repeated eval cycles that land on the same effective train recordings.
-    return {
+    identity = {
         "cache_version": _TRAIN_SOURCE_CACHE_VERSION,
         "window_slicing_policy": source_dataset.window_slicing_policy,
         "provider": str(source_cfg["provider"]),
@@ -436,8 +448,25 @@ def _build_train_source_cache_identity(
             source_cfg["uniquify_channel_ids_with_session"]
         ),
         "require_coords": bool(require_coords),
+        "brain_area_key": source_cfg.get("brain_area_key"),
         "preprocessor": preprocessor_identity,
     }
+
+    selection = split_summary["selection"] or {}
+    if selection.get("temporal_protocol"):
+        import scipy
+
+        from imindbench.preprocessors.temporal_block_filter_preprocessor import (
+            BLOCK_CACHE_VERSION,
+        )
+
+        identity["temporal_selection"] = selection
+        identity["temporal_block_implementation"] = {
+            "version": BLOCK_CACHE_VERSION,
+            "numpy": np.__version__,
+            "scipy": scipy.__version__,
+        }
+    return identity
 
 
 def _train_source_cache_path(
@@ -1168,10 +1197,7 @@ def resolve_decodable_fold_indices(
 ) -> list[int]:
     """Select Main folds from this release's native cohort."""
     available = list(range(n_folds))
-    if (
-        not _dataset_cfg_get(dataset_cfg, "decodable_subject_sessions_only", False)
-        or dataset_cfg.regime != "within-session"
-    ):
+    if not _dataset_cfg_get(dataset_cfg, "decodable_subject_sessions_only", False):
         return available
     selected = _load_decodable_subject_sessions(
         manifest_dir=_dataset_cfg_get(
@@ -1200,6 +1226,7 @@ def _select_decodable_train_recording_ids(
     task: str,
     manifest_dir: Any,
     recording_ids: list[str],
+    fold_idx: int,
 ) -> list[str]:
     decodable_pairs = _load_decodable_subject_sessions(
         manifest_dir=manifest_dir,
@@ -1212,7 +1239,10 @@ def _select_decodable_train_recording_ids(
             recording_id=recording_id,
             dataset_provider=dataset_provider,
         )
-        if subject_session in decodable_pairs:
+        if (
+            subject_session in decodable_pairs
+            and fold_idx in decodable_pairs[subject_session]
+        ):
             selected_ids.append(recording_id)
     return selected_ids
 
@@ -1225,6 +1255,7 @@ def _apply_decodable_train_recording_filter(
     task: str,
     manifest_dir: Any,
     regime: str,
+    fold_idx: int,
     allow_empty: bool = False,
 ):
     if not enabled:
@@ -1236,6 +1267,7 @@ def _apply_decodable_train_recording_filter(
         task=task,
         manifest_dir=manifest_dir,
         recording_ids=candidate_ids,
+        fold_idx=fold_idx,
     )
     if not selected_ids:
         if allow_empty:
@@ -1568,12 +1600,30 @@ class _PrefixedProvider:
         )
         return metadata
 
+    def get_temporal_block(self, recording_id):
+        return self.provider.get_temporal_block(self._strip_source_prefix(recording_id))
+
+    def get_sampling_rate(self, recording_id):
+        raw_id = self._strip_source_prefix(recording_id)
+        if hasattr(self.provider, "get_sampling_rate"):
+            return self.provider.get_sampling_rate(raw_id)
+        return self.provider.sampling_rate
+
     def describe_selection(self):
-        return {
+        base = self.provider.describe_selection()
+        selection = {
+            **base,
             "provider": self.source_provider,
-            "provider_selection": self.provider.describe_selection(),
+            "provider_selection": base,
             "recording_ids": list(self.recording_ids),
         }
+        for key in ("temporal_selection_digests", "temporal_recording_fingerprints"):
+            if key in selection:
+                selection[key] = {
+                    _prefix_nested_id(self.source_provider, rid): value
+                    for rid, value in selection[key].items()
+                }
+        return selection
 
 
 class _FilteredRecordingProvider:
@@ -1637,6 +1687,13 @@ class _FilteredRecordingProvider:
             selection = dict(base_selection)
         else:
             selection = {"provider_selection": base_selection}
+        for key in ("temporal_selection_digests", "temporal_recording_fingerprints"):
+            if key in selection:
+                selection[key] = {
+                    rid: value
+                    for rid, value in selection[key].items()
+                    if rid in self.recording_ids
+                }
         selection["recording_ids"] = list(self.recording_ids)
         selection["recording_filter"] = {
             "name": self.filter_label,
@@ -2197,7 +2254,7 @@ class WindowedNeuroprobeSplitDataset(torch.utils.data.Dataset):
             interval = self._interval_map[recording_id]
             records.append(
                 {
-                    "recording_id": _strip_optional_source_prefix(recording_id),
+                    "recording_id": recording_id,
                     "interval_index": interval_idx,
                     "start": float(interval.start[interval_idx]),
                     "end": float(interval.end[interval_idx]),
@@ -2687,6 +2744,7 @@ class WindowedNeuroprobeSplitDataset(torch.utils.data.Dataset):
             "seq_id": np.asarray(meta["seq_id"], dtype=np.int64).copy(),
             "channel_indices": np.asarray(meta["indices"], dtype=np.int64).copy(),
             "recording_id": recording_id,
+            "dataset_provider": self._dataset_provider,
             "split": self.split,
             "sample_idx": idx,
             "window_slicing_policy": self.window_slicing_policy,
@@ -2759,7 +2817,7 @@ def build_neuroprobe_torch_fold(
         if paths_cfg is None
         else _dataset_cfg_get(paths_cfg, "decodable_subject_sessions_dir", None)
     )
-    if decodable_subject_sessions_only and regime == "within-session":
+    if decodable_subject_sessions_only:
         # Direct fold requests obey the same manifest restriction as the iterator.
         selected_folds = resolve_decodable_fold_indices(
             dataset_cfg=dataset_cfg,
@@ -2858,6 +2916,7 @@ def build_neuroprobe_torch_fold(
             task=str(dataset_cfg.task),
             manifest_dir=decodable_subject_sessions_dir,
             regime=str(regime),
+            fold_idx=fold_idx,
         )
 
     train_source_datasets: list[WindowedNeuroprobeSplitDataset] = []
@@ -2903,6 +2962,7 @@ def build_neuroprobe_torch_fold(
                 task=str(source_dataset_cfg.task),
                 manifest_dir=decodable_subject_sessions_dir,
                 regime=str(source_dataset_cfg.regime),
+                fold_idx=fold_idx,
                 allow_empty=True,
             )
             train_source_ctor_seconds[source_provider] = time.time() - split_ctor_start
@@ -2992,7 +3052,7 @@ def build_neuroprobe_torch_fold(
                     require_coords=require_coords,
                     coordinate_profile=coordinate_profile,
                     window_slicing_policy=window_slicing_policy,
-                    brain_area_key=None,
+                    brain_area_key=target_source_cfg_for_auto.get("brain_area_key"),
                     max_samples_setting=target_source_cfg_for_auto.get(
                         "max_train_samples_per_subject"
                     ),
@@ -3045,10 +3105,7 @@ def build_neuroprobe_torch_fold(
                     coordinate_profile=str(source_dataset_cfg.coordinate_profile),
                     window_slicing_policy=window_slicing_policy,
                     require_coords=require_coords,
-                    # Aligned multi-source runs are rejected during config
-                    # validation, so v1 train-source datasets never need
-                    # per-source brain-area alignment metadata.
-                    brain_area_key=None,
+                    brain_area_key=source_cfg.get("brain_area_key"),
                     max_samples_per_subject=source_max_samples_per_subject,
                     sample_fraction=float(source_cfg["train_sample_fraction"]),
                     sample_seed=fold_seed,
@@ -3355,6 +3412,7 @@ def build_neuroprobe_torch_fold(
             )
             eval_preprocessor = _build_fresh_preprocessor(
                 preprocessor_name=eval_source_preprocessor_name,
+                paths_cfg=paths_cfg,
                 preprocessor_cfg=(
                     preprocessor_cfg if eval_source_preprocessor_name is None else None
                 ),
@@ -3446,6 +3504,7 @@ def build_neuroprobe_torch_fold(
                     source_preprocessor_identity = (
                         _serialize_preprocessor_cache_identity(
                             preprocessor_name=source_cfg.get("preprocessor"),
+                            paths_cfg=paths_cfg,
                             preprocessor_cfg=(
                                 preprocessor_cfg
                                 if source_cfg.get("preprocessor") is None
@@ -3493,6 +3552,7 @@ def build_neuroprobe_torch_fold(
 
                     source_preprocessor = _build_fresh_preprocessor(
                         preprocessor_name=source_cfg.get("preprocessor"),
+                        paths_cfg=paths_cfg,
                         preprocessor_cfg=preprocessor_cfg,
                         preprocessor=preprocessor,
                     )
@@ -3673,6 +3733,18 @@ def build_neuroprobe_torch_fold(
         },
     }
 
+    if uses_train_sources or regime == "hold-in-session":
+        # Transfer results identify the actual ordered donor windows after all selection/caps.
+        records = split_datasets["train"].training_window_records()
+        metadata["train_selection"] = {
+            "sha256": hashlib.sha256(
+                json.dumps(records, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest(),
+            "recording_sample_counts": dict(
+                sorted(Counter(row["recording_id"] for row in records).items())
+            ),
+            "n_samples": len(records),
+        }
     fold = {
         "fold_idx": fold_idx,
         "train_split": split_datasets["train"],

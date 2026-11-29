@@ -352,21 +352,20 @@ def build_processed_split_provider(
 
 
 def validate_native_temporal_config(dataset_cfg) -> None:
-    """Require this release's binary within-session evaluation contract."""
+    """Require native training blocks and target-only validation/test splits."""
     if not hasattr(dataset_cfg, "get"):
         dataset_cfg = vars(dataset_cfg)
     if (
         dataset_cfg.get("provider")
         not in {"neuroprobev2", "kelesbyd2024", "berezutskayapippi2022"}
-        or dataset_cfg.get("regime") != "within-session"
+        or dataset_cfg.get("regime") not in {"within-session", "hold-in-session"}
         or dataset_cfg.get("label_mode") != "binary"
-        or dataset_cfg.get("train_sources")
         or dataset_cfg.get("merge_val_into_test", False)
         or dataset_cfg.get("window_slicing_policy", "ceil") != "ceil"
     ):
         raise ValueError(
-            "Native temporal evaluation requires a supported binary within-session provider, "
-            "ceil slicing, separate validation/test, and no train_sources"
+            "Native temporal evaluation requires a supported binary provider, within-session "
+            "or hold-in-session selection, ceil slicing, and separate validation/test"
         )
 
 
@@ -593,6 +592,7 @@ _TRAIN_SOURCE_ALLOWED_KEYS = {
     "regime",
     "train_sample_fraction",
     "max_train_samples_per_subject",
+    "brain_area_key",
 }
 
 _PREPROCESSOR_CONFIG_DIR = (
@@ -807,6 +807,9 @@ def resolve_train_source_configs(dataset_cfg: Any) -> list[dict[str, Any]]:
                 source_cfg[key] = raw_source[key]
 
         source_cfg["provider"] = provider
+        source_cfg["brain_area_key"] = _parse_optional_dataset_brain_area_key(
+            raw_source
+        )
         source_cfg["preprocessor"] = _parse_optional_train_source_preprocessor(
             raw_source,
             source_provider=provider,
@@ -824,6 +827,10 @@ def resolve_train_source_configs(dataset_cfg: Any) -> list[dict[str, Any]]:
 
         regime = source_cfg["regime"]
         _validate_provider_regime(dataset_provider=provider, dataset_regime=regime)
+        if regime != "hold-in-session":
+            raise ValueError(
+                "Native temporal train_sources require regime=hold-in-session."
+            )
         _validate_subset_tier(source_cfg["subset_tier"], provider=provider)
 
         if not isinstance(source_cfg["root"], str):
@@ -1050,7 +1057,7 @@ def validate_eval_config(cfg: DictConfig) -> None:
             )
     # -- model / channel compatibility --
     model_cfg = _require_cfg_mapping(cfg, "model")
-    model_name = _require_non_empty_cfg_str(model_cfg, section="model", key="name")
+    _require_non_empty_cfg_str(model_cfg, section="model", key="name")
     backend = _require_non_empty_cfg_str(model_cfg, section="model", key="backend")
     if backend not in {"sklearn", "torch"}:
         raise ValueError(f"model.backend must be sklearn or torch, got {backend!r}.")
@@ -1097,11 +1104,15 @@ def validate_eval_config(cfg: DictConfig) -> None:
             "model.requires_aligned_channels=true. Multi-source training "
             "currently supports only non-aligned variable-channel models."
         )
-    if train_sources and model_name == "diver":
+    multi_layout = model_cfg.get("supports_multi_layout", False)
+    if not isinstance(multi_layout, bool):
+        raise TypeError("model.supports_multi_layout must be a bool.")
+    if (train_sources or regime != "within-session") and (
+        not multi_layout or requires_aligned
+    ):
         raise ValueError(
-            "model=diver is unsupported with dataset.train_sources because DIVER "
-            "input scaling is provider-specific and multi-source batches do not "
-            "currently carry a per-sample provider scaling contract."
+            "Temporal transfer requires model.supports_multi_layout=true and "
+            "model.requires_aligned_channels=false, with a variable-layout head and padding support."
         )
 
     # Derive region-intersection pooling need from (dataset, regime, model).

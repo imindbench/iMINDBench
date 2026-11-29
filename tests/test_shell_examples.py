@@ -1,5 +1,6 @@
 """Exercise the user-facing Bash examples without data or training."""
 
+import json
 import shlex
 import subprocess
 from pathlib import Path
@@ -145,3 +146,58 @@ def test_waveform_baselines_accept_500hz_inputs(model_name):
     assert probabilities.shape == (8, 2)
     assert np.isfinite(probabilities).all()
     np.testing.assert_allclose(probabilities.sum(axis=1), 1, atol=1e-6)
+
+
+@pytest.mark.parametrize(
+    "dataset", ["neuroprobev2", "kelesbyd2024", "berezutskayapippi2022"]
+)
+@pytest.mark.parametrize("family", ["within_dataset", "multi_dataset"])
+def test_pooled_examples_use_native_main_and_explicit_session_caps(
+    tmp_path, dataset_script, dataset_selections, dataset, family
+):
+    recipe = {
+        "neuroprobev2": "temporal_block_multi_stft_2048Hz",
+        "kelesbyd2024": "temporal_block_multi_stft_1000Hz",
+        "berezutskayapippi2022": "pippi_temporal_block_multi_stft_50hz",
+    }[dataset]
+    script = dataset_script(
+        dataset=dataset, family=family, MODEL="popt", PREPROCESSOR=recipe
+    )
+    result = subprocess.run(
+        ["bash", script], text=True, capture_output=True, check=True
+    )
+    tasks, targets = dataset_selections(dataset)
+    manifest = json.loads(
+        (
+            ROOT
+            / "imindbench/decodable_subject_sessions/stft_or_htnet_500hz_val_mean0p60_v0.2.0"
+            / f"{dataset}.json"
+        ).read_text()
+    )
+    expected = {
+        (task, target)
+        for task in tasks
+        for target in targets
+        if target in manifest["tasks"][task]["subject_sessions"]
+    }
+    actual = set()
+    for line in result.stdout.splitlines():
+        fields = dict(
+            token.split("=", 1) for token in shlex.split(line) if "=" in token
+        )
+        assert fields["experiment"] == "decodable"
+        assert fields["dataset.max_train_samples_per_subject"] == "auto"
+        assert fields["dataset"] == (
+            dataset if family == "within_dataset" else f"{dataset}_multi_dataset_train"
+        )
+        assert fields["dataset.regime"] == (
+            "hold-in-session" if family == "within_dataset" else "within-session"
+        )
+        actual.add(
+            (
+                fields["dataset.task"],
+                f"sub{fields['dataset.test_subject']}_sess{fields['dataset.test_session']}",
+            )
+        )
+    assert actual == expected
+    assert not (tmp_path / "runs").exists()

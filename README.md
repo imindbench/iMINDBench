@@ -94,9 +94,9 @@ All evaluable folds; edit the settings before running a different pairing.
 We provide scripts to run for each dataset: 
 | Script | What it does |
 | --- | --- |
-| [run_neuroprobev2.sh](scripts/run_neuroprobev2.sh) | NeuroprobeV2: within-session and optional sample efficiency |
-| [run_kelesbyd2024.sh](scripts/run_kelesbyd2024.sh) | BYD: within-session |
-| [run_berezutskayapippi2022.sh](scripts/run_berezutskayapippi2022.sh) | PIPPI: within-session |
+| [run_neuroprobev2.sh](scripts/run_neuroprobev2.sh) | NeuroprobeV2: within-session, sample efficiency and pooled training |
+| [run_kelesbyd2024.sh](scripts/run_kelesbyd2024.sh) | BYD: within-session, sample efficiency and pooled training |
+| [run_berezutskayapippi2022.sh](scripts/run_berezutskayapippi2022.sh) | PIPPI: within-session, sample efficiency and pooled training |
 
 Open the script for your dataset. Each file lists all benchmark subject/session
 pairs and all 15 tasks; the default model is Logistic with multi-STFT inputs.
@@ -155,7 +155,7 @@ For processed 1.2.0, use these preprocessor configs:
 | BYD | `temporal_block_multi_stft_1000Hz` | `temporal_block_diver_1000to500Hz` | `temporal_block_barista_1000to2048Hz` |
 | PIPPI | `pippi_temporal_block_multi_stft_50hz` | `pippi_temporal_block_diver_50hz` | `pippi_temporal_block_barista_50hz` |
 
-The `shared-temporal-v1` protocol supports binary within-session evaluation.
+The `shared-temporal-v1` protocol supports binary within-session and pooled-training evaluation.
 Each recipe filters the train/validation/test blocks independently before
 extracting target windows. PIPPI uses 50 Hz notch harmonics. DIVER inputs are
 resampled to 500 Hz; BaRISTA uses 2048 Hz inputs, training-fitted robust scaling,
@@ -168,8 +168,19 @@ commented sample-efficiency command for any supported model, using
 training fractions 1, 1/2, 1/4, 1/8 and 1/16. Both commands use `EXPERIMENT` to
 select All (`default`) or Main (`decodable`). Fractions select training windows only;
 validation/test and Main membership stay fixed. Use the selected model's preprocessing
-recipe and keep its training budget explicit. Transfer and multi-dataset workflows
-remain available in the original iMINDBench 0.1.1 release.
+recipe and keep its training budget explicit.
+
+The optional within-dataset and multi-dataset commands pool Main training blocks
+while keeping validation/test on the target recording. Select `MODEL=popt` with
+Multi-STFT inputs for these commands. Each donor must be a Main member for the
+current fold; no donor validation/test windows enter training. The examples keep
+all target training windows and cap each donor session at the target count using
+`dataset.max_train_samples_per_subject=auto`. Multi-dataset configs select the
+matching preprocessing recipe for each source dataset.
+
+Other models can opt in with `model.supports_multi_layout: true` when their
+readout and attention correctly handle different electrode layouts and padding.
+The current BaRISTA and DIVER heads support within-session training only.
 
 **The complete target grid has 15 tasks × 39 subject/session pairs = 585
 evaluations per model/input pairing**, before cohort selection and folds.
@@ -361,7 +372,8 @@ imindbench-grid --dataset neuroprobev2 --model logistic --preprocessor temporal_
 3. Add `imindbench/conf/model/my_model.yaml` with `name: my_model`, required
    `backend: torch` or `backend: sklearn`, input requirements and training settings.
    The backend selects the runner and batch handling independently of the model name;
-   the launcher applies `--device` only to Torch models.
+   the launcher applies `--device` only to Torch models. Set `supports_multi_layout: true`
+   only for models that support joint training across electrode layouts.
 4. Select `--model my_model` with the dataset, preprocessor and path arguments
    from the custom experiment example.
 

@@ -107,9 +107,7 @@ def test_original_cohort_overrides_are_rejected(tmp_path, custom_path):
     assert not (tmp_path / "runs").exists()
 
 
-@pytest.mark.parametrize(
-    "regime", ["hold-in-session", "hold-out-session", "hold-out-subject"]
-)
+@pytest.mark.parametrize("regime", ["hold-out-session", "hold-out-subject"])
 def test_launcher_rejects_original_transfer_regimes(tmp_path, regime):
     args = launch.parser().parse_args(
         [

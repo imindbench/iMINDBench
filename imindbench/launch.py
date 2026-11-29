@@ -149,10 +149,10 @@ def build_commands(args):
         cfg = compose(config_name="config", overrides=[*tokens, *searchpath])
     from imindbench.utils.pipeline_contracts import (
         load_decodable_manifest,
-        validate_native_temporal_config,
+        validate_eval_config,
     )
 
-    validate_native_temporal_config(cfg.dataset)
+    validate_eval_config(cfg)
     backend = cfg.model.get("backend")
     if not isinstance(backend, str) or backend not in {"sklearn", "torch"}:
         raise ValueError("model.backend must be sklearn or torch")

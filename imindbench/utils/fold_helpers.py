@@ -306,6 +306,9 @@ def run_processed_fold_loop(
         selection = fold["fold"].get("metadata", {}).get("temporal_selection")
         if selection:
             fold_result["temporal_selection"] = selection
+        train_selection = fold["fold"].get("metadata", {}).get("train_selection")
+        if train_selection:
+            fold_result["train_selection"] = train_selection
         results_population[DEFAULT_RESULTS_TIME_BIN]["folds"].append(fold_result)
         log_fold_metrics(fold_idx, fold_result)
 

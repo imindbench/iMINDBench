@@ -45,6 +45,30 @@ python -m imindbench.launch \
   --experiment "$EXPERIMENT" \
   --output-group within_session
 
+# ── Within-dataset ─────────────────────────────────────────────────────────────
+# Optional pooled Main training; requires a multi-layout model (bundled: popt).
+# Keep the target training split; cap each donor session at the target count.
+# python -m imindbench.launch \
+#   --dataset "$DATASET" \
+#   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
+#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+#   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
+#   --experiment decodable --regime hold-in-session \
+#   --set dataset.max_train_samples_per_subject=auto \
+#   --output-group within_dataset
+
+# ── Multi-dataset ──────────────────────────────────────────────────────────────
+# Optional pooled Main training across datasets, with source-specific recipes.
+# Use the multi-STFT pairing for the bundled PopT configuration.
+# python -m imindbench.launch \
+#   --dataset "${DATASET}_multi_dataset_train" \
+#   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
+#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+#   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
+#   --experiment decodable \
+#   --set dataset.max_train_samples_per_subject=auto \
+#   --output-group multi_dataset
+
 # ── Sample efficiency ──────────────────────────────────────────────────────────
 # Optional within-session training-fraction sweep for any supported model.
 # Select its matching preprocessor above; validation and test stay fixed.

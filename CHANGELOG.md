@@ -8,8 +8,11 @@ Notable changes and upgrade actions are recorded here.
 
 - Sample-efficiency workflows across all supported models and datasets, with
   training-only fractions and fixed validation/test selections.
+- Native temporal pooled training with explicit model capability checks,
+  fold-specific Main donors, source-local block filtering, per-source metadata,
+  and target-only validation/test.
 - Temporal evaluation for processed 1.2.0 recordings using `shared-temporal-v1`
-  binary within-session splits and independent filtering of each split block.
+  binary temporal splits and independent filtering of each split block.
 - Release-scoped `decodable` (Main) and `default` (All) presets, with packaged Main membership and
   supported-fold manifests shared across models, packaged under
   `stft_or_htnet_500hz_val_mean0p60_v0.2.0`.
