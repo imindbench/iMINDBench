@@ -12,6 +12,7 @@ import shutil
 import tempfile
 import time
 import uuid
+from collections import Counter
 from collections.abc import Iterable
 from copy import deepcopy
 from pathlib import Path
@@ -27,7 +28,10 @@ from imindbench.utils.logging_utils import log, log_fold_split_sample_counts
 from imindbench.utils.pipeline_contracts import (
     AUTO_MAX_TRAIN_SAMPLES_PER_SUBJECT,
     build_processed_split_provider,
+    load_decodable_manifest,
     needs_region_intersection_pool,
+    resolve_class_coverage_skip_result,
+    resolve_provider_n_folds,
     resolve_train_source_configs,
     validate_decodable_train_source_regimes,
 )
@@ -232,13 +236,22 @@ _PREPROCESSOR_CONFIG_DIR = (
 )
 
 
-def _build_preprocessor_from_name(name: str):
+def _load_preprocessor_config(name: str, paths_cfg):
     cfg_path = _PREPROCESSOR_CONFIG_DIR / f"{name}.yaml"
     if not cfg_path.exists():
         raise ValueError(
             f"Unknown preprocessor config '{name}'. Expected file at '{cfg_path}'."
         )
-    return build_preprocessor(OmegaConf.load(cfg_path))
+    paths = (
+        OmegaConf.to_container(paths_cfg, resolve=True)
+        if OmegaConf.is_config(paths_cfg)
+        else paths_cfg
+    )
+    # Source presets need the same path context as the top-level Hydra chain.
+    context = OmegaConf.create(
+        {"paths": paths or {}, "preprocessor": OmegaConf.load(cfg_path)}
+    )
+    return OmegaConf.create(OmegaConf.to_container(context.preprocessor, resolve=True))
 
 
 def _build_fresh_preprocessor(
@@ -246,9 +259,12 @@ def _build_fresh_preprocessor(
     preprocessor_name: str | None,
     preprocessor_cfg: Any | None,
     preprocessor: Any | None,
+    paths_cfg=None,
 ):
     if preprocessor_name is not None:
-        return _build_preprocessor_from_name(preprocessor_name)
+        return build_preprocessor(
+            _load_preprocessor_config(preprocessor_name, paths_cfg)
+        )
     if preprocessor_cfg is not None:
         return build_preprocessor(deepcopy(preprocessor_cfg))
     if preprocessor is not None:
@@ -256,8 +272,10 @@ def _build_fresh_preprocessor(
     return None
 
 
-_TRAIN_SOURCE_CACHE_VERSION = 5
-_PREPROCESSED_SPLIT_CACHE_VERSION = 2
+# Older caches may contain outputs made when custom notch_freqs were ignored.
+# Invalidate outer caches even if the serialized preprocessing config matches.
+_TRAIN_SOURCE_CACHE_VERSION = 6
+_PREPROCESSED_SPLIT_CACHE_VERSION = 3
 _PREPROCESSED_SPLIT_CACHE_MODES = {"read_only", "read_write", "refresh"}
 
 
@@ -266,17 +284,17 @@ def _serialize_preprocessor_cache_identity(
     preprocessor_name: str | None,
     preprocessor_cfg: Any | None,
     preprocessor: Any | None,
+    paths_cfg=None,
 ) -> Any:
     # Cache identity should change when the effective preprocessor config changes,
     # even if the public preprocessor name stays the same.
     if preprocessor_name is not None:
-        cfg_path = _PREPROCESSOR_CONFIG_DIR / f"{preprocessor_name}.yaml"
-        if cfg_path.exists():
-            return {
-                "name": str(preprocessor_name),
-                "config_text": cfg_path.read_text(encoding="utf-8"),
-            }
-        return {"name": str(preprocessor_name)}
+        return {
+            "name": str(preprocessor_name),
+            "config": OmegaConf.to_container(
+                _load_preprocessor_config(preprocessor_name, paths_cfg), resolve=True
+            ),
+        }
     if preprocessor_cfg is not None:
         if OmegaConf.is_config(preprocessor_cfg):
             return OmegaConf.to_container(preprocessor_cfg, resolve=True)
@@ -400,7 +418,7 @@ def _build_train_source_cache_identity(
     # Cache identity is derived from the actual source split payload instead of
     # the requested test target so hold-in train sources can be reused across
     # repeated eval cycles that land on the same effective train recordings.
-    return {
+    identity = {
         "cache_version": _TRAIN_SOURCE_CACHE_VERSION,
         "window_slicing_policy": source_dataset.window_slicing_policy,
         "provider": str(source_cfg["provider"]),
@@ -432,8 +450,25 @@ def _build_train_source_cache_identity(
             source_cfg["uniquify_channel_ids_with_session"]
         ),
         "require_coords": bool(require_coords),
+        "brain_area_key": source_cfg.get("brain_area_key"),
         "preprocessor": preprocessor_identity,
     }
+
+    selection = split_summary["selection"] or {}
+    if selection.get("temporal_protocol"):
+        import scipy
+
+        from imindbench.preprocessors.temporal_block_filter_preprocessor import (
+            BLOCK_CACHE_VERSION,
+        )
+
+        identity["temporal_selection"] = selection
+        identity["temporal_block_implementation"] = {
+            "version": BLOCK_CACHE_VERSION,
+            "numpy": np.__version__,
+            "scipy": scipy.__version__,
+        }
+    return identity
 
 
 def _train_source_cache_path(
@@ -990,6 +1025,7 @@ def _clone_train_dataset_with_subject_cap(
     # dataset view state we need, and keep provider objects shared/read-only.
     cloned = WindowedNeuroprobeSplitDataset.__new__(WindowedNeuroprobeSplitDataset)
     cloned.provider = dataset.provider
+    cloned.block_reader = None
     cloned.provider_key = dataset.provider_key
     cloned.split = dataset.split
     cloned.coordinate_profile = dataset.coordinate_profile
@@ -1080,25 +1116,6 @@ def _aggregate_subject_session_counts_by_subject(
     return dict(sorted(subject_counts.items()))
 
 
-def _provider_decodable_manifest_path(
-    *,
-    manifest_dir: Any,
-    dataset_provider: str,
-) -> Path:
-    if not isinstance(manifest_dir, str):
-        raise TypeError(
-            "paths.decodable_subject_sessions_dir must be a str when decodable "
-            f"train filtering is enabled, got {type(manifest_dir).__name__}."
-        )
-    normalized_dir = manifest_dir.strip()
-    if not normalized_dir:
-        raise ValueError(
-            "paths.decodable_subject_sessions_dir must be non-empty when decodable "
-            "train filtering is enabled."
-        )
-    return Path(normalized_dir) / f"{dataset_provider}.json"
-
-
 def _parse_manifest_subject_session(value: Any) -> tuple[int, int]:
     if not isinstance(value, str):
         raise TypeError(
@@ -1114,26 +1131,16 @@ def _parse_manifest_subject_session(value: Any) -> tuple[int, int]:
     return int(match.group("subject")), int(match.group("session"))
 
 
-def _load_decodable_subject_session_pairs(
+def _load_decodable_subject_sessions(
     *,
     manifest_dir: Any,
     dataset_provider: str,
     task: str,
-) -> set[tuple[int, int]]:
-    manifest_path = _provider_decodable_manifest_path(
-        manifest_dir=manifest_dir,
-        dataset_provider=dataset_provider,
+) -> dict[tuple[int, int], list[int] | None]:
+    tasks = load_decodable_manifest(
+        manifest_dir=manifest_dir, dataset_provider=dataset_provider
     )
-    if not manifest_path.exists():
-        raise FileNotFoundError(
-            f"Decodable subject/session manifest not found: '{manifest_path}'."
-        )
-    payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-    tasks = payload.get("tasks") if isinstance(payload, dict) else None
-    if not isinstance(tasks, dict):
-        raise ValueError(
-            f"Decodable manifest '{manifest_path}' must contain a tasks mapping."
-        )
+    manifest_path = Path(manifest_dir) / f"{dataset_provider}.json"
     if task not in tasks:
         raise ValueError(
             f"Decodable manifest '{manifest_path}' does not contain task '{task}'."
@@ -1146,10 +1153,73 @@ def _load_decodable_subject_session_pairs(
         raise TypeError(
             f"Decodable manifest task '{task}' subject_sessions must be a list."
         )
-    return {
-        _parse_manifest_subject_session(subject_session)
+    selected = {
+        _parse_manifest_subject_session(subject_session): None
         for subject_session in subject_sessions
     }
+    details = task_payload.get("subject_session_details", [])
+    if not isinstance(details, list):
+        raise TypeError("Decodable subject_session_details must be a list.")
+    seen = set()
+    for detail in details:
+        if not isinstance(detail, dict):
+            raise TypeError(
+                "Decodable subject_session_details entries must be mappings."
+            )
+        pair = _parse_manifest_subject_session(detail.get("subject_session"))
+        if pair in seen:
+            raise ValueError(
+                f"Duplicate decodable subject_session_details entry: {pair}"
+            )
+        seen.add(pair)
+        if "supported_folds" not in detail:
+            continue
+        folds = detail["supported_folds"]
+        if not isinstance(folds, list) or any(
+            type(fold) is not int or fold < 0 for fold in folds
+        ):
+            raise TypeError(
+                "supported_folds must be a list of nonnegative integer fold indices."
+            )
+        if len(set(folds)) != len(folds):
+            raise ValueError("supported_folds must contain unique fold indices.")
+        # Details describe both members and nonmembers; the flat membership
+        # list remains authoritative and cannot be expanded by these details.
+        if pair in selected:
+            selected[pair] = folds
+    if any(folds is None for folds in selected.values()):
+        raise ValueError(
+            "A temporal decodable manifest requires supported_folds for every selected subject/session."
+        )
+    return selected
+
+
+def resolve_decodable_fold_indices(
+    *, dataset_cfg, paths_cfg, n_folds: int
+) -> list[int]:
+    """Select Main folds from this release's native cohort."""
+    available = list(range(n_folds))
+    if not _dataset_cfg_get(dataset_cfg, "decodable_subject_sessions_only", False):
+        return available
+    selected = _load_decodable_subject_sessions(
+        manifest_dir=_dataset_cfg_get(
+            paths_cfg, "decodable_subject_sessions_dir", None
+        ),
+        dataset_provider=dataset_cfg.provider,
+        task=dataset_cfg.task,
+    )
+    pair = (dataset_cfg.test_subject, dataset_cfg.test_session)
+    if pair not in selected:
+        raise ValueError(
+            "dataset.decodable_subject_sessions_only=true filtered out all training recordings "
+            f"for target sub{pair[0]}_sess{pair[1]}."
+        )
+    folds = selected[pair]
+    if not folds or any(fold >= n_folds for fold in folds):
+        raise ValueError(
+            f"supported_folds for sub{pair[0]}_sess{pair[1]} must be nonempty and in [0, {n_folds})."
+        )
+    return [fold for fold in available if fold in folds]
 
 
 def _select_decodable_train_recording_ids(
@@ -1158,8 +1228,9 @@ def _select_decodable_train_recording_ids(
     task: str,
     manifest_dir: Any,
     recording_ids: list[str],
+    fold_idx: int,
 ) -> list[str]:
-    decodable_pairs = _load_decodable_subject_session_pairs(
+    decodable_pairs = _load_decodable_subject_sessions(
         manifest_dir=manifest_dir,
         dataset_provider=dataset_provider,
         task=task,
@@ -1170,7 +1241,10 @@ def _select_decodable_train_recording_ids(
             recording_id=recording_id,
             dataset_provider=dataset_provider,
         )
-        if subject_session in decodable_pairs:
+        if (
+            subject_session in decodable_pairs
+            and fold_idx in decodable_pairs[subject_session]
+        ):
             selected_ids.append(recording_id)
     return selected_ids
 
@@ -1183,6 +1257,7 @@ def _apply_decodable_train_recording_filter(
     task: str,
     manifest_dir: Any,
     regime: str,
+    fold_idx: int,
     allow_empty: bool = False,
 ):
     if not enabled:
@@ -1194,6 +1269,7 @@ def _apply_decodable_train_recording_filter(
         task=task,
         manifest_dir=manifest_dir,
         recording_ids=candidate_ids,
+        fold_idx=fold_idx,
     )
     if not selected_ids:
         if allow_empty:
@@ -1526,12 +1602,30 @@ class _PrefixedProvider:
         )
         return metadata
 
+    def get_temporal_block(self, recording_id):
+        return self.provider.get_temporal_block(self._strip_source_prefix(recording_id))
+
+    def get_sampling_rate(self, recording_id):
+        raw_id = self._strip_source_prefix(recording_id)
+        if hasattr(self.provider, "get_sampling_rate"):
+            return self.provider.get_sampling_rate(raw_id)
+        return self.provider.sampling_rate
+
     def describe_selection(self):
-        return {
+        base = self.provider.describe_selection()
+        selection = {
+            **base,
             "provider": self.source_provider,
-            "provider_selection": self.provider.describe_selection(),
+            "provider_selection": base,
             "recording_ids": list(self.recording_ids),
         }
+        for key in ("temporal_selection_digests", "temporal_recording_fingerprints"):
+            if key in selection:
+                selection[key] = {
+                    _prefix_nested_id(self.source_provider, rid): value
+                    for rid, value in selection[key].items()
+                }
+        return selection
 
 
 class _FilteredRecordingProvider:
@@ -1595,6 +1689,13 @@ class _FilteredRecordingProvider:
             selection = dict(base_selection)
         else:
             selection = {"provider_selection": base_selection}
+        for key in ("temporal_selection_digests", "temporal_recording_fingerprints"):
+            if key in selection:
+                selection[key] = {
+                    rid: value
+                    for rid, value in selection[key].items()
+                    if rid in self.recording_ids
+                }
         selection["recording_ids"] = list(self.recording_ids)
         selection["recording_filter"] = {
             "name": self.filter_label,
@@ -1708,6 +1809,61 @@ def _materialize_split_samples(
     return out_samples
 
 
+def _prepare_temporal_block_preprocessing(dataset, preprocessor):
+    """Attach the dataset reader and leave downstream stages for fit/transform."""
+    from imindbench.preprocessors import CompositePreprocessor
+    from imindbench.preprocessors.temporal_block_filter_preprocessor import (
+        TemporalBlockFilterPreprocessor,
+    )
+    from imindbench.preprocessors.time_domain_filter_preprocessor import (
+        TimeDomainFilterPreprocessor,
+    )
+
+    stages = (
+        preprocessor.preprocessors
+        if isinstance(preprocessor, CompositePreprocessor)
+        else [preprocessor]
+    )
+    block_stages = [
+        i
+        for i, stage in enumerate(stages)
+        if isinstance(stage, TemporalBlockFilterPreprocessor)
+    ]
+    if not block_stages:
+        return preprocessor
+    from torch_brain.utils.split import PROTOCOL_VERSION
+
+    if block_stages != [0]:
+        raise ValueError(
+            "temporal_block_filter must occur exactly once, as the first stage"
+        )
+    for stage in stages[1:]:
+        if isinstance(
+            stage, (TimeDomainFilterPreprocessor, CompositePreprocessor)
+        ) or stage.cfg.get("name") in {"context_window", "crop_to_target_window"}:
+            raise ValueError(
+                "Block filtering cannot be combined with another filter, nested chain, or raw context reread"
+            )
+    provider = getattr(dataset, "provider", None)
+    if (
+        provider is None
+        or (dataset.get_split_summary()["selection"] or {}).get("temporal_protocol")
+        != PROTOCOL_VERSION
+    ):
+        raise ValueError(
+            "temporal_block_filter requires native TorchBrain temporal H5 splits"
+        )
+    # Load the cache backend only when attaching a temporal block reader.
+    from imindbench.utils.temporal_block_cache import TemporalBlockReader
+
+    dataset.block_reader = TemporalBlockReader(
+        provider, stages[0], dataset.window_slicing_policy
+    )
+    return CompositePreprocessor(
+        {"chain": [stage.cfg for stage in stages[1:]]}, stages[1:]
+    )
+
+
 def _prepare_split_dataset(
     split_dataset,
     *,
@@ -1719,6 +1875,7 @@ def _prepare_split_dataset(
     preprocess_state: dict[str, Any] | None = None,
 ) -> Any:
     """Fit/materialize one split dataset with the active preprocessor contract."""
+    preprocessor = _prepare_temporal_block_preprocessing(split_dataset, preprocessor)
     if preprocessor is None:
         split_dataset.materialize(preprocessor=None)
         return preprocess_state
@@ -1873,6 +2030,14 @@ class _ConcatenatedTrainSplitDataset(torch.utils.data.Dataset):
         )
         return self
 
+    def training_window_records(self) -> list[dict[str, Any]]:
+        """Describe all selected source windows without reading neural samples."""
+        return [
+            record
+            for dataset in self._datasets
+            for record in dataset.training_window_records()
+        ]
+
     def get_split_summary(self) -> dict[str, Any]:
         source_summaries = [dataset.get_split_summary() for dataset in self._datasets]
         all_recording_ids = sorted(
@@ -1918,6 +2083,7 @@ class WindowedNeuroprobeSplitDataset(torch.utils.data.Dataset):
         sample_seed: int | None = None,
     ):
         self.provider = provider
+        self.block_reader = None
         self.provider_key = _validate_provider_key(provider_key)
         self.split = split
         self.coordinate_profile = resolve_coordinate_profile(coordinate_profile)
@@ -2082,6 +2248,22 @@ class WindowedNeuroprobeSplitDataset(torch.utils.data.Dataset):
 
     def is_materialized(self) -> bool:
         return self._materialized is not None
+
+    def training_window_records(self) -> list[dict[str, Any]]:
+        """Describe selected windows without reading neural signal arrays."""
+        records = []
+        for recording_id, interval_idx in self._flat_index:
+            interval = self._interval_map[recording_id]
+            records.append(
+                {
+                    "recording_id": recording_id,
+                    "interval_index": interval_idx,
+                    "start": float(interval.start[interval_idx]),
+                    "end": float(interval.end[interval_idx]),
+                    "label": int(interval.label[interval_idx]),
+                }
+            )
+        return records
 
     def get_split_summary(self) -> dict[str, Any]:
         subject_session_counts_before_cap = _serialize_subject_session_counts(
@@ -2524,14 +2706,17 @@ class WindowedNeuroprobeSplitDataset(torch.utils.data.Dataset):
 
         rec = self._get_recording(recording_id)
         meta = self._get_channel_meta(recording_id)
-        window_data = read_recording_window(rec, start, end, self.window_slicing_policy)
-        if window_data.ndim != 2:
-            raise ValueError(
-                f"Expected window seeg_data.data to be 2D, got shape {window_data.shape}."
+        if self.block_reader is not None:
+            x = self.block_reader.read(recording_id, rec, meta["indices"], start, end)
+        else:
+            window_data = read_recording_window(
+                rec, start, end, self.window_slicing_policy
             )
-        # Assumes seeg_data.data is (time, all_channels).  Transpose after
-        # channel selection gives (selected_channels, time) = (channels, *feature_shape).
-        x = np.asarray(window_data[:, meta["indices"]].T, dtype=np.float32)
+            if window_data.ndim != 2:
+                raise ValueError(
+                    f"Expected window seeg_data.data to be 2D, got shape {window_data.shape}."
+                )
+            x = np.asarray(window_data[:, meta["indices"]].T, dtype=np.float32)
         expected_channels = len(meta["channel_ids"])
         if x.shape[0] != expected_channels:
             raise ValueError(
@@ -2561,6 +2746,7 @@ class WindowedNeuroprobeSplitDataset(torch.utils.data.Dataset):
             "seq_id": np.asarray(meta["seq_id"], dtype=np.int64).copy(),
             "channel_indices": np.asarray(meta["indices"], dtype=np.int64).copy(),
             "recording_id": recording_id,
+            "dataset_provider": self._dataset_provider,
             "split": self.split,
             "sample_idx": idx,
             "window_slicing_policy": self.window_slicing_policy,
@@ -2585,13 +2771,14 @@ def build_neuroprobe_torch_fold(
     seed: int,
     require_coords: bool = True,
     needs_pool: bool | None = None,
+    merge_val_into_test: bool = False,
     train_source_cache_enabled: bool = False,
     train_source_cache_dir: Any = None,
     preprocessed_split_cache_enabled: bool = False,
     preprocessed_split_cache_dir: Any = None,
     preprocessed_split_cache_mode: str = "read_write",
 ) -> dict[str, Any]:
-    """Build one fully prepared train/val/test fold for torch-style evaluation.
+    """Build a prepared fold, or an unmaterialized fold with a basic skip result.
 
     This is the central adapter between validated config objects, dataset-class
     split providers, preprocessing, optional multi-source train composition, and
@@ -2632,6 +2819,19 @@ def build_neuroprobe_torch_fold(
         if paths_cfg is None
         else _dataset_cfg_get(paths_cfg, "decodable_subject_sessions_dir", None)
     )
+    if decodable_subject_sessions_only:
+        # Direct fold requests obey the same manifest restriction as the iterator.
+        selected_folds = resolve_decodable_fold_indices(
+            dataset_cfg=dataset_cfg,
+            paths_cfg=paths_cfg,
+            n_folds=resolve_provider_n_folds(
+                dataset_provider=dataset_provider, regime=regime
+            ),
+        )
+        if fold_idx not in selected_folds:
+            raise ValueError(
+                f"Fold {fold_idx} is excluded by the Main manifest supported_folds."
+            )
     train_same_subject_only = (
         False
         if uses_train_sources
@@ -2718,6 +2918,7 @@ def build_neuroprobe_torch_fold(
             task=str(dataset_cfg.task),
             manifest_dir=decodable_subject_sessions_dir,
             regime=str(regime),
+            fold_idx=fold_idx,
         )
 
     train_source_datasets: list[WindowedNeuroprobeSplitDataset] = []
@@ -2763,6 +2964,7 @@ def build_neuroprobe_torch_fold(
                 task=str(source_dataset_cfg.task),
                 manifest_dir=decodable_subject_sessions_dir,
                 regime=str(source_dataset_cfg.regime),
+                fold_idx=fold_idx,
                 allow_empty=True,
             )
             train_source_ctor_seconds[source_provider] = time.time() - split_ctor_start
@@ -2852,7 +3054,7 @@ def build_neuroprobe_torch_fold(
                     require_coords=require_coords,
                     coordinate_profile=coordinate_profile,
                     window_slicing_policy=window_slicing_policy,
-                    brain_area_key=None,
+                    brain_area_key=target_source_cfg_for_auto.get("brain_area_key"),
                     max_samples_setting=target_source_cfg_for_auto.get(
                         "max_train_samples_per_subject"
                     ),
@@ -2905,10 +3107,7 @@ def build_neuroprobe_torch_fold(
                     coordinate_profile=str(source_dataset_cfg.coordinate_profile),
                     window_slicing_policy=window_slicing_policy,
                     require_coords=require_coords,
-                    # Aligned multi-source runs are rejected during config
-                    # validation, so v1 train-source datasets never need
-                    # per-source brain-area alignment metadata.
-                    brain_area_key=None,
+                    brain_area_key=source_cfg.get("brain_area_key"),
                     max_samples_per_subject=source_max_samples_per_subject,
                     sample_fraction=float(source_cfg["train_sample_fraction"]),
                     sample_seed=fold_seed,
@@ -3045,6 +3244,36 @@ def build_neuroprobe_torch_fold(
                 sample_seed=None,
             )
 
+    # Raw counts describe the final selections, independent of cache hits or
+    # transforms. Keep these diagnostics even if transformed labels later differ.
+    raw_class_counts = {
+        f"{split}_class_counts": dict(
+            sorted(
+                Counter(
+                    row["label"] for row in dataset.training_window_records()
+                ).items()
+            )
+        )
+        for split, dataset in split_datasets.items()
+    }
+    skipped_result = resolve_class_coverage_skip_result(
+        **raw_class_counts, merge_val_into_test=merge_val_into_test
+    )
+    if skipped_result is not None:
+        selection = split_datasets["test"].get_split_summary()["selection"] or {}
+        return {
+            "fold_idx": fold_idx,
+            **{f"{split}_split": dataset for split, dataset in split_datasets.items()},
+            "preprocess_state": None,
+            "skipped_result": skipped_result,
+            "metadata": {
+                **raw_class_counts,
+                "temporal_selection": selection
+                if selection.get("temporal_protocol")
+                else None,
+            },
+        }
+
     # Log the raw sampling decisions before preprocessing so later materialized
     # counts can be interpreted against the pre-transform train selection.
     if uses_train_sources:
@@ -3110,6 +3339,15 @@ def build_neuroprobe_torch_fold(
             needs_pool=needs_pool,
             brain_area_key=brain_area_key,
         )
+        from imindbench.preprocessors.temporal_block_filter_preprocessor import (
+            temporal_block_cache_identity,
+        )
+
+        block_identity = temporal_block_cache_identity(preprocessor)
+        if block_identity is not None:
+            preprocessed_split_cache_identity["temporal_block_implementation"] = (
+                block_identity
+            )
         preprocessed_split_cache_path = _preprocessed_split_cache_path(
             cache_dir=resolved_preprocessed_split_cache_dir,
             identity=preprocessed_split_cache_identity,
@@ -3176,6 +3414,7 @@ def build_neuroprobe_torch_fold(
             )
             eval_preprocessor = _build_fresh_preprocessor(
                 preprocessor_name=eval_source_preprocessor_name,
+                paths_cfg=paths_cfg,
                 preprocessor_cfg=(
                     preprocessor_cfg if eval_source_preprocessor_name is None else None
                 ),
@@ -3208,11 +3447,58 @@ def build_neuroprobe_torch_fold(
                 else None
             )
             if uses_train_sources:
+                # The concatenated multisource train split may mix provider-specific
+                # preprocessing states, so eval statistics are fit separately for
+                # val/test. If decodable filtering skipped the target train source,
+                # use the effective non-empty multisource train set instead of
+                # falling back to the unfiltered target train split.
+                eval_train_provider = filtered_train_source_provider_by_provider.get(
+                    str(dataset_provider)
+                )
+                if target_eval_train_dataset is not None:
+                    eval_train_dataset = target_eval_train_dataset
+                elif eval_train_provider is not None:
+                    eval_train_dataset = WindowedNeuroprobeSplitDataset(
+                        eval_train_provider,
+                        provider_key=str(dataset_provider),
+                        split="train",
+                        dataset_provider=str(dataset_provider),
+                        coordinate_profile=coordinate_profile,
+                        window_slicing_policy=window_slicing_policy,
+                        require_coords=require_coords,
+                        brain_area_key=brain_area_key,
+                        max_samples_per_subject=eval_train_max_samples_per_subject,
+                        sample_fraction=eval_train_sample_fraction,
+                        sample_seed=eval_train_sample_seed,
+                    )
+                elif decodable_subject_sessions_only:
+                    eval_train_dataset = split_datasets["train"]
+                else:
+                    eval_train_dataset = WindowedNeuroprobeSplitDataset(
+                        split_providers["train"],
+                        provider_key=str(dataset_provider),
+                        split="train",
+                        dataset_provider=str(dataset_provider),
+                        coordinate_profile=coordinate_profile,
+                        window_slicing_policy=window_slicing_policy,
+                        require_coords=require_coords,
+                        brain_area_key=brain_area_key,
+                        max_samples_per_subject=eval_train_max_samples_per_subject,
+                        sample_fraction=eval_train_sample_fraction,
+                        sample_seed=eval_train_sample_seed,
+                    )
+                if eval_preprocessor.requires_fit() and not len(eval_train_dataset):
+                    raise ValueError(
+                        "The target evaluation normalization train split is empty; "
+                        "cannot fit the chosen preprocessing state."
+                    )
                 # Each train source can override the top-level preprocessor, so
                 # fitted state and cache identity are tracked per source provider.
                 for source_cfg, source_dataset in zip(
                     active_train_sources, train_source_datasets, strict=False
                 ):
+                    if not len(source_dataset):
+                        continue
                     source_provider = str(source_cfg["provider"])
                     source_preprocessor_name = train_source_preprocessor_names[
                         source_provider
@@ -3220,6 +3506,7 @@ def build_neuroprobe_torch_fold(
                     source_preprocessor_identity = (
                         _serialize_preprocessor_cache_identity(
                             preprocessor_name=source_cfg.get("preprocessor"),
+                            paths_cfg=paths_cfg,
                             preprocessor_cfg=(
                                 preprocessor_cfg
                                 if source_cfg.get("preprocessor") is None
@@ -3267,6 +3554,7 @@ def build_neuroprobe_torch_fold(
 
                     source_preprocessor = _build_fresh_preprocessor(
                         preprocessor_name=source_cfg.get("preprocessor"),
+                        paths_cfg=paths_cfg,
                         preprocessor_cfg=preprocessor_cfg,
                         preprocessor=preprocessor,
                     )
@@ -3310,46 +3598,6 @@ def build_neuroprobe_torch_fold(
                     train_source_datasets,
                     train_sources=active_train_sources,
                 )
-                # The concatenated multisource train split may mix provider-specific
-                # preprocessing states, so eval statistics are fit separately for
-                # val/test. If decodable filtering skipped the target train source,
-                # use the effective non-empty multisource train set instead of
-                # falling back to the unfiltered target train split.
-                eval_train_provider = filtered_train_source_provider_by_provider.get(
-                    str(dataset_provider)
-                )
-                if target_eval_train_dataset is not None:
-                    eval_train_dataset = target_eval_train_dataset
-                elif eval_train_provider is not None:
-                    eval_train_dataset = WindowedNeuroprobeSplitDataset(
-                        eval_train_provider,
-                        provider_key=str(dataset_provider),
-                        split="train",
-                        dataset_provider=str(dataset_provider),
-                        coordinate_profile=coordinate_profile,
-                        window_slicing_policy=window_slicing_policy,
-                        require_coords=require_coords,
-                        brain_area_key=brain_area_key,
-                        max_samples_per_subject=eval_train_max_samples_per_subject,
-                        sample_fraction=eval_train_sample_fraction,
-                        sample_seed=eval_train_sample_seed,
-                    )
-                elif decodable_subject_sessions_only:
-                    eval_train_dataset = split_datasets["train"]
-                else:
-                    eval_train_dataset = WindowedNeuroprobeSplitDataset(
-                        split_providers["train"],
-                        provider_key=str(dataset_provider),
-                        split="train",
-                        dataset_provider=str(dataset_provider),
-                        coordinate_profile=coordinate_profile,
-                        window_slicing_policy=window_slicing_policy,
-                        require_coords=require_coords,
-                        brain_area_key=brain_area_key,
-                        max_samples_per_subject=eval_train_max_samples_per_subject,
-                        sample_fraction=eval_train_sample_fraction,
-                        sample_seed=eval_train_sample_seed,
-                    )
                 preprocess_state = _prepare_split_dataset(
                     eval_train_dataset,
                     preprocessor=eval_preprocessor,
@@ -3434,6 +3682,7 @@ def build_neuroprobe_torch_fold(
         split_datasets, fold_idx=fold_idx, phase="materialized"
     )
 
+    test_selection = split_datasets["test"].get_split_summary()["selection"] or {}
     # Build metadata last so split summaries and feature-shape diagnostics
     # reflect the exact datasets returned in the fold payload.
     metadata = {
@@ -3449,6 +3698,10 @@ def build_neuroprobe_torch_fold(
         "test_session": dataset_cfg.test_session,
         "train_same_subject_only": train_same_subject_only,
         "train_sample_fraction": train_sample_fraction,
+        **raw_class_counts,
+        "temporal_selection": (
+            test_selection if test_selection.get("temporal_protocol") else None
+        ),
         "max_train_samples_per_subject": (
             active_train_source_by_provider[str(dataset_provider)].get(
                 "max_train_samples_per_subject"
@@ -3482,6 +3735,18 @@ def build_neuroprobe_torch_fold(
         },
     }
 
+    if uses_train_sources or regime == "hold-in-session":
+        # Transfer results identify the actual ordered donor windows after all selection/caps.
+        records = split_datasets["train"].training_window_records()
+        metadata["train_selection"] = {
+            "sha256": hashlib.sha256(
+                json.dumps(records, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest(),
+            "recording_sample_counts": dict(
+                sorted(Counter(row["recording_id"] for row in records).items())
+            ),
+            "n_samples": len(records),
+        }
     fold = {
         "fold_idx": fold_idx,
         "train_split": split_datasets["train"],

@@ -16,6 +16,8 @@ def test_pipeline_contract_module_import_is_lazy(monkeypatch):
             raise AssertionError("torch_brain.datasets imported eagerly")
         return original_import(name, *args, **kwargs)
 
+    # Importing also replaces the parent package attribute; restore both after this test.
+    monkeypatch.delattr(sys.modules["imindbench.utils"], "pipeline_contracts")
     monkeypatch.delitem(sys.modules, "imindbench.utils.pipeline_contracts")
     monkeypatch.setattr(builtins, "__import__", reject_eager_dataset_import)
 

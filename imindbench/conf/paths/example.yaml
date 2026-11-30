@@ -2,14 +2,17 @@
 # and select it with --config-dir <config-dir> paths=local.
 # Use absolute paths for data, checkpoints and caches.
 #
-# Only the dataset fields below are needed for the first baseline.
+# Set the dataset fields and a writable temporal_block_cache_dir for the first baseline.
 # Optional resources inherit null defaults from conf/config.yaml.
 
 # Root holding the processed brainsets, and the directory name under it.
-dataset_root: /path/to/brainsets/processed_1.1.2
+dataset_root: /path/to/brainsets/processed_1.2.0
 dataset_dirname: neuroprobe_2025
 
-# Add only the resources you use, for example:
+# Required by temporal block-filter recipes:
+# temporal_block_cache_dir: /path/to/filtered_blocks
+
+# Add optional resources as needed, for example:
 # popt_checkpoint: /path/to/popt.pt
 # brainbert_checkpoint: /path/to/stft_large_pretrained.pth
 # barista_checkpoint: /path/to/barista.pt

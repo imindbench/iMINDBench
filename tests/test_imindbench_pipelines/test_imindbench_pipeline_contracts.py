@@ -18,13 +18,13 @@ def _cfg(preprocessor):
             "dataset": {
                 "root": "/tmp",
                 "dirname": "neuroprobe_2025",
-                "provider": "neuroprobe2025",
+                "provider": "neuroprobev2",
                 "subset_tier": "lite",
                 "label_mode": "binary",
                 "task": "onset",
                 "test_subject": 1,
                 "test_session": 1,
-                "regime": "DS-DM",
+                "regime": "within-session",
                 "brain_area_key": "localization_DesikanKilliany",
                 "coordinate_profile": "popt_lip",
                 "uniquify_channel_ids_with_subject": True,
@@ -108,10 +108,9 @@ def test_validate_eval_config_accepts_torch_training_settings(optimizer, trainin
     validate_eval_config(cfg)
 
 
-def test_validate_eval_config_rejects_missing_region_intersection_pool():
+def test_within_session_aligned_model_does_not_require_region_pool():
     cfg = _cfg({"name": "raw"})
-    with pytest.raises(ValueError, match="requires either a top-level"):
-        validate_eval_config(cfg)
+    validate_eval_config(cfg)
 
 
 def test_validate_eval_config_accepts_default_coordinate_profile_when_missing():

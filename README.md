@@ -1,11 +1,11 @@
 # iMINDBench
 
-iEEG Multi-Insitution Neural Decoding Benchmark codebase. Includes preprocessing, models, and evaluation code. Obtain datasets w/ splits from [torch_brain](https://github.com/neuro-galaxy/torch_brain/tree/gc/add-seeg-movie-watching-datasets) (see [Prepare data](#2-prepare-data)).
+iEEG Multi-Insitution Neural Decoding Benchmark codebase. Includes preprocessing, models, and evaluation code. Obtain datasets w/ splits from [torch_brain](https://github.com/neuro-galaxy/torch_brain/tree/gc/shared-temporal-splits) (see [Prepare data](#2-prepare-data)).
 
 [![Paper](https://img.shields.io/badge/arXiv-2609.18104-red)](http://arxiv.org/abs/2609.18104)
 [![Website](https://img.shields.io/badge/Website-blue)](https://imindbench.github.io/)
 [![Leaderboard](https://img.shields.io/badge/Leaderboard-orange)](https://imindbench.github.io/leaderboard/)
-[![Dataset](https://img.shields.io/badge/Dataset-teal)](https://github.com/neuro-galaxy/torch_brain/tree/gc/add-seeg-movie-watching-datasets)
+[![Dataset](https://img.shields.io/badge/Dataset-teal)](https://github.com/neuro-galaxy/torch_brain/tree/gc/shared-temporal-splits)
 
 [Getting started](#getting-started) | [Prepare data](#2-prepare-data) | [Full benchmark](#evaluate-the-complete-benchmark) | [Pretrained weights](#pretrained-weights) | [Customize](#customize) | [Outputs](#outputs) | [Changelog](CHANGELOG.md) | [Citation](#citation)
 
@@ -24,35 +24,30 @@ python -m pip install -e .
 python -m pip check
 ```
 
-- Includes baseline evaluation dependencies. For DIVER, install
+- Includes baseline evaluation and temporal block caching. For DIVER, install
   `python -m pip install -e '.[diver]'`; use `.[barista,warmup]`
-  for BaRISTA or `.[models]` for all models. BaRISTA requires compatible CUDA/xformers.
+  for BaRISTA or `.[models]` for all models.
+  BaRISTA requires a compatible CUDA/xformers environment.
 - The editable installation lets you change code or configs without reinstalling.
-- TorchBrain temporarily follows its development branch while the dataset PR is
-  under review. Run `python -m pip install --upgrade -e .` to pick up updates.
-  The release will pin a reviewed commit after the PR merges.
+- Installation currently uses TorchBrain's `gc/shared-temporal-splits` development branch.
 - Requires internet access and Git; GPU models also need a compatible CUDA runtime.
 - Obtain pretrained weights separately; see [Pretrained weights](#pretrained-weights).
 
 ### 2. Prepare data
 
-This release uses **processed 1.1.2** and the original benchmark splits,
-preprocessing, and decodable manifests. Within-session, transfer, multi-dataset,
-and sample-efficiency commands below use that protocol. Processed 1.2.0 temporal
-evaluation uses a separate iMINDBench release; keep its installation and data separate.
-
-The selected TorchBrain pipeline installs Neuroprobe **0.1.7** in Brainsets' isolated
-preparation environment. The iMINDBench package version is independent of the
-processed-data version. Dependencies and the TorchBrain branch are declared in [pyproject.toml](pyproject.toml).
+Preparation writes **1.2.0 temporal data**. Store each processed version in a
+separate directory and select the matching preprocessor under [Full benchmark](#evaluate-the-complete-benchmark).
+For the original 1.1.2 benchmark, use the matching iMINDBench 0.1.1 release and
+its dependency specification in a separate installation.
 
 The first pipeline step is **`brainsets prepare <dataset>`**:
 
 ```bash
-brainsets prepare neuroprobe_2025 --raw-dir /path/to/raw --processed-dir /path/to/processed_1.1.2
+brainsets prepare neuroprobe_2025 --raw-dir /path/to/raw --processed-dir /path/to/processed_1.2.0
 ```
 
 - Replace `/path/to/...` with absolute paths outside the checkout.
-- Preparation downloads recordings and creates an environment for each pipeline.
+- Preparation downloads and processes recordings.
 - Allow sufficient storage and follow the dataset's terms.
 
 | Dataset | `brainsets prepare` name | Evaluation name | Benchmark subject/session pairs |
@@ -62,8 +57,7 @@ brainsets prepare neuroprobe_2025 --raw-dir /path/to/raw --processed-dir /path/t
 | PIPPI | `berezutskaya_pippi_2022` | `berezutskayapippi2022` | 5 |
 
 Prepare each dataset into the same processed root to run the complete benchmark.
-Each pipeline creates its own named subdirectory. Neuroprobe2025 and NeuroprobeV2
-use the same prepared artifacts through different dataset views.
+Each pipeline creates its own named subdirectory.
 
 ### 3. Set paths
 
@@ -72,18 +66,19 @@ mkdir -p /path/to/config/paths
 cp imindbench/conf/paths/example.yaml /path/to/config/paths/local.yaml
 ```
 
-Set `dataset_root: /path/to/processed_1.1.2` and `dataset_dirname: neuroprobe_2025`.
-BYD and PIPPI configs select their own subdirectories under that root. These two
-fields are enough for the first baseline. Add checkpoint/cache paths only when
-needed; omitted optional resources inherit packaged `null` defaults.
+Set `dataset_root: /path/to/processed_1.2.0`, `dataset_dirname: neuroprobe_2025`,
+and a writable `temporal_block_cache_dir`. BYD and PIPPI configs select their own
+subdirectories under that root. Optionally set `preprocessed_split_cache_dir` to
+share prepared features across compatible runs. Add model checkpoint paths only
+when needed; omitted optional resources inherit packaged `null` defaults.
 
 ### 4. Run a first model
 
 Run one CPU Logistic evaluation:
 
 ```bash
-python -m imindbench.launch --dataset neuroprobev2 --model logistic --experiment default \
-  --preprocessor multi_stft_2048Hz --task onset --target sub1_sess1 \
+python -m imindbench.launch --dataset neuroprobev2 --model logistic --experiment decodable \
+  --preprocessor temporal_block_multi_stft_2048Hz --task speech --target sub3_sess0 \
   --device cpu --paths local --config-dir /path/to/config --output-root /path/to/runs/logistic
 ```
 
@@ -92,20 +87,24 @@ Remote logging is disabled by default. For full experiments, see below.
 
 ## Evaluate the complete benchmark
 
+For processed 1.2.0, select `EXPERIMENT=decodable` or `default` and the
+matching preprocessor below. Dataset scripts default to Logistic Multi-STFT on
+All evaluable folds; edit the settings before running a different pairing.
+
 We provide scripts to run for each dataset: 
 | Script | What it does |
 | --- | --- |
-| [run_neuroprobev2.sh](scripts/run_neuroprobev2.sh) | NeuroprobeV2: within-session, optional transfer and sample efficiency |
-| [run_kelesbyd2024.sh](scripts/run_kelesbyd2024.sh) | BYD: within-session and optional transfer |
-| [run_berezutskayapippi2022.sh](scripts/run_berezutskayapippi2022.sh) | PIPPI: within-session and optional transfer |
+| [run_neuroprobev2.sh](scripts/run_neuroprobev2.sh) | NeuroprobeV2: within-session, sample efficiency and pooled training |
+| [run_kelesbyd2024.sh](scripts/run_kelesbyd2024.sh) | BYD: within-session, sample efficiency and pooled training |
+| [run_berezutskayapippi2022.sh](scripts/run_berezutskayapippi2022.sh) | PIPPI: within-session, sample efficiency and pooled training |
 
 Open the script for your dataset. Each file lists all benchmark subject/session
 pairs and all 15 tasks; the default model is Logistic with multi-STFT inputs.
 
 | Setting | Where to edit it |
 | --- | --- |
-| Model and inputs | `MODEL` and `PREPROCESSOR` in the script; use its compatibility table |
-| Cohort and training-sample caps | `EXPERIMENT=default` or `EXPERIMENT=decodable` in the script |
+| Model and inputs | `MODEL` and `PREPROCESSOR` in the script; use the input table below |
+| Evaluation cohort | `EXPERIMENT=decodable` or `EXPERIMENT=default` for processed 1.2.0 |
 | Paths and evaluation selection | `CONFIG_DIR`, `OUTPUT_ROOT`, `TASKS` and `TARGETS` in the script |
 | Pretrained checkpoints | `popt_checkpoint`, `brainbert_checkpoint`, `barista_checkpoint` or `diver_checkpoint` in `paths/local.yaml` |
 | Model architecture and training hyperparameters | `imindbench/conf/model/<MODEL>.yaml` |
@@ -117,20 +116,26 @@ bash scripts/run_neuroprobev2.sh
 ```
 
 **Within-session runs the one pairing you selected** across the listed tasks
-and targets. For example, NeuroprobeV2 defaults to:
+and targets. For processed 1.2.0, configure NeuroprobeV2 as:
 
 ```bash
 MODEL=logistic
-PREPROCESSOR=multi_stft_2048Hz
-EXPERIMENT=default
+PREPROCESSOR=temporal_block_multi_stft_2048Hz
+EXPERIMENT=decodable
 ```
 
-`EXPERIMENT` selects the cohort and training-sample caps independently of the
-model/input pairing:
+`EXPERIMENT` selects the cohort independently of the model/input pairing:
 
-- `default`: unfiltered cohort, no training-sample cap.
-- `decodable`: decodable cohort with automatic training-sample caps, using
-  `stft_or_htnet_500hz_val_mean0p60_v0.1.1`.
+- `decodable`: validation-selected Main cohort, with 313 subject/session/task
+  units and 616 supported folds.
+- `default`: all folds with valid class coverage, including low-count folds;
+  585 units and 1,165 evaluable folds in the complete benchmark.
+
+Main membership and scored folds are fixed across models. The >=10 examples per
+class/split rule applies to Main selection; it is not a runtime exclusion for All.
+Challenge contains the remaining 549 folds. The packaged Main folder is
+`stft_or_htnet_500hz_val_mean0p60_v0.2.0`. See the
+[cohort definition](imindbench/decodable_subject_sessions/stft_or_htnet_500hz_val_mean0p60_v0.2.0/README.md).
 
 Training hyperparameters live in the model YAML. Supported inputs are:
 
@@ -139,31 +144,49 @@ Training hyperparameters live in the model YAML. Supported inputs are:
 | Logistic, MLP, CNN | Multi-STFT or 500 Hz waveforms |
 | HTNet | 500 Hz waveforms |
 | PopT-v2 (`popt` config) | Multi-STFT matching its checkpoint |
-| BrainBERT + linear readout | BrainBERT-specific STFT |
-| BaRISTA | Session waveforms with its normalization |
-| DIVER-1 | Filtered 500 Hz waveforms with 15-second context |
+| BaRISTA | 2048 Hz waveforms with robust scaling and per-window normalization |
+| DIVER-1 | Filtered 500 Hz waveforms |
 
-- **Within-session is enabled by default.** The other experiment commands are commented out.
-- Uncomment a whole command to include it; comment out within-session to run only another family.
-- Every block uses `MODEL` and `PREPROCESSOR` directly.
-- For transfer, select `MODEL=popt` and its matching multi-STFT input.
-  Transfer blocks use `TRANSFER_EXPERIMENT=decodable`; within-session and sample
-  efficiency use `EXPERIMENT`.
+For processed 1.2.0, use these preprocessor configs:
 
-| Family block | Scope |
-| --- | --- |
-| `within_session` | All selected tasks/targets for the chosen model/input pairing |
-| `within_dataset` | PopT-v2; training across sessions within the dataset, Main cohort |
-| `multi_dataset` | PopT-v2; training across all three datasets, Main cohort |
-| `sample_efficiency` | NeuroprobeV2 only; selected Logistic, MLP, CNN or PopT-v2 on multi-STFT, training fractions 1, 1/2, 1/4, 1/8, 1/16 |
+| Dataset | Multi-STFT (Logistic/MLP/CNN/PopT) | DIVER (500 Hz) | BaRISTA (2048 Hz) |
+| --- | --- | --- | --- |
+| Neuroprobe | `temporal_block_multi_stft_2048Hz` | `temporal_block_diver_2048to500Hz` | `temporal_block_barista_2048Hz` |
+| BYD | `temporal_block_multi_stft_1000Hz` | `temporal_block_diver_1000to500Hz` | `temporal_block_barista_1000to2048Hz` |
+| PIPPI | `pippi_temporal_block_multi_stft_50hz` | `pippi_temporal_block_diver_50hz` | `pippi_temporal_block_barista_50hz` |
 
-**Complete within-session coverage: 15 tasks × 39 subject/session pairs = 585
-evaluations per model/input pairing**, before folds.
+The `shared-temporal-v1` protocol supports binary within-session and pooled-training evaluation.
+Each recipe filters the train/validation/test blocks independently before
+extracting target windows. PIPPI uses 50 Hz notch harmonics. DIVER inputs are
+resampled to 500 Hz; BaRISTA uses 2048 Hz inputs, training-fitted robust scaling,
+and per-window channel/time normalization. Other 500 Hz waveform models use
+`temporal_block_wav_1000Hz`, `temporal_block_wav_2048Hz`, or
+`pippi_temporal_block_wav_50hz`.
+
+Within-session evaluation is enabled by default. Each script also provides a
+commented sample-efficiency command for any supported model, using
+training fractions 1, 1/2, 1/4, 1/8 and 1/16. Both commands use `EXPERIMENT` to
+select All (`default`) or Main (`decodable`). Fractions select training windows only;
+validation/test and Main membership stay fixed. Use the selected model's preprocessing
+recipe and keep its training budget explicit.
+
+The optional within-dataset and multi-dataset commands pool Main training blocks
+while keeping validation/test on the target recording. Select `MODEL=popt` with
+Multi-STFT inputs for these commands. Each donor must be a Main member for the
+current fold; no donor validation/test windows enter training. The examples keep
+all target training windows and cap each donor session at the target count using
+`dataset.max_train_samples_per_subject=auto`. Multi-dataset configs select the
+matching preprocessing recipe for each source dataset.
+
+Other models can opt in with `model.supports_multi_layout: true` when their
+readout and attention correctly handle different electrode layouts and padding.
+The current BaRISTA and DIVER heads support within-session training only.
+
+**The complete target grid has 15 tasks × 39 subject/session pairs = 585
+evaluations per model/input pairing**, before cohort selection and folds.
 
 - Covers the benchmark selection, not every recording in the original datasets.
-- Applies no decodable-target filter.
-- Scripts own the task/target selections; coverage tests check that launch previews
-  match those explicit lists.
+- `default` keeps the full target grid; `decodable` applies the Main manifest.
 
 <details>
 <summary>Smaller runs and cohort details</summary>
@@ -182,11 +205,8 @@ evaluations per model/input pairing**, before folds.
   it as the minimum validation-score improvement (ROC AUC by default) to save
   a checkpoint and reset early-stopping patience. Model YAMLs own this setting;
   the bundled experiment presets inherit it.
-  This standardizes the former Logistic `1e-3` and MLP `1e-8` defaults, so new
-  runs can differ in iteration count, stopping epoch or selected checkpoint.
 - `runtime.deterministic: true` requests deterministic Torch execution for all
-  inputs. Set it to `false` to opt out; `model.deterministic` has been removed.
-  The former `waveform500` experiment is now `default`.
+  inputs. Set it to `false` to opt out.
 - Store checkpoint paths in `paths/local.yaml`. DIVER also needs a writable
   `diver_shape_cache_dir` in that same file.
 - Scripts run each enabled block serially and skip valid existing output JSONs.
@@ -194,170 +214,19 @@ evaluations per model/input pairing**, before folds.
 - Use a new output root after changing settings.
 
 The shared runtime config defaults to 4 data-loader workers, pinned memory,
-persistent workers, and 6 preprocessing Torch threads, matching the former
-Multi-STFT execution preset. These now apply to every model/input pairing.
+persistent workers, and 6 preprocessing Torch threads for every model/input pairing.
 Adjust `runner.num_workers`, `runner.pin_memory`, `runner.persistent_workers`,
-and `runtime.preprocess_torch_num_threads` for your machine. Use
-`experiment=default` in place of the former `multi_stft/*` experiments.
+and `runtime.preprocess_torch_num_threads` for your machine.
 
-`runtime.sklearn_num_threads` caps each loaded BLAS/OpenMP pool during fitting
-(default: 4). Smaller existing limits, including those set by the environment,
-are preserved; previous limits are restored afterward. This avoids enlarging
-small OpenBLAS pools, which can crash SciPy's L-BFGS solver on some builds.
+`runtime.sklearn_num_threads` limits BLAS/OpenMP threads during Logistic fitting
+(default: 4); smaller existing thread limits are preserved.
 
-**Preprocessing**
+**Preprocessing and data compatibility**
 
-The bundled collection contains 18 presets: the 10 main input presets listed in
-the dataset scripts, plus 8 variants selected for the paper notebooks' final
-plots. Each additional family below has both `1000` and `2048` Hz versions; replace `{rate}`
-with the dataset's native rate (BYD: 1000; NeuroprobeV2 and PIPPI: 2048).
-
-All bundled presets use Laplacian referencing, so filenames omit the
-`laplacian_` prefix. Spectral preset names are `stft_{rate}Hz`,
-`stft_brainbert_{rate}Hz`, `multi_stft_{rate}Hz`, and
-`multi_stft_zscore_{rate}Hz`. Update existing commands by dropping the prefix and
-moving the Multi-STFT `zscore` suffix before the rate (for example,
-`multi_stft_2048Hz_zscore` becomes `multi_stft_zscore_2048Hz`). Processing settings
-are unchanged. Historical result folders retain their old names; new runs use
-the shorter names. Old preset aliases are not bundled.
-
-Chain configs contain an ordered `chain:` list; each stage has its own `name:`.
-Remove the old top-level `name:` from external chain configs. Single-stage
-configs still require `name:`. Logs and result descriptions show the ordered
-stage names, and result metadata retains the full preprocessing configuration.
-Removing the old field changes cache identities; existing preprocessing caches
-will be rebuilt (or must be refreshed before using `read_only` cache mode).
-
-The old combined `name: laplacian_stft` stage has been removed. External chains
-should use `laplacian_rereference` followed by `stft`, with each stage's settings
-on its own entry. The rereferencing implementation now lives in
-`imindbench.preprocessors.laplacian_rereference_preprocessor`.
-
-| Paper variant | Preprocessor config (without `.yaml`) |
-| --- | --- |
-| Single-STFT | `stft_{rate}Hz` |
-| Multi-STFT with per-sample, per-channel normalization | `multi_stft_zscore_{rate}Hz` |
-| 500 Hz waveform with high-pass filtering and per-sample, per-channel normalization | `wav_hpf_zscore_{rate}to500Hz` |
-| 500 Hz waveform without high-pass filtering, with robust scaling | `wav_nohpf_robust_{rate}to500Hz` |
-
-Waveform names use `wav_<recipe>_<source>[to<target>]Hz`. A single rate
-means no resampling. Every bundled waveform recipe uses Laplacian referencing;
-filter and normalization details are explicit in its YAML.
-
-| Recipe | Filtering/context | Normalization |
-| --- | --- | --- |
-| `hpf_robust` | Notch + high-pass, 15-second context, cropped to target window | Global robust scaling fitted on training data |
-| `hpf_zscore` | Same filtering/context as `hpf_robust` | Per-sample, per-channel z-score |
-| `nohpf_robust` | Notch without high-pass, 15-second context, cropped to target window | Global robust scaling fitted on training data |
-| `diver` | DIVER filter, 15-second context, cropped to target window | No standardization stage; DIVER applies its input scaling |
-| `barista` | Session-wise notch + high-pass filtering, 2048 Hz output | Global robust scaling followed by per-sample, per-channel z-score |
-
-Selection follows the notebooks' active config choices and final model filters,
-excluding commented alternatives and hidden series:
-
-| Notebook selection | Retained inputs |
-| --- | --- |
-| Figure 4 preprocessing baselines, after `HIDE_LAST_PLOT_MODELS` | Single-STFT, standard/z-scored Multi-STFT, and the three 500 Hz baseline waveform recipes |
-| Figure 4 STFT sweeps/selection and Appendix 1 challenge-unit comparison | Single-STFT sweeps and the main 500 Hz waveform recipe |
-| Appendix 3 coverage, with `MODEL_TO_PLOT = 'Logistic (multi-STFT)'` | Standard Multi-STFT |
-| Other scorecards, task breakouts, scaling, sample-efficiency, and input visualization | Main presets and single-STFT |
-
-The native-rate waveform presets (`wav_nohpf_pooled_{rate}Hz`, previously
-`laplacian_wav_{rate}Hz`) and 400 Hz Multi-STFT presets
-(`laplacian_multi_stft_high_{rate}Hz`) have been removed: their entries are
-hidden or unselected in the final plots. The retained single-STFT sweeps can
-still vary their frequency limit independently.
-
-HTNet uses `model=htnet_500Hz` with the 500 Hz waveform presets. The native-rate
-`htnet_1000Hz` and `htnet_2048Hz` model presets have also been removed: all final
-paper notebook selections use the 500 Hz model.
-
-<details>
-<summary>Previous waveform names and migration</summary>
-
-These are filename-only renames: preprocessing chains are unchanged. New run
-folders use the new names; existing paper result folders and notebook paths
-retain their historical names. Update external commands/config references using
-this mapping. Old preset aliases are not bundled.
-
-| Previous name (without `.yaml`) | New name |
-| --- | --- |
-| `laplacian_wav_HPF_global_robust_scalar_long_context_15s_1000Hzto500Hz` | `wav_hpf_robust_1000to500Hz` |
-| `laplacian_wav_HPF_global_robust_scalar_long_context_15s_2048Hzto500Hz` | `wav_hpf_robust_2048to500Hz` |
-| `laplacian_wav_HPF_sample_per_channel_time_long_context_15s_1000Hzto500Hz` | `wav_hpf_zscore_1000to500Hz` |
-| `laplacian_wav_HPF_sample_per_channel_time_long_context_15s_2048Hzto500Hz` | `wav_hpf_zscore_2048to500Hz` |
-| `laplacian_wav_diverstyle_HPF_noSTD_long_context_15s_1000Hzto500Hz` | `wav_diver_1000to500Hz` |
-| `laplacian_wav_diverstyle_HPF_noSTD_long_context_15s_2048Hzto500Hz` | `wav_diver_2048to500Hz` |
-| `laplacian_wav_global_robust_scalar_long_context_15s_1000Hzto500Hz` | `wav_nohpf_robust_1000to500Hz` |
-| `laplacian_wav_global_robust_scalar_long_context_15s_2048Hzto500Hz` | `wav_nohpf_robust_2048to500Hz` |
-| `laplacian_wav_session_HPF_global_robust_scalar_1000Hz_2048Hz_zscore` | `wav_barista_1000to2048Hz` |
-| `laplacian_wav_session_HPF_global_robust_scalar_2048Hz_zscore` | `wav_barista_2048Hz` |
-
-</details>
-
-The audited notebooks live in
-`torch_brain/examples/neuroprobe_eval/notebooks/paper_figs`. The restored z-scored
-Multi-STFT variants match the preprocessing settings in the corresponding saved
-`09_neurips/{dataset}/logistic_laplacian_multi_stft*/.../.hydra/config.yaml` runs,
-with Torch padding made explicit. The long-context waveform variants come from
-the original evaluation configs, migrated to `resample`. Historical DIVER output
-folders ending in `1000to500` or `2048to500` correspond to the main DIVER presets
-named `wav_diver_1000to500Hz` or `wav_diver_2048to500Hz`.
-
-Other bundled variations have been removed; their YAMLs remain in Git history.
-For an additional ablation, copy a retained config into your external config
-directory and override its settings. Keeping a paper recipe available does not
-establish numerical parity with historical runs made with older implementations.
-
-| Input | Processing |
-| --- | --- |
-| Multi-STFT | Uses the dataset's native sampling rate |
-| 500 Hz waveform baselines | Filter with 15-second context, crop to the target window, apply Laplacian referencing, downsample, and fit robust scaling on training data |
-
-For multi-dataset training, `dataset.train_sources[].preprocessor` selects a
-bundled preprocessor preset by filename without `.yaml`. Omit it to inherit the
-top-level pipeline. Individual stage names such as `raw` are not preset names.
-
-**Window slicing and historical reproduction**
-
-`dataset.window_slicing_policy` applies to evaluation windows and context-window
-reads across all splits and training sources:
-
-- `ceil` (default): the current TorchBrain behavior, snapping near-grid timestamps
-  before rounding both boundaries up.
-- `legacy_floor`: floor both boundaries without snapping, relative to the
-  recording's time origin, matching the former historical diagnostic launcher.
-
-Historical mode preserves the existing context placement and crop calculations;
-it changes waveform reads, as the former diagnostic did. It does not establish
-parity for unrelated preprocessing or training changes.
-
-Select `dataset.window_slicing_policy=legacy_floor` through the normal evaluator
-or launcher. Logs and result JSON (`config.window_slicing_policy`) record the
-selection. Both preprocessing caches include the policy, and their versions have
-changed to exclude old entries that did not record it. Rebuild caches before
-using `read_only` mode. Caching can be enabled for either policy after this update.
-Use a new output root when changing policy, since completed result JSONs are
-still skipped independently of cache identity.
-
-STFT and multi-STFT use Torch with centered windows, `pad_mode: reflect` and
-`padded: false` in the bundled presets. SciPy STFT is no longer supported; remove
-legacy `use_scipy` and `boundary` keys from external configs. SciPy is still used
-for filtering and resampling.
-
-Waveform rate conversion uses one `resample` stage with required positive integer
-`source_rate` and `target_rate` values in Hz. It accepts NumPy arrays or Torch
-tensors shaped `(channels, time)` and returns float32 NumPy arrays, preserving
-channel metadata and setting `sampling_rate` to the target rate. Output length is
-`ceil(input_length * target_rate / source_rate)`, matching SciPy's polyphase
-resampler. Crop context windows before resampling.
-
-For external preprocessor YAMLs, replace `name: downsample` or `name: upsampler`
-with `name: resample` and specify both rates. The old stages have been removed.
-Upsampling no longer rounds fractional output lengths to the nearest integer;
-it can retain one additional sample. The bundled one-second waveform windows
-still produce 500 samples for the waveform baselines and 2048 for BaRISTA.
-Use a new output root after migrating; existing result JSONs are still skipped.
+Use the block-filter recipes above with processed 1.2.0 recordings. The loader
+requires native `shared-temporal-v1` metadata and rejects original 1.1.x files.
+Window slicing uses `ceil`; validation and test remain separate. Use a distinct
+output root after changing preprocessing or cohort selection.
 
 **Dataset subsets**
 
@@ -371,54 +240,17 @@ Subset tiers select eligible recordings and prepared splits; `TASKS` and `TARGET
 select the evaluation grid. For the listed PIPPI within-session targets,
 `high-cov` and `full` use identical splits and channels.
 
-BaRISTA's model config selects `dataset.destrieux_brain_area_key` as the active
-brain-area field and owns the benchmark learning rates (`upstream_lr: 1e-3`,
-`head_lr: 1e-3`) and fixed scheduler (500 warmup updates, decay every 95 updates).
-Use `experiment=default` or `experiment=decodable`; the separate `barista`
-experiment has been removed.
+BaRISTA's model config selects Destrieux brain-area metadata; DIVER's selects
+MNI coordinates. Their model YAMLs supply the required settings automatically.
 
-Selecting `model=diver` selects `dataset.coordinate_profile=diver_mni`.
-Its training settings stay in the model YAML; use `default` or `decodable`
-in place of the former `diver` experiment.
+**Custom cohorts**
 
-**Transfer cohorts and sample caps**
-
-The `default` and `decodable` experiment presets expose the same fields:
-
-| Field | `default` | `decodable` |
-| --- | --- | --- |
-| `paths.decodable_subject_sessions_dir` | `null` | Packaged Main-cohort manifest directory |
-| `dataset.label_mode` | `binary` | `binary` |
-| `dataset.train_same_subject_only` | `false` | `false` |
-| `dataset.train_sample_fraction` | `1.0` | `1.0` |
-| `dataset.max_train_samples_per_subject` | `null` | `auto` |
-| `dataset.decodable_subject_sessions_only` | `false` | `true` |
-
-`default` is selected when no experiment is specified; scripts can explicitly
-select `--experiment default`. It replaces the former `baseline` and
-`within_session` presets. Only these two experiment presets are bundled. Model
-settings live in model configs; runtime settings live in
-`imindbench/conf/runtime/default.yaml`.
-
-| Setting | Within-session / sample efficiency | Within-dataset / multi-dataset |
-| --- | --- | --- |
-| Training cohort filter | Disabled | Validation-selected Main cohort |
-| Evaluation targets | Listed targets | Listed targets filtered per task by the standard manifest |
-| Per-subject/session training cap | Disabled | `auto`: capped at the target session's training-sample count |
-
-The `decodable` transfer preset supplies the manifest, sets
-`decodable_subject_sessions_only=true`, and enables the sample cap.
-The cap is an experiment setting, not a PopT-v2 requirement.
-`dataset.decodable_subject_sessions_only` replaces the former
-`dataset.train_decodable_subject_sessions_only` field. The launcher applies the
-manifest to evaluation targets; the data adapter applies it to training
-recordings. Direct `imindbench.run_eval` calls retain their explicit evaluation
-target and apply the training filter. Old external YAMLs must rename the field;
-validation rejects the retired spelling. Use a fresh output root when migrating.
-
-- To use a custom cohort, add `--decodable-rule NAME` or
-  `--decodable-dir /path/to/manifests` to the transfer command.
-- The loader calls within-dataset training `hold-in-session`.
+Use `--experiment decodable` with `--decodable-rule NAME` or
+`--decodable-dir /path/to/manifests` to select a custom native cohort. Provider
+JSONs must declare `temporal_protocol: shared-temporal-v1` and give explicit
+`supported_folds` for every selected subject/session. Original manifests are
+rejected, including when supplied through a custom path. Main membership and
+fold masks come from the manifest; no automatic training-sample cap is applied.
 
 </details>
 
@@ -453,8 +285,6 @@ diver_shape_cache_dir: /path/to/diver_shapes
 - **Default architecture:** width 256, depth 12, patch size 50; DeepSpeed `module` format.
 - **Other checkpoints:** match their architecture. Set `model.deepspeed_pth_format=false`
   for `model_state_dict` format.
-- **Validation:** the linked checkpoint passed strict weight loading and a synthetic
-  CPU forward pass with fresh and existing shape caches.
 - Record the checkpoint hash with your results.
 
 </details>
@@ -478,6 +308,10 @@ brainsets prepare → prepared recordings and labels → dataset task/split
 Preparation pipelines and dataset loader implementations live in TorchBrain,
 under `torch_brain/pipeline/brainsets-pipelines/` and `torch_brain/datasets/`.
 
+To adjust an existing model, copy its YAML to `config/model/diver_custom.yaml`,
+edit it, and select `--model diver_custom`. Keep `model.name` set to the registered
+implementation.
+
 <details>
 <summary>Change settings with a small YAML file</summary>
 
@@ -485,6 +319,9 @@ Create `/path/to/config/experiment/my_trial.yaml`:
 
 ```yaml
 # @package _global_
+defaults:
+  - decodable
+  - _self_
 model:
   max_iter: 20
   learning_rate: 0.001
@@ -493,7 +330,7 @@ model:
 Select it through the generic launcher:
 
 ```bash
-imindbench-grid --dataset neuroprobev2 --model mlp --preprocessor multi_stft_2048Hz --experiment my_trial --task onset --target sub1_sess1 --device cuda:0 --config-dir /path/to/config --paths local --output-root /path/to/runs/my_trial
+imindbench-grid --dataset neuroprobev2 --model mlp --preprocessor temporal_block_multi_stft_2048Hz --experiment my_trial --task speech --target sub3_sess0 --device cuda:0 --config-dir /path/to/config --paths local --output-root /path/to/runs/my_trial
 ```
 
 Keep model settings in the YAML file so the configuration is easy to review and
@@ -509,11 +346,11 @@ Select a different preprocessor config while keeping the model, task and unit
 selection fixed. This runs Logistic on one NeuroprobeV2 task/recording:
 
 ```bash
-imindbench-grid --dataset neuroprobev2 --model logistic --preprocessor stft_2048Hz --experiment default --task onset --target sub1_sess1 --device cpu --config-dir /path/to/config --paths local --output-root /path/to/runs/single_stft
+imindbench-grid --dataset neuroprobev2 --model logistic --preprocessor temporal_block_wav_2048Hz --experiment decodable --task speech --target sub3_sess0 --device cpu --config-dir /path/to/config --paths local --output-root /path/to/runs/waveform
 ```
 
-- Repeat with `--preprocessor multi_stft_2048Hz` and a different output root.
-- Use the 1000 Hz config for BYD and the 2048 Hz config for NeuroprobeV2/PIPPI.
+- Repeat with `--preprocessor temporal_block_multi_stft_2048Hz` and a different output root.
+- Use the matching 1000 Hz config for BYD and the 50 Hz-notch PIPPI config for PIPPI.
 - For a custom chain, copy a compatible YAML to
   `/path/to/config/preprocessor/my_chain.yaml`, edit `chain`, and select
   `--preprocessor my_chain`.
@@ -535,15 +372,14 @@ imindbench-grid --dataset neuroprobev2 --model logistic --preprocessor stft_2048
 3. Add `imindbench/conf/model/my_model.yaml` with `name: my_model`, required
    `backend: torch` or `backend: sklearn`, input requirements and training settings.
    The backend selects the runner and batch handling independently of the model name;
-   the launcher applies `--device` only to Torch models. Existing external model
-   configs must also declare their backend.
+   the launcher applies `--device` only to Torch models. Set `supports_multi_layout: true`
+   only for models that support joint training across electrode layouts.
 4. Select `--model my_model` with the dataset, preprocessor and path arguments
    from the custom experiment example.
 
 Start with one task/target and check input shapes and class probabilities.
 Then expand `TASKS` and `TARGETS` in the dataset script for a larger run.
-The CLI requires both selections explicitly; automatic all-target expansion and
-`--unit-set` have been removed.
+The CLI requires both selections explicitly.
 Repeat for all three datasets with matching preprocessors.
 
 </details>
@@ -574,8 +410,10 @@ class GainPreprocessor(BasePreprocessor):
 
 ## Outputs
 
-Each run writes `population_*.json`, resolved Hydra config, `launch.json` and
-`launcher.log`.
+Each run saves `population_*.json`, its Hydra configuration in `.hydra/config.yaml`,
+and `provenance.json` with code identities, configuration and checkpoint checksums.
+Commit custom model code before sharing results.
+The grid launcher also saves `launch.json` and `launcher.log`.
 
 | Situation | Behavior |
 | --- | --- |

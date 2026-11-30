@@ -5,6 +5,7 @@ Main evaluation script for neuroprobe using Hydra configuration.
 import logging
 import sys
 from functools import partial
+from pathlib import Path
 
 import hydra
 import numpy as np
@@ -20,6 +21,7 @@ from imindbench.utils.pipeline_contracts import (
     resolve_provider_n_folds,
     validate_eval_config,
 )
+from imindbench.utils.provenance import write_run_provenance
 
 # Optional wandb import
 try:
@@ -196,6 +198,8 @@ def _run_processed_evaluation(
     if logging_utils.should_skip_existing_output(cfg, file_save_path):
         return
 
+    write_run_provenance(cfg, Path(file_save_path).parent)
+
     results_population, data_load_time, regression_run_time = (
         fold_helpers.run_processed_fold_loop(
             fold_iter=fold_helpers.iter_variable_channel_folds(
@@ -207,6 +211,9 @@ def _run_processed_evaluation(
                 seed=seed,
                 require_coords=require_coords,
                 needs_pool=needs_pool,
+                merge_val_into_test=(
+                    cfg.model.backend == "sklearn" and dataset_cfg.merge_val_into_test
+                ),
                 preprocess_torch_num_threads=cfg.runtime.get(
                     "preprocess_torch_num_threads", None
                 ),

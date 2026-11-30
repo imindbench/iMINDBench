@@ -1,0 +1,35 @@
+# Native temporal H5 splits required; filter each block, then slice 1 s.
+chain:
+  - name: temporal_block_filter
+    high_pass_hz: 0.0
+    high_pass_zero_phase: false
+    cache_dir: ${paths.temporal_block_cache_dir}
+    cache_mode: cached
+    channel_batch_size: 8
+    notch_zero_phase: false
+    sampling_rate: 1000
+    high_gamma: false
+    notch_q: 30
+    notch_freqs: [60, 120, 180, 240, 300, 360]
+  - name: laplacian_rereference
+    remove_non_laplacian: true
+  - name: multi_stft
+    sampling_rate: 1000
+    hop_length: 62
+    window: hann
+    normalizing: none
+    windows:
+    - label: low
+      nperseg: 500
+      min_frequency: 2
+      max_frequency: 40
+    - label: mid
+      nperseg: 250
+      min_frequency: 20
+      max_frequency: 150
+    - label: high
+      nperseg: 125
+      min_frequency: 80
+      max_frequency: 250
+  - name: standardize
+    mode: per_channel_samples_time_pooled

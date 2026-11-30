@@ -1,0 +1,6856 @@
+{
+  "complete": true,
+  "temporal_protocol": "shared-temporal-v1",
+  "rule_name": "logistic_multistft_or_htnet_500hz_supported_val_mean0p60",
+  "selector_id": "logistic_multistft_or_htnet_500hz_supported_val_mean0p60",
+  "partition_id": "supported_main_folds_vs_all_remaining_evaluable_folds_v1",
+  "provider": "kelesbyd2024",
+  "mean_val_threshold": 0.6,
+  "tasks": {
+    "delta_volume": {
+      "subject_sessions": [
+        "sub53_sess1",
+        "sub55_sess2",
+        "sub56_sess1",
+        "sub56_sess2",
+        "sub58_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5323105145556907,
+            "htnet": 0.5318474520275893
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub41_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.46406388690244715,
+            "htnet": 0.5535603795568211
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5351879709257436,
+            "htnet": 0.5198387166632479
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.49636148750379216,
+            "htnet": 0.5132027370833269
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5820312426758426,
+            "htnet": 0.5410165471114179
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5162671411064432,
+            "htnet": 0.49838143152426095
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub44_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4721404989483213,
+            "htnet": 0.5633224970178374
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5700812881517504,
+            "htnet": 0.5636624146710366
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4836253571841501,
+            "htnet": 0.5024767284645388
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5622246819932883,
+            "htnet": 0.5999571589525438
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5052022493999113,
+            "htnet": 0.5387706088899006
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5411273586833711,
+            "htnet": 0.5621370147587513
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.544814702801864,
+            "htnet": 0.5727499063445344
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5488564892644023,
+            "htnet": 0.5513895110190952
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5437558783485645,
+            "htnet": 0.5640612221301979
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub53_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.591435202980175,
+            "htnet": 0.6272844691488209
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5438047307916296,
+            "htnet": 0.5485967570646596
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5304569285169737,
+            "htnet": 0.584315582919493
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5582465395289815,
+            "htnet": 0.540799880957247
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5529711657414869,
+            "htnet": 0.5122139641143005
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5442873283123755,
+            "htnet": 0.6258381179807619
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6024645520156269,
+            "htnet": 0.6711740546985419
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6030246098251427,
+            "htnet": 0.5934267527071961
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5235211975412206,
+            "htnet": 0.5325800552670371
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5640050850511626,
+            "htnet": 0.563271239634618
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub58_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5432303879455009,
+            "htnet": 0.6267342315695605
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub60_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4890109045336746,
+            "htnet": 0.5327819559198692
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess1/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.500452820426379,
+            "htnet": 0.47819927633106074
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess2/delta_volume",
+          "provider": "kelesbyd2024",
+          "task": "delta_volume",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5248746549560148,
+            "htnet": 0.5117017887162695
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "face_num": {
+      "subject_sessions": [
+        "sub41_sess1",
+        "sub42_sess1",
+        "sub42_sess2",
+        "sub43_sess1",
+        "sub43_sess2",
+        "sub44_sess1",
+        "sub47_sess1",
+        "sub48_sess1",
+        "sub48_sess2",
+        "sub49_sess1",
+        "sub49_sess2",
+        "sub51_sess1",
+        "sub51_sess2",
+        "sub53_sess1",
+        "sub54_sess1",
+        "sub54_sess2",
+        "sub55_sess1",
+        "sub55_sess2",
+        "sub56_sess1",
+        "sub56_sess2",
+        "sub57_sess2",
+        "sub58_sess1",
+        "sub60_sess1",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7134793289454714,
+            "htnet": 0.6842245374831031
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub41_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5088718955591812,
+            "htnet": 0.5652032490732534
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5817797747259728,
+            "htnet": 0.6193385305373205
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6787013484753107,
+            "htnet": 0.6604683121862371
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7281058325446886,
+            "htnet": 0.680355717994944
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7352953456404723,
+            "htnet": 0.6426552916272343
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub44_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.676169477952921,
+            "htnet": 0.6508878854188523
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6023950105669247,
+            "htnet": 0.559942649189233
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5843718046780706,
+            "htnet": 0.5949260076743383
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6198686353521209,
+            "htnet": 0.6162656711901325
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5276111275263393,
+            "htnet": 0.6460284425945196
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6810401616400383,
+            "htnet": 0.699466255286774
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5419542900128325,
+            "htnet": 0.6339432661165425
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7455595023473776,
+            "htnet": 0.676654976169371
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6607315508174458,
+            "htnet": 0.5827394573260035
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7343725243337915,
+            "htnet": 0.7767175681481767
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5864532972483796,
+            "htnet": 0.5978410049545441
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6339998272832512,
+            "htnet": 0.6687911897329171
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5082527559740725,
+            "htnet": 0.6262447025203798
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7848429276773594,
+            "htnet": 0.7537533776116272
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5682786063899488,
+            "htnet": 0.6605593096468727
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6254378583694111,
+            "htnet": 0.591133778400129
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6554991371299614,
+            "htnet": 0.5312901013319173
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5257335465885586,
+            "htnet": 0.5160994134767596
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6486478312628735,
+            "htnet": 0.615059151917941
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub58_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6204139064103606,
+            "htnet": 0.6413686589044048
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub60_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5393390943647235,
+            "htnet": 0.6518205201771703
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess1/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5811058582380894,
+            "htnet": 0.5861094695882918
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess2/face_num",
+          "provider": "kelesbyd2024",
+          "task": "face_num",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6834068093221367,
+            "htnet": 0.6343925437751314
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "frame_brightness": {
+      "subject_sessions": [
+        "sub41_sess2",
+        "sub44_sess1",
+        "sub49_sess2",
+        "sub51_sess2",
+        "sub57_sess1",
+        "sub62_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4394139317320809,
+            "htnet": 0.4851008287450269
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub41_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5964940779499105,
+            "htnet": 0.6012890006041746
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.40613066128609376,
+            "htnet": 0.44012450174602635
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.513247665948497,
+            "htnet": 0.4948702164768647
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5077583225987864,
+            "htnet": 0.526227443201897
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.49016981483381405,
+            "htnet": 0.5099256561373109
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub44_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4483763285189365,
+            "htnet": 0.6611426497801793
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.37954840805718,
+            "htnet": 0.505201505496468
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4636412343399109,
+            "htnet": 0.5006792213368596
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48380318350565604,
+            "htnet": 0.5726980571419886
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.42206813872454585,
+            "htnet": 0.4736585616087001
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.45901112973032543,
+            "htnet": 0.5176744791369804
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5414429511074633,
+            "htnet": 0.6326153536320768
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4593478905190201,
+            "htnet": 0.4365327033199199
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6065650779537104,
+            "htnet": 0.6192047695587246
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.47315365791563596,
+            "htnet": 0.5583265886179604
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub53_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.40598911725925163,
+            "htnet": 0.5290084508433744
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4247057024193579,
+            "htnet": 0.4820343581500861
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4903484072972121,
+            "htnet": 0.5003880586239261
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4838739555190771,
+            "htnet": 0.5385260991986138
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.46334057202786044,
+            "htnet": 0.5104889823649442
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.33767180025002946,
+            "htnet": 0.5289661776273041
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.465292739646387,
+            "htnet": 0.5660093894037672
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4437654605975628,
+            "htnet": 0.608378076445174
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5298472654453982,
+            "htnet": 0.5156377650863133
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub58_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.47931652284273607,
+            "htnet": 0.5332970448647067
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub60_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48109247289764373,
+            "htnet": 0.42248042132622005
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess1/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6049197473866603,
+            "htnet": 0.5893879028305006
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess2/frame_brightness",
+          "provider": "kelesbyd2024",
+          "task": "frame_brightness",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4479540713381895,
+            "htnet": 0.5569348973473319
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "global_flow": {
+      "subject_sessions": [
+        "sub42_sess1",
+        "sub43_sess1",
+        "sub43_sess2",
+        "sub44_sess1",
+        "sub47_sess1",
+        "sub48_sess1",
+        "sub48_sess2",
+        "sub49_sess1",
+        "sub51_sess2",
+        "sub53_sess1",
+        "sub53_sess2",
+        "sub54_sess1",
+        "sub54_sess2",
+        "sub55_sess1",
+        "sub55_sess2",
+        "sub56_sess1",
+        "sub60_sess1",
+        "sub62_sess1",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5582739211661154,
+            "htnet": 0.5121608799031191
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub41_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4893951127569707,
+            "htnet": 0.5136289542474008
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6978418245658081,
+            "htnet": 0.611032064109759
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4914820766629253,
+            "htnet": 0.5595966187677222
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.755555929894258,
+            "htnet": 0.6412568119387996
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7009284266452032,
+            "htnet": 0.49192766791706044
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub44_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6329507232839082,
+            "htnet": 0.5826129877274339
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5502595112118922,
+            "htnet": 0.6254572940287226
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5220307382212144,
+            "htnet": 0.5335348954396573
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.770639574595345,
+            "htnet": 0.6424772843070652
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5196491666912807,
+            "htnet": 0.6079420006793479
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.720371758329395,
+            "htnet": 0.5803993383742911
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5451434014650284,
+            "htnet": 0.4662386744594754
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5536599402616966,
+            "htnet": 0.568447754829277
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6343915343915344,
+            "htnet": 0.586832955404384
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7555448535710066,
+            "htnet": 0.7810591641806475
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.647776381955931,
+            "htnet": 0.6226543577947778
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6249614636253544,
+            "htnet": 0.7703647433246692
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6021638520498582,
+            "htnet": 0.6432127060196124
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7356157789608933,
+            "htnet": 0.700085241537689
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6467035938976843,
+            "htnet": 0.6448132347294424
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6049225488096646,
+            "htnet": 0.5545515842834358
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5278373386548914,
+            "htnet": 0.5531312765831757
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5881896857277883,
+            "htnet": 0.46092734670368624
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48372149692816635,
+            "htnet": 0.5990407904064272
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub58_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5109540221821833,
+            "htnet": 0.5888168825318998
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub60_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6506259968690926,
+            "htnet": 0.7061705273806711
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess1/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6186239606716682,
+            "htnet": 0.5862257151612713
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess2/global_flow",
+          "provider": "kelesbyd2024",
+          "task": "global_flow",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5716121219281664,
+            "htnet": 0.6430975584091446
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "gpt2_surprisal": {
+      "subject_sessions": [
+        "sub41_sess2",
+        "sub42_sess2",
+        "sub47_sess1",
+        "sub48_sess1",
+        "sub53_sess1",
+        "sub53_sess2",
+        "sub54_sess2",
+        "sub56_sess1",
+        "sub56_sess2",
+        "sub58_sess1",
+        "sub62_sess1",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5252933673469389,
+            "htnet": 0.5523915816326531
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub41_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6182015306122448,
+            "htnet": 0.673061224489796
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5815433673469388,
+            "htnet": 0.462047193877551
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6218494897959184,
+            "htnet": 0.5130102040816327
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5208545918367347,
+            "htnet": 0.4234502551020408
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5113329081632654,
+            "htnet": 0.5120727040816325
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub44_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5911096938775511,
+            "htnet": 0.4964604591836735
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5217168209876544,
+            "htnet": 0.643221450617284
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5823109567901235,
+            "htnet": 0.5248881172839506
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6248469387755102,
+            "htnet": 0.551639030612245
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.38638392857142856,
+            "htnet": 0.5638329081632653
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4044387755102041,
+            "htnet": 0.5554910714285715
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.502468112244898,
+            "htnet": 0.4978698979591836
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5542283163265307,
+            "htnet": 0.5866645408163266
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5111265432098766,
+            "htnet": 0.5608217592592593
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub53_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.646326530612245,
+            "htnet": 0.6857780612244898
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.503545918367347,
+            "htnet": 0.6354783163265307
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.49425382653061223,
+            "htnet": 0.5965242346938775
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5297385204081633,
+            "htnet": 0.606983418367347
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.44169005102040815,
+            "htnet": 0.513545918367347
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5644897959183675,
+            "htnet": 0.5277423469387754
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5121619897959184,
+            "htnet": 0.6378061224489796
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5412244897959184,
+            "htnet": 0.6797257653061225
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5026977040816327,
+            "htnet": 0.534859693877551
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48052933673469383,
+            "htnet": 0.4871301020408163
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub58_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5245153061224489,
+            "htnet": 0.6784566326530612
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub60_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5633673469387754,
+            "htnet": 0.557391581632653
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess1/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5236798469387756,
+            "htnet": 0.601530612244898
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess2/gpt2_surprisal",
+          "provider": "kelesbyd2024",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48139668367346944,
+            "htnet": 0.6479272959183673
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "local_flow": {
+      "subject_sessions": [
+        "sub42_sess1",
+        "sub43_sess1",
+        "sub43_sess2",
+        "sub44_sess1",
+        "sub48_sess1",
+        "sub49_sess1",
+        "sub51_sess2",
+        "sub53_sess1",
+        "sub53_sess2",
+        "sub54_sess1",
+        "sub54_sess2",
+        "sub55_sess1",
+        "sub55_sess2",
+        "sub56_sess1",
+        "sub57_sess1",
+        "sub57_sess2",
+        "sub60_sess1",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5881302578062348,
+            "htnet": 0.5575958759202991
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub41_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.414134912152901,
+            "htnet": 0.5229281021788978
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.66333955164272,
+            "htnet": 0.5126899240224034
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4861313129618802,
+            "htnet": 0.5395239059449753
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6798811066167818,
+            "htnet": 0.6888910654968631
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6138854875229109,
+            "htnet": 0.6456359076681566
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub44_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6073418517915015,
+            "htnet": 0.5743466381990308
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5614988637190229,
+            "htnet": 0.5766674262710207
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5087164599633571,
+            "htnet": 0.46634865101086104
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.730706200790022,
+            "htnet": 0.6340300276049804
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.519417340017317,
+            "htnet": 0.5777245407423737
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6293342455117943,
+            "htnet": 0.6080751423648053
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.568323025397221,
+            "htnet": 0.5316158964536333
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5430372307795531,
+            "htnet": 0.536325323948492
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6708662629397939,
+            "htnet": 0.6244960399229864
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6306554532083867,
+            "htnet": 0.6886360296114535
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6262700207995859,
+            "htnet": 0.5832141523982359
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5130143184860714,
+            "htnet": 0.6414932968461948
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6220340554613024,
+            "htnet": 0.6869358458445026
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6216558115832287,
+            "htnet": 0.6765552230071323
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6052707460693256,
+            "htnet": 0.5966006908167645
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6499253230432361,
+            "htnet": 0.5902017629060206
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5424825618422916,
+            "htnet": 0.556036639168187
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6110880470541376,
+            "htnet": 0.5204864405976394
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5134575277886941,
+            "htnet": 0.6429916617942599
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub58_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.560343460750766,
+            "htnet": 0.5928419484408831
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub60_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4994237313903347,
+            "htnet": 0.6819230577734325
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess1/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5661160980062006,
+            "htnet": 0.5488291047231993
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess2/local_flow",
+          "provider": "kelesbyd2024",
+          "task": "local_flow",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.67823034582906,
+            "htnet": 0.6735596579623648
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "onset": {
+      "subject_sessions": [
+        "sub41_sess1",
+        "sub41_sess2",
+        "sub42_sess1",
+        "sub42_sess2",
+        "sub43_sess1",
+        "sub43_sess2",
+        "sub44_sess1",
+        "sub47_sess1",
+        "sub48_sess1",
+        "sub48_sess2",
+        "sub49_sess1",
+        "sub49_sess2",
+        "sub51_sess1",
+        "sub51_sess2",
+        "sub53_sess1",
+        "sub53_sess2",
+        "sub54_sess1",
+        "sub54_sess2",
+        "sub55_sess1",
+        "sub55_sess2",
+        "sub56_sess1",
+        "sub56_sess2",
+        "sub57_sess1",
+        "sub57_sess2",
+        "sub58_sess1",
+        "sub60_sess1",
+        "sub62_sess1",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.68931953125,
+            "htnet": 0.60646640625
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub41_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.60825625,
+            "htnet": 0.64449140625
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.68628515625,
+            "htnet": 0.69989375
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.75386875,
+            "htnet": 0.63892421875
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.91271953125,
+            "htnet": 0.8620929687500001
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.81179140625,
+            "htnet": 0.7109281249999999
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub44_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.71621875,
+            "htnet": 0.74253125
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.74013984375,
+            "htnet": 0.74450625
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.3909265625,
+            "htnet": 0.41875859375
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.87588046875,
+            "htnet": 0.5903898437499999
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.70045625,
+            "htnet": 0.7514578125
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8285671875,
+            "htnet": 0.7419906249999999
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6424749999999999,
+            "htnet": 0.6556890625
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.86594453125,
+            "htnet": 0.7737835937499999
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.834978125,
+            "htnet": 0.75169765625
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9398671875,
+            "htnet": 0.94564375
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6670390625,
+            "htnet": 0.79246015625
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.624715625,
+            "htnet": 0.77011484375
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8134171875,
+            "htnet": 0.89984765625
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.77707734375,
+            "htnet": 0.81119609375
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7718609375000001,
+            "htnet": 0.7902499999999999
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9158257812499999,
+            "htnet": 0.77664765625
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.90343359375,
+            "htnet": 0.90758828125
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.66372578125,
+            "htnet": 0.52753203125
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8203578125,
+            "htnet": 0.71134453125
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub58_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.648284375,
+            "htnet": 0.5767859375
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub60_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7664703125,
+            "htnet": 0.8184984375
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess1/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.809025,
+            "htnet": 0.5921140625
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess2/onset",
+          "provider": "kelesbyd2024",
+          "task": "onset",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.87797734375,
+            "htnet": 0.84763203125
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "pitch": {
+      "subject_sessions": [
+        "sub41_sess1",
+        "sub42_sess1",
+        "sub43_sess1",
+        "sub43_sess2",
+        "sub44_sess1",
+        "sub47_sess1",
+        "sub48_sess1",
+        "sub48_sess2",
+        "sub49_sess1",
+        "sub49_sess2",
+        "sub51_sess2",
+        "sub53_sess1",
+        "sub53_sess2",
+        "sub54_sess1",
+        "sub54_sess2",
+        "sub55_sess1",
+        "sub55_sess2",
+        "sub56_sess1",
+        "sub56_sess2",
+        "sub57_sess2",
+        "sub60_sess1",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5312641204948897,
+            "htnet": 0.6757308425839894
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub41_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4798797007188616,
+            "htnet": 0.5187461489559391
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.695011981025967,
+            "htnet": 0.6091808890410289
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5515506870751626,
+            "htnet": 0.5819423932710646
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7442623111154579,
+            "htnet": 0.5752457332876912
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6850330089490928,
+            "htnet": 0.6581505208078635
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub44_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7651924299476747,
+            "htnet": 0.7384351313022641
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6447471346461245,
+            "htnet": 0.6664796109240554
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5026287000192724,
+            "htnet": 0.4643800519221394
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7312249987774463,
+            "htnet": 0.47875592938530004
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6606738715829625,
+            "htnet": 0.712614797789623
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.702534109247396,
+            "htnet": 0.6498195510782924
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5966834564037361,
+            "htnet": 0.6297276150423003
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5982131155557728,
+            "htnet": 0.5402239718323634
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6528897278055528,
+            "htnet": 0.5927640603566529
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.749364761113013,
+            "htnet": 0.7570169690449411
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6068873783559099,
+            "htnet": 0.6823013350286078
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6481940437185192,
+            "htnet": 0.7370482664188958
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.624112670546237,
+            "htnet": 0.7017575431561445
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7544525404665265,
+            "htnet": 0.7176067289354002
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5572252921903271,
+            "htnet": 0.6289481148222407
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6281001515966551,
+            "htnet": 0.6920935009046896
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.44246955841361435,
+            "htnet": 0.6227727517238008
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5891094919066947,
+            "htnet": 0.5440119321238202
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6565240354051542,
+            "htnet": 0.6023120935009048
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub58_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5814836911340407,
+            "htnet": 0.5900405887818476
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub60_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6511848990170668,
+            "htnet": 0.6584527360751137
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess1/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5956614015355275,
+            "htnet": 0.5969338353953739
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess2/pitch",
+          "provider": "kelesbyd2024",
+          "task": "pitch",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6505345004645704,
+            "htnet": 0.6462976184654506
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "speech": {
+      "subject_sessions": [
+        "sub41_sess1",
+        "sub41_sess2",
+        "sub42_sess1",
+        "sub42_sess2",
+        "sub43_sess1",
+        "sub43_sess2",
+        "sub44_sess1",
+        "sub47_sess1",
+        "sub48_sess1",
+        "sub48_sess2",
+        "sub49_sess1",
+        "sub49_sess2",
+        "sub51_sess1",
+        "sub51_sess2",
+        "sub53_sess1",
+        "sub53_sess2",
+        "sub54_sess1",
+        "sub54_sess2",
+        "sub55_sess1",
+        "sub55_sess2",
+        "sub56_sess1",
+        "sub56_sess2",
+        "sub57_sess1",
+        "sub57_sess2",
+        "sub58_sess1",
+        "sub60_sess1",
+        "sub62_sess1",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7799630274819445,
+            "htnet": 0.7399466135476377
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub41_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5922622416849067,
+            "htnet": 0.6532383576472705
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.821883538064128,
+            "htnet": 0.7136505296321258
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7811197315424345,
+            "htnet": 0.78776613067524
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9587563635372804,
+            "htnet": 0.9278373452486537
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9311563740629485,
+            "htnet": 0.9096086230704784
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub44_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7971045994037997,
+            "htnet": 0.7913262403103588
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7746724715946623,
+            "htnet": 0.8593253732329238
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.561617122473246,
+            "htnet": 0.5163845537719646
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.879377562217214,
+            "htnet": 0.7795857046715762
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7070090518320489,
+            "htnet": 0.8858364425813126
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8548273107698687,
+            "htnet": 0.8383663426567466
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7140705478411602,
+            "htnet": 0.7017126274005496
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9338068702619953,
+            "htnet": 0.8426132490355465
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8544639318271898,
+            "htnet": 0.7766958977407847
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9654868534927346,
+            "htnet": 0.9777205438130442
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7357095137238869,
+            "htnet": 0.8101769977950315
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.765163860338582,
+            "htnet": 0.8768316004902947
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8710970845906267,
+            "htnet": 0.9088160254110798
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8608358350237002,
+            "htnet": 0.8822082390342274
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7227564550720058,
+            "htnet": 0.871122741035412
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9480324235764874,
+            "htnet": 0.9391639782339047
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.9029670820771877,
+            "htnet": 0.9171025179998906
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7661604237678106,
+            "htnet": 0.7020681498418294
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8342832704880692,
+            "htnet": 0.8439280160891882
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub58_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6412007326554141,
+            "htnet": 0.5689892953223624
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub60_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8632904193635274,
+            "htnet": 0.865327299139738
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess1/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8581097932720935,
+            "htnet": 0.8167395846711917
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess2/speech",
+          "provider": "kelesbyd2024",
+          "task": "speech",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8519929248981051,
+            "htnet": 0.8553191861112315
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "volume": {
+      "subject_sessions": [
+        "sub41_sess1",
+        "sub41_sess2",
+        "sub42_sess1",
+        "sub42_sess2",
+        "sub43_sess1",
+        "sub43_sess2",
+        "sub44_sess1",
+        "sub47_sess1",
+        "sub48_sess1",
+        "sub48_sess2",
+        "sub49_sess1",
+        "sub49_sess2",
+        "sub51_sess1",
+        "sub51_sess2",
+        "sub53_sess1",
+        "sub53_sess2",
+        "sub54_sess1",
+        "sub54_sess2",
+        "sub55_sess1",
+        "sub55_sess2",
+        "sub56_sess1",
+        "sub56_sess2",
+        "sub57_sess2",
+        "sub58_sess1",
+        "sub60_sess1",
+        "sub62_sess1",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6379348687188773,
+            "htnet": 0.5504498641919421
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub41_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5278315980081485,
+            "htnet": 0.6182286951109099
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7346344499773653,
+            "htnet": 0.6277392202354006
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5752955239927569,
+            "htnet": 0.6393901369397917
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8445795608872793,
+            "htnet": 0.6657090312358533
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7383851573110005,
+            "htnet": 0.7384345291987324
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub44_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6726302908555908,
+            "htnet": 0.6685396389769126
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5593229402444545,
+            "htnet": 0.6612722102761431
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5728417836124944,
+            "htnet": 0.44259916817564504
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7458977478497058,
+            "htnet": 0.5830384223630602
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6382435491172476,
+            "htnet": 0.802878423494794
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6642805002263468,
+            "htnet": 0.7266081937528294
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6566637901765504,
+            "htnet": 0.6379357175192395
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7455899162516977,
+            "htnet": 0.7013623245812585
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7737368435943867,
+            "htnet": 0.6716434189678588
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8727342688999548,
+            "htnet": 0.8459258997283838
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.727472838388411,
+            "htnet": 0.7416144182888185
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7643172815753735,
+            "htnet": 0.8416691659121773
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6893478383884111,
+            "htnet": 0.7951184076505204
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7397644578995021,
+            "htnet": 0.7759462709370755
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7525995925758262,
+            "htnet": 0.710455239927569
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8958647861023088,
+            "htnet": 0.8887359947940243
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.8061201335445902,
+            "htnet": 0.8024171004979629
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5929467519239475,
+            "htnet": 0.5313553927116342
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.7799908046627433,
+            "htnet": 0.6969919929832503
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub58_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6576325543232231,
+            "htnet": 0.6158359268899954
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub60_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6956071751923947,
+            "htnet": 0.7384110457220461
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess1/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6833844499773654,
+            "htnet": 0.6403488569488456
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess2/volume",
+          "provider": "kelesbyd2024",
+          "task": "volume",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6154983872793118,
+            "htnet": 0.7139711124943413
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "word_gap": {
+      "subject_sessions": [
+        "sub41_sess1",
+        "sub41_sess2",
+        "sub42_sess2",
+        "sub43_sess2",
+        "sub48_sess1",
+        "sub51_sess1",
+        "sub51_sess2",
+        "sub57_sess2",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5070295520745971,
+            "htnet": 0.6235785334884434
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub41_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5345965334704074,
+            "htnet": 0.6583058283508735
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.3535618952285619,
+            "htnet": 0.5373278684089495
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6604555005455905,
+            "htnet": 0.6477603729855983
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.3843336579823067,
+            "htnet": 0.5501932112292472
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.448757315874433,
+            "htnet": 0.6361913715517319
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub44_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5359233106980855,
+            "htnet": 0.5373323774224675
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5198847496144794,
+            "htnet": 0.46383996609221834
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4658306955604252,
+            "htnet": 0.5570705840976111
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48623736348961566,
+            "htnet": 0.6095295746196647
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5813967120273427,
+            "htnet": 0.5696428410392373
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5275951627302979,
+            "htnet": 0.5492260278296315
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4809539268998728,
+            "htnet": 0.539431323215107
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6939383076770465,
+            "htnet": 0.6099466583700818
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6476059392726059,
+            "htnet": 0.6409697986274563
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4170037154271388,
+            "htnet": 0.5656613821028236
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub53_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5010156552949345,
+            "htnet": 0.5602652201751301
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4929298668037406,
+            "htnet": 0.5471992262532803
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5673330988646303,
+            "htnet": 0.5725286096907718
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5357080053025999,
+            "htnet": 0.45935913390868344
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.40618546474402334,
+            "htnet": 0.5261703144586027
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5663501339177015,
+            "htnet": 0.5479240501763024
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5081196060925791,
+            "htnet": 0.5319519970420872
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48147922697472245,
+            "htnet": 0.5571889457024592
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4766483826168511,
+            "htnet": 0.6671942212482753
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub58_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.523711774837901,
+            "htnet": 0.49264128993858725
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub60_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5762530548566585,
+            "htnet": 0.5584131428726022
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess1/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4875235595956317,
+            "htnet": 0.44387630874117356
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess2/word_gap",
+          "provider": "kelesbyd2024",
+          "task": "word_gap",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4831193806419032,
+            "htnet": 0.6080021462904346
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "word_head_pos": {
+      "subject_sessions": [
+        "sub62_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5029396240323041,
+            "htnet": 0.550034773605917
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub41_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5105384476592738,
+            "htnet": 0.5615013897852411
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5295559573905372,
+            "htnet": 0.47809804938053924
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4474002570278313,
+            "htnet": 0.5364693286028368
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5992659520225183,
+            "htnet": 0.46401830943820943
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5847589539698552,
+            "htnet": 0.5533972440879823
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub44_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.44135175822245676,
+            "htnet": 0.5111097950903303
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.469463308032086,
+            "htnet": 0.5850936045951258
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5030019106976712,
+            "htnet": 0.5632851213606698
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5659479697724981,
+            "htnet": 0.5542303375840057
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.49208705118550666,
+            "htnet": 0.5586588596724797
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48316914104744335,
+            "htnet": 0.45356084192130364
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.45214567093842517,
+            "htnet": 0.5747713283038907
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5210511730941945,
+            "htnet": 0.5192213060175275
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5388616824024617,
+            "htnet": 0.5379220360875331
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub53_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5604424790870465,
+            "htnet": 0.5319855859833019
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub53_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5556062148782281,
+            "htnet": 0.49293966067151906
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5129663190652005,
+            "htnet": 0.5432601079929644
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5130606837371012,
+            "htnet": 0.5215760859283806
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4972081665968652,
+            "htnet": 0.5505420771847683
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.491832483415708,
+            "htnet": 0.49836331131466066
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5509265646197234,
+            "htnet": 0.5301843199264464
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.46182889202490657,
+            "htnet": 0.5584042919026811
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5432370028553912,
+            "htnet": 0.5129682257998546
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5573025731421544,
+            "htnet": 0.5197890269140457
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub58_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4790663341022334,
+            "htnet": 0.4342050924171855
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub60_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4988812701754024,
+            "htnet": 0.4860118954819287
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess1/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4646217722627535,
+            "htnet": 0.6006365203692725
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub62_sess2/word_head_pos",
+          "provider": "kelesbyd2024",
+          "task": "word_head_pos",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4729254147465662,
+            "htnet": 0.5309692216387614
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_index": {
+      "subject_sessions": [
+        "sub41_sess1",
+        "sub44_sess1",
+        "sub47_sess1",
+        "sub48_sess1",
+        "sub49_sess1",
+        "sub51_sess1",
+        "sub51_sess2",
+        "sub53_sess1",
+        "sub53_sess2",
+        "sub54_sess1",
+        "sub54_sess2",
+        "sub56_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6021396006463527,
+            "htnet": 0.5910592682363804
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub41_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5294080871037242,
+            "htnet": 0.5714258233302554
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.49317338027085256,
+            "htnet": 0.5222207794706064
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.45561134195136965,
+            "htnet": 0.5742151431209603
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.49772526161895964,
+            "htnet": 0.540885176208064
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub43_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.474535433979686,
+            "htnet": 0.5411400623268698
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub44_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6538838873499537,
+            "htnet": 0.49893717297630036
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5740492266851338,
+            "htnet": 0.6089686249615266
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5265105609418282,
+            "htnet": 0.5247359764542936
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5303723261003386,
+            "htnet": 0.6144582948599568
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.47429978454909205,
+            "htnet": 0.5243271968297938
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6227493074792243,
+            "htnet": 0.5771703793474916
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4564601608187135,
+            "htnet": 0.5425178901200369
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.608663242536165,
+            "htnet": 0.5782812980917205
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4466879232071407,
+            "htnet": 0.6575412626962143
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5536751692828563,
+            "htnet": 0.613424322868575
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5338950446291166,
+            "htnet": 0.6064606417359188
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.55948945829486,
+            "htnet": 0.6148093644198216
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.560677323791936,
+            "htnet": 0.6194622383810403
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub55_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4741723414896891,
+            "htnet": 0.5620238919667591
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5655538242536164,
+            "htnet": 0.5367036011080332
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.601290781779009,
+            "htnet": 0.5426525469375192
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48340835641735924,
+            "htnet": 0.5412602916281933
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5374057402277623,
+            "htnet": 0.5105032317636196
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.43911828639581413,
+            "htnet": 0.5006925207756232
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub58_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5786131309633733,
+            "htnet": 0.5612015235457064
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub60_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5944737803939674,
+            "htnet": 0.5509820329332102
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess1/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.47271035318559557,
+            "htnet": 0.50492459218221
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess2/word_index",
+          "provider": "kelesbyd2024",
+          "task": "word_index",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5524560441674361,
+            "htnet": 0.5369272276084949
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_length": {
+      "subject_sessions": [
+        "sub42_sess2",
+        "sub43_sess1",
+        "sub44_sess1",
+        "sub48_sess1",
+        "sub51_sess1",
+        "sub53_sess1",
+        "sub55_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5535858406508265,
+            "htnet": 0.5789764656508264
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub41_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5226949896694215,
+            "htnet": 0.5660430655991735
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5279127388946281,
+            "htnet": 0.5402287254648761
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.49434642949380164,
+            "htnet": 0.6140439372417356
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6051378486570248,
+            "htnet": 0.5207701123450413
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4933053008780992,
+            "htnet": 0.5667492574896694
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub44_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6464924457644627,
+            "htnet": 0.5540741219008265
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub47_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5161374935433884,
+            "htnet": 0.527682722107438
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5049594847623967,
+            "htnet": 0.5788796164772727
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub48_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5534728499483471,
+            "htnet": 0.6598293840392562
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4819900891012397,
+            "htnet": 0.45366574121900827
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48678008780991733,
+            "htnet": 0.5314315922004132
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5106291967975207,
+            "htnet": 0.5801467264979339
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6364322378615703,
+            "htnet": 0.6651116993801653
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub51_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5890528150826446,
+            "htnet": 0.5507852853822315
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub53_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.36094072830578516,
+            "htnet": 0.6166346526342975
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub53_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4752832838326446,
+            "htnet": 0.5588762267561984
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.533711583161157,
+            "htnet": 0.5068117252066116
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub54_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5088132747933884,
+            "htnet": 0.5762162642045454
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48735714746900827,
+            "htnet": 0.47689743672520657
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5274809529958678,
+            "htnet": 0.6081805268595042
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub56_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5731534090909091,
+            "htnet": 0.4757715650826446
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5900213068181819,
+            "htnet": 0.5677459969008265
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5381666451446281,
+            "htnet": 0.5816438533057852
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4729427621384298,
+            "htnet": 0.5127881262913223
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub58_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5790894563533058,
+            "htnet": 0.4752429300103306
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub60_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.39600416451446285,
+            "htnet": 0.44461841425619836
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess1/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.500617413481405,
+            "htnet": 0.58665579803719
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess2/word_length",
+          "provider": "kelesbyd2024",
+          "task": "word_length",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4372417355371901,
+            "htnet": 0.5144022791838843
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_part_speech": {
+      "subject_sessions": [
+        "sub42_sess1",
+        "sub42_sess2",
+        "sub43_sess1",
+        "sub43_sess2",
+        "sub47_sess2",
+        "sub48_sess1",
+        "sub49_sess1",
+        "sub53_sess2",
+        "sub54_sess1",
+        "sub56_sess2",
+        "sub58_sess1",
+        "sub62_sess2"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "byd/sub41_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub41_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4329067063369926,
+            "htnet": 0.508566738483636
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub41_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub41_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.42922608665914297,
+            "htnet": 0.5162015662939025
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub42_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub42_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.615407304811737,
+            "htnet": 0.6611521493792962
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub42_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub42_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.61722837796245,
+            "htnet": 0.6241151123422591
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub43_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6465108922403475,
+            "htnet": 0.5032274887999727
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub43_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub43_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6110170650798536,
+            "htnet": 0.5809052357990493
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub44_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub44_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4581153175336001,
+            "htnet": 0.4782155193050853
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub47_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5652337471358708,
+            "htnet": 0.5927336616394787
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub47_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub47_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5998597859170343,
+            "htnet": 0.6078878971307411
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub48_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5404654423583324,
+            "htnet": 0.64964006018946
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub48_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub48_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4435125337710748,
+            "htnet": 0.5156116411887418
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub49_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub49_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6080888136520639,
+            "htnet": 0.6211825860948668
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub49_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub49_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4317567798638898,
+            "htnet": 0.49309189152217775
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub51_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5122046099654595,
+            "htnet": 0.5785669094764201
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub51_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub51_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5124439998632058,
+            "htnet": 0.47823689340309844
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub53_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub53_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.504095277179303,
+            "htnet": 0.5349210013337438
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub53_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub53_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.48264850723299474,
+            "htnet": 0.6078494237543175
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub54_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4767877295578127,
+            "htnet": 0.6272784788481927
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub54_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub54_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.4640102937656031,
+            "htnet": 0.4625483054615095
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub55_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5063908553059061,
+            "htnet": 0.5397515474846961
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub55_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub55_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5554999829007216,
+            "htnet": 0.5731891864163332
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub56_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5330229814301837,
+            "htnet": 0.459573031018091
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub56_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub56_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6647558223042989,
+            "htnet": 0.5589027393044015
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub57_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub57_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.39910998255873603,
+            "htnet": 0.5885400636093157
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub57_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub57_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5160049245921823,
+            "htnet": 0.5451762935604118
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub58_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub58_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5516996682739987,
+            "htnet": 0.6286250470230156
+          },
+          "is_main": true
+        },
+        {
+          "unit": "byd/sub60_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub60_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.5024751205499128,
+            "htnet": 0.57619438459697
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess1/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub62_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.517783249546869,
+            "htnet": 0.5624636640333778
+          },
+          "is_main": false
+        },
+        {
+          "unit": "byd/sub62_sess2/word_part_speech",
+          "provider": "kelesbyd2024",
+          "task": "word_part_speech",
+          "subject_session": "sub62_sess2",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "validation_auc": {
+            "logistic": 0.6307239834478986,
+            "htnet": 0.584859443931466
+          },
+          "is_main": true
+        }
+      ]
+    }
+  }
+}

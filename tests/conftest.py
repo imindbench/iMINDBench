@@ -126,7 +126,7 @@ def dataset_pairings():
                     }
                 settings["yaml_updates"] = yaml_updates
                 rows.append(settings)
-        assert len(rows) == 11
+        assert len(rows) == 10
         return rows
 
     return read_pairings

@@ -1,5 +1,6 @@
 """Exercise the user-facing Bash examples without data or training."""
 
+import json
 import shlex
 import subprocess
 from pathlib import Path
@@ -28,7 +29,11 @@ def test_dataset_default_covers_all_tasks_targets_and_pairings(
         for target in targets
     }
     rate = 1000 if dataset == "kelesbyd2024" else 2048
-    spectral = f"multi_stft_{rate}Hz"
+    spectral = (
+        "pippi_temporal_block_multi_stft_50hz"
+        if dataset == "berezutskayapippi2022"
+        else f"temporal_block_multi_stft_{rate}Hz"
+    )
     expected_pairings = {("logistic", spectral)}
     actual = set()
     for line in result.stdout.splitlines():
@@ -54,57 +59,22 @@ def test_dataset_default_covers_all_tasks_targets_and_pairings(
     assert not (tmp_path / "runs").exists()
 
 
-@pytest.mark.parametrize("family", ["within_dataset", "multi_dataset"])
 @pytest.mark.parametrize(
-    "dataset", ["neuroprobev2", "kelesbyd2024", "berezutskayapippi2022"]
+    "model", ["logistic", "mlp", "cnn", "htnet_500Hz", "popt", "barista", "diver"]
 )
-def test_optional_transfer_uses_main_cohort(tmp_path, dataset_script, family, dataset):
-    import json
-
-    script = dataset_script(dataset=dataset, family=family, MODEL="popt")
-    result = subprocess.run(
-        ["bash", script], text=True, capture_output=True, check=True
-    )
-    manifest = json.loads(
-        (
-            ROOT
-            / "imindbench/decodable_subject_sessions/stft_or_htnet_500hz_val_mean0p60_v0.1.1"
-            / f"{dataset}.json"
-        ).read_text()
-    )
-    expected = {
-        (task, target)
-        for task, values in manifest["tasks"].items()
-        for target in values["subject_sessions"]
-    }
-    actual = set()
-    for line in result.stdout.splitlines():
-        fields = dict(
-            token.split("=", 1) for token in shlex.split(line) if "=" in token
-        )
-        actual.add(
-            (
-                fields["dataset.task"],
-                f"sub{fields['dataset.test_subject']}_sess{fields['dataset.test_session']}",
-            )
-        )
-        assert fields["dataset"] == (
-            dataset if family == "within_dataset" else f"{dataset}_multi_dataset_train"
-        )
-        assert fields["dataset.regime"] == (
-            "hold-in-session" if family == "within_dataset" else "within-session"
-        )
-    assert actual == expected
-    assert len(result.stdout.splitlines()) == len(expected)
-    assert not (tmp_path / "runs").exists()
-
-
-@pytest.mark.parametrize("model", ["logistic", "mlp", "cnn", "popt"])
 def test_neuroprobe_sample_efficiency_covers_models_units_and_fractions(
     tmp_path, dataset_script, dataset_selections, model
 ):
+    recipe = {
+        "htnet_500Hz": "temporal_block_wav_2048Hz",
+        "barista": "temporal_block_barista_2048Hz",
+        "diver": "temporal_block_diver_2048to500Hz",
+    }.get(model, "temporal_block_multi_stft_2048Hz")
     script = dataset_script(
-        family="sample_efficiency", MODEL=model, EXPERIMENT="default"
+        family="sample_efficiency",
+        MODEL=model,
+        PREPROCESSOR=recipe,
+        EXPERIMENT="default",
     )
     result = subprocess.run(
         ["bash", script], text=True, capture_output=True, check=True
@@ -176,3 +146,58 @@ def test_waveform_baselines_accept_500hz_inputs(model_name):
     assert probabilities.shape == (8, 2)
     assert np.isfinite(probabilities).all()
     np.testing.assert_allclose(probabilities.sum(axis=1), 1, atol=1e-6)
+
+
+@pytest.mark.parametrize(
+    "dataset", ["neuroprobev2", "kelesbyd2024", "berezutskayapippi2022"]
+)
+@pytest.mark.parametrize("family", ["within_dataset", "multi_dataset"])
+def test_pooled_examples_use_native_main_and_explicit_session_caps(
+    tmp_path, dataset_script, dataset_selections, dataset, family
+):
+    recipe = {
+        "neuroprobev2": "temporal_block_multi_stft_2048Hz",
+        "kelesbyd2024": "temporal_block_multi_stft_1000Hz",
+        "berezutskayapippi2022": "pippi_temporal_block_multi_stft_50hz",
+    }[dataset]
+    script = dataset_script(
+        dataset=dataset, family=family, MODEL="popt", PREPROCESSOR=recipe
+    )
+    result = subprocess.run(
+        ["bash", script], text=True, capture_output=True, check=True
+    )
+    tasks, targets = dataset_selections(dataset)
+    manifest = json.loads(
+        (
+            ROOT
+            / "imindbench/decodable_subject_sessions/stft_or_htnet_500hz_val_mean0p60_v0.2.0"
+            / f"{dataset}.json"
+        ).read_text()
+    )
+    expected = {
+        (task, target)
+        for task in tasks
+        for target in targets
+        if target in manifest["tasks"][task]["subject_sessions"]
+    }
+    actual = set()
+    for line in result.stdout.splitlines():
+        fields = dict(
+            token.split("=", 1) for token in shlex.split(line) if "=" in token
+        )
+        assert fields["experiment"] == "decodable"
+        assert fields["dataset.max_train_samples_per_subject"] == "auto"
+        assert fields["dataset"] == (
+            dataset if family == "within_dataset" else f"{dataset}_multi_dataset_train"
+        )
+        assert fields["dataset.regime"] == (
+            "hold-in-session" if family == "within_dataset" else "within-session"
+        )
+        actual.add(
+            (
+                fields["dataset.task"],
+                f"sub{fields['dataset.test_subject']}_sess{fields['dataset.test_session']}",
+            )
+        )
+    assert actual == expected
+    assert not (tmp_path / "runs").exists()

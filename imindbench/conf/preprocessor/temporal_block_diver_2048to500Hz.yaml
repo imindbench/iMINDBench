@@ -1,0 +1,25 @@
+# Native temporal blocks first; downstream stages retain model input requirements.
+chain:
+- name: temporal_block_filter
+  cache_dir: ${paths.temporal_block_cache_dir}
+  cache_mode: cached
+  channel_batch_size: 8
+  notch_zero_phase: false
+  sampling_rate: 2048
+  high_gamma: false
+  notch_q: 30
+  high_pass_hz: 0.5
+  high_pass_order: 4
+  high_pass_zero_phase: true
+  notch_freqs:
+  - 60
+  - 120
+  - 180
+  - 240
+  - 300
+  - 360
+- name: laplacian_rereference
+  remove_non_laplacian: true
+- name: resample
+  source_rate: 2048
+  target_rate: 500

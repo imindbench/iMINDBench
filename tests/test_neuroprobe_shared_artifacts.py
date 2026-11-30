@@ -61,7 +61,10 @@ def test_shared_artifact_selector_contract_and_no_writes(tmp_path, class_name):
         keep_files_open=False,
     )
     assert dataset.recording_ids == ["sub_1_trial001"]
-    assert dataset._split_key() == "full$binary$within_session$speech$fold0$train"
+    assert (
+        dataset.describe_selection()["split_key"]
+        == "full$binary$within_session$speech$fold0$train"
+    )
     recording = dataset.get_recording("sub_1_trial001")
     assert recording.channels.included[:].tolist() == [True]
     assert recording.splits.start[:].tolist() == [0.0]

@@ -147,12 +147,22 @@ def build_commands(args):
     # Ask Hydra for provider identity instead of inferring it from a config filename.
     with initialize_config_dir(config_dir=str(CONF_DIR), version_base="1.1"):
         cfg = compose(config_name="config", overrides=[*tokens, *searchpath])
+    from imindbench.utils.pipeline_contracts import (
+        load_decodable_manifest,
+        validate_eval_config,
+    )
+
+    validate_eval_config(cfg)
     backend = cfg.model.get("backend")
     if not isinstance(backend, str) or backend not in {"sklearn", "torch"}:
         raise ValueError("model.backend must be sklearn or torch")
     if backend == "torch":
         tokens.append(f"model.device={args.device}")
-    # Transfer presets share their training manifest with target selection.
+    if decodable_dir is not None and not cfg.dataset.decodable_subject_sessions_only:
+        raise ValueError(
+            "--decodable-dir/--decodable-rule require experiment=decodable."
+        )
+    # Main uses the same cohort for target selection and scored folds.
     # Explicit --decodable-dir/--decodable-rule still take precedence above.
     if decodable_dir is None and cfg.dataset.get(
         "decodable_subject_sessions_only", False
@@ -174,11 +184,9 @@ def build_commands(args):
         targets[target] = tuple(int(value) for value in match.groups())
     population = None
     if decodable_dir is not None:
-        population = json.loads((decodable_dir / f"{provider}.json").read_text())[
-            "tasks"
-        ]
-        if not isinstance(population, dict):
-            raise ValueError("Decodable population tasks must be a mapping")
+        population = load_decodable_manifest(
+            manifest_dir=str(decodable_dir), dataset_provider=provider
+        )
         for task in tasks:
             if (
                 not isinstance(population.get(task), dict)
