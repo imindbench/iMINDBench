@@ -1,6 +1,7 @@
 # BaRISTA waveform preprocessing for 1000 Hz BYD recordings, resampled to 2048 Hz.
 chain:
   - name: time_domain_filter
+    notch_freqs: [60, 120, 180, 240, 300, 360]
     sampling_rate: 1000
     high_gamma: false
     session_wise: true

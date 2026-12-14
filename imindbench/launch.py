@@ -145,6 +145,9 @@ def build_commands(args):
         f"{key}={_value(value)}" for key, value in base.items() if key not in extra
     ]
     tokens += [f"{key}={value}" for key, value in extra.values()]
+    from imindbench.preprocessors import validate_temporal_preprocessor_name
+
+    validate_temporal_preprocessor_name(args.preprocessor)
     # Ask Hydra for provider identity instead of inferring it from a config filename.
     with initialize_config_dir(config_dir=str(CONF_DIR), version_base="1.1"):
         cfg = compose(config_name="config", overrides=[*tokens, *searchpath])

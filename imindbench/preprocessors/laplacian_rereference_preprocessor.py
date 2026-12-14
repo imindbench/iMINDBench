@@ -138,8 +138,6 @@ def laplacian_rereference_neural_data(
 class LaplacianRereferencePreprocessor(BasePreprocessor):
     """Preprocessor that applies Laplacian rereferencing only."""
 
-    invalidates_raw_channel_indices = True
-
     def _transform_one(self, sample):
         """Apply Laplacian rereferencing keyed by channel_names."""
         _, channel_ids_in, channel_names_in = validate_named_channel_sample(

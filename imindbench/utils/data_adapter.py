@@ -23,7 +23,10 @@ import numpy as np
 import torch
 from omegaconf import OmegaConf
 
-from imindbench.preprocessors import build_preprocessor, describe_preprocessor
+from imindbench.preprocessors import (
+    build_preprocessor,
+    describe_preprocessor,
+)
 from imindbench.utils.logging_utils import log, log_fold_split_sample_counts
 from imindbench.utils.pipeline_contracts import (
     AUTO_MAX_TRAIN_SAMPLES_PER_SUBJECT,
@@ -272,8 +275,10 @@ def _build_fresh_preprocessor(
     return None
 
 
-_TRAIN_SOURCE_CACHE_VERSION = 5
-_PREPROCESSED_SPLIT_CACHE_VERSION = 2
+# Older caches may contain outputs made when custom notch_freqs were ignored.
+# Invalidate outer caches even if the serialized preprocessing config matches.
+_TRAIN_SOURCE_CACHE_VERSION = 6
+_PREPROCESSED_SPLIT_CACHE_VERSION = 3
 _PREPROCESSED_SPLIT_CACHE_MODES = {"read_only", "read_write", "refresh"}
 
 
@@ -1836,11 +1841,9 @@ def _prepare_temporal_block_preprocessing(dataset, preprocessor):
             "temporal_block_filter must occur exactly once, as the first stage"
         )
     for stage in stages[1:]:
-        if isinstance(
-            stage, (TimeDomainFilterPreprocessor, CompositePreprocessor)
-        ) or stage.cfg.get("name") in {"context_window", "crop_to_target_window"}:
+        if isinstance(stage, (TimeDomainFilterPreprocessor, CompositePreprocessor)):
             raise ValueError(
-                "Block filtering cannot be combined with another filter, nested chain, or raw context reread"
+                "Block filtering cannot be combined with another filter or nested chain"
             )
     provider = getattr(dataset, "provider", None)
     if (
@@ -1881,11 +1884,7 @@ def _prepare_split_dataset(
     if hasattr(preprocessor, "reset_state"):
         preprocessor.reset_state()
     if hasattr(preprocessor, "set_fold_context"):
-        effective_fold_context = dict(fold_context or {})
-        provider = getattr(split_dataset, "provider", None)
-        if provider is not None:
-            effective_fold_context["recording_provider"] = provider
-        preprocessor.set_fold_context(effective_fold_context)
+        preprocessor.set_fold_context(dict(fold_context or {}))
 
     if preprocessor.requires_fit():
         if fit_preprocessor:

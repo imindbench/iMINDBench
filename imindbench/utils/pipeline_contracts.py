@@ -11,7 +11,10 @@ from omegaconf import DictConfig, ListConfig, OmegaConf
 from torch import optim
 
 from imindbench.datasets.utils import PREPARED_DATA_VERSION
-from imindbench.preprocessors import PREPROCESSOR_REGISTRY
+from imindbench.preprocessors import (
+    PREPROCESSOR_REGISTRY,
+    validate_temporal_preprocessor_name,
+)
 from imindbench.utils.window_slicing import (
     DEFAULT_WINDOW_SLICING_POLICY,
     validate_window_slicing_policy,
@@ -580,6 +583,7 @@ def _parse_optional_train_source_preprocessor(
     # Runtime loads source overrides from preset YAMLs, not the stage registry.
     cfg_path = _PREPROCESSOR_CONFIG_DIR / f"{value}.yaml"
     if not cfg_path.exists():
+        validate_temporal_preprocessor_name(value)
         raise ValueError(
             "dataset.train_sources[].preprocessor must reference an existing "
             f"preprocessor config. Missing '{cfg_path.name}' for provider "
@@ -895,6 +899,7 @@ def _validate_preprocessor_config(cfg, context="preprocessor") -> set[str]:
         return names
     name = _require_non_empty_cfg_str(cfg, section=context, key="name")
     if name not in PREPROCESSOR_REGISTRY:
+        validate_temporal_preprocessor_name(name)
         raise ValueError(f"{context}.name: unknown preprocessor '{name}'.")
     return {name}
 

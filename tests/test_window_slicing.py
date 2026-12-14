@@ -1,16 +1,10 @@
 """Exercise explicit window policies against real eager and lazy recordings."""
 
-import math
-from types import SimpleNamespace
-
 import h5py
 import numpy as np
 import pytest
 from torch_brain.data import Data, LazyRegularTimeSeries, RegularTimeSeries
 
-from imindbench.preprocessors.context_window_preprocessor import (
-    ContextWindowPreprocessor,
-)
 from imindbench.utils.window_slicing import (
     read_recording_window,
     validate_window_slicing_policy,
@@ -105,50 +99,6 @@ def test_window_policies_preserve_gap_trimming(tmp_path, lazy, policy):
         assert read_recording_window(recording, 0.21, 0.29, policy).shape == (0, 1)
         if lazy:
             assert isinstance(series.__dict__["data"], h5py.Dataset)
-
-
-def _historical_floor_index(self, time, eps=1e-9):
-    origin, end = float(self.domain.start[0]), float(self.domain.end[-1])
-    if time <= origin:
-        return 0, origin
-    if time > end:
-        return len(self), end
-    index = math.floor((time - origin) * float(self.sampling_rate))
-    return index, origin + index / float(self.sampling_rate)
-
-
-def test_context_window_matches_isolated_historical_patch(monkeypatch):
-    series = RegularTimeSeries(data=np.arange(100)[:, None], sampling_rate=100.0)
-    recording = Data(seeg_data=series, domain=series.domain)
-    provider = SimpleNamespace(get_recording=lambda recording_id: recording)
-    stage = ContextWindowPreprocessor(
-        {"context_window_sec": 0.2, "sampling_rate": 100.0}
-    )
-    stage.set_fold_context({"recording_provider": provider})
-    sample = {
-        "x": np.arange(36, 41, dtype=np.float32)[None, :],
-        "recording_id": "recording",
-        "window_start_sec": 0.365,
-        "window_end_sec": 0.415,
-        "channel_indices": np.array([0]),
-        "window_slicing_policy": "ceil",
-    }
-    # The context begins at 0.29 s, whose unsnapped product is below sample 29.
-    with monkeypatch.context() as historical:
-        historical.setattr(RegularTimeSeries, "_time_to_idx", _historical_floor_index)
-        expected = stage.transform_samples([sample])[0]
-    actual = stage.transform_samples(
-        [{**sample, "window_slicing_policy": "legacy_floor"}]
-    )[0]
-    np.testing.assert_array_equal(expected["x"], np.arange(28, 48)[None, :])
-    np.testing.assert_array_equal(actual["x"], expected["x"])
-    for key in (
-        "target_start_sample_in_context",
-        "target_num_samples",
-        "context_pad_left_samples",
-        "context_pad_right_samples",
-    ):
-        assert actual[key] == expected[key]
 
 
 @pytest.mark.parametrize("policy", ["ceil", "legacy_floor"])

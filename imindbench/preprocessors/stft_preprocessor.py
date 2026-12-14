@@ -109,11 +109,6 @@ class STFTPreprocessor(BasePreprocessor):
             "clip_k", 0
         )  # Default 0 = no clipping (backwards compatible)
 
-    def get_context_alignment_samples(self) -> int:
-        """Return the sample stride required to align context STFT frames."""
-        _, _, hop_length = resolve_stft_overlap(self.cfg)
-        return int(hop_length)
-
     def _run_stft_tensor(self, x: torch.Tensor) -> torch.Tensor:
         # Batch input is (batch_size, channels, time). Output is
         # (batch_size, channels, timebins, freqs), matching the canonical
@@ -209,14 +204,6 @@ class STFTPreprocessor(BasePreprocessor):
             raise TypeError(f"Expected sample dict, got {type(sample).__name__}.")
         if "x" not in sample:
             raise KeyError("stft requires sample['x'].")
-        if sample.get("context_requested_start_sec") is not None:
-            normalizing = self.cfg.get("normalizing", "none")
-            if normalizing == "zscore":
-                raise ValueError(
-                    "context_window + stft.normalizing=zscore is not supported; "
-                    "crop to the target window before normalization."
-                )
-
         x = np.asarray(sample["x"], dtype=np.float32)
         if x.ndim != 2:
             raise ValueError(
@@ -228,12 +215,6 @@ class STFTPreprocessor(BasePreprocessor):
         out["x"] = (
             x_out.squeeze(0).detach().cpu().numpy().astype(np.float32, copy=False)
         )
-        if sample.get("context_requested_start_sec") is not None:
-            _, _, hop_length = resolve_stft_overlap(self.cfg)
-            out["context_time_axis"] = "stft"
-            out["context_stft_hop_samples"] = int(hop_length)
-            out["context_stft_padded"] = bool(self.cfg.get("padded", False))
-            out["context_stft_clip_k"] = int(self.clip_k or 0)
         return out
 
     def transform_samples(self, samples):

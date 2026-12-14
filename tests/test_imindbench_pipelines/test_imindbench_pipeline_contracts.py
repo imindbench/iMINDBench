@@ -136,6 +136,16 @@ def test_validate_eval_config_rejects_removed_seegnificant_profile():
         validate_eval_config(cfg)
 
 
+@pytest.mark.parametrize(
+    "name",
+    ["context_window", "crop_to_target_window", "time_domain_filter_diver_style"],
+)
+def test_removed_context_stages_cannot_read_across_splits(name):
+    assert name not in PREPROCESSOR_REGISTRY
+    with pytest.raises(ValueError, match="temporal_block_filter"):
+        validate_eval_config(_cfg({"chain": [{"name": name}]}))
+
+
 def test_removed_preprocessors_are_not_registered():
     assert "channel_subselect" not in PREPROCESSOR_REGISTRY
     assert "downsample_pad" not in PREPROCESSOR_REGISTRY

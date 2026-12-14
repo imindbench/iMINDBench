@@ -467,3 +467,14 @@ def test_cli_executes_by_default_with_explicit_preview_modes(
         assert result.stat().st_mtime_ns == before
     else:
         assert not result.parent.exists()
+
+
+@pytest.mark.parametrize(
+    "family", ["diver", "hpf_robust", "hpf_zscore", "nohpf_robust"]
+)
+@pytest.mark.parametrize("rate", [1000, 2048])
+def test_legacy_waveform_presets_require_migration(family, rate):
+    name = f"wav_{family}_{rate}to500Hz"
+    assert not (CONF / "preprocessor" / f"{name}.yaml").exists()
+    with pytest.raises(ValueError, match="temporal_block_filter"):
+        launch.build_commands(_args("--preprocessor", name))

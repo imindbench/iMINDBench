@@ -273,6 +273,14 @@ def test_native_source_cache_tracks_recording_changes(native_pool, tmp_path):
     assert third["metadata"]["uses_train_sources"]
 
 
+def test_removed_waveform_preset_rejected_for_training_source(native_pool):
+    cfg, _ = native_pool
+    add_sources(cfg)
+    cfg.dataset.train_sources[0].preprocessor = "wav_hpf_robust_1000to500Hz"
+    with pytest.raises(ValueError, match="temporal_block_filter"):
+        validate_eval_config(cfg)
+
+
 def test_source_without_main_donors_is_skipped(native_pool):
     cfg, _ = native_pool
     add_sources(cfg)

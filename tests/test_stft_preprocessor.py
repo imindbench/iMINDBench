@@ -94,35 +94,3 @@ def test_removed_scipy_options_fail_at_construction(key, value, location):
         cfg["windows"][0][key] = value
     with pytest.raises(ValueError, match="STFT uses Torch only"):
         build_preprocessor(OmegaConf.create(cfg))
-
-
-@pytest.mark.parametrize(
-    "padded,target_length,expected_frames",
-    [(False, 64, 17), (False, 65, 17), (True, 65, 18)],
-)
-def test_context_crop_uses_centered_torch_frames(
-    padded, target_length, expected_frames
-):
-    cfg = OmegaConf.create(
-        {
-            "name": "stft",
-            "nperseg": 16,
-            "hop_length": 4,
-            "sampling_rate": 64,
-            "max_frequency": 32,
-            "padded": padded,
-        }
-    )
-    sample = {
-        "x": np.random.default_rng(1).normal(size=(2, 96)),
-        "context_requested_start_sec": 0.0,
-        "target_start_sample_in_context": 16,
-        "target_num_samples": target_length,
-    }
-    stft = build_preprocessor(cfg).transform_samples([sample])[0]
-    crop = build_preprocessor(OmegaConf.create({"name": "crop_to_target_window"}))
-    out = crop.transform_samples([stft])[0]
-    assert out["x"].shape == (2, expected_frames, 9)
-    np.testing.assert_array_equal(out["x"], stft["x"][:, 4 : 4 + expected_frames, :])
-    assert "context_stft_use_scipy" not in stft
-    assert "context_stft_boundary" not in stft

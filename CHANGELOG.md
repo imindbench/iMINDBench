@@ -23,9 +23,23 @@ Notable changes and upgrade actions are recorded here.
 
 ### Changed
 
+- Removed raw context, target cropping and the legacy DIVER filter along with
+  their eight waveform presets. Raw context could cross temporal split boundaries.
+  Use the dataset-specific block recipes in the README.
+
 - Grid targets and training donors share cohort JSON loading and validation,
   including custom directories. Temporal cohorts require explicit `1.3.0`;
   legacy unversioned manifests remain exclusive to the original evaluator.
+- Shared-filter presets explicitly record notch frequencies, high-pass cutoffs,
+  and phase settings in exported preprocessing configs, preserving their existing
+  numerical defaults. High-pass cutoffs reject invalid types, non-finite/negative
+  values, and values at or above Nyquist; use `0.0` to disable high-pass filtering.
+- Train-source and preprocessed-split caches made before configurable notch
+  filtering are invalidated, including entries whose config already contained
+  a previously ignored `notch_freqs` field. Rebuild these caches with `read_write`
+  or `refresh` before using `read_only`. Existing filtered-block arrays remain
+  reusable when their filter identity is unchanged. Use a new output root when
+  effective settings change: completed result JSONs are still skipped by filename.
 - Standard experiment names now select this release's temporal cohort policy.
   Matching data and cohort `derived_version` are required; original 1.1.2 workflows
   remain in iMINDBench 0.1.1.

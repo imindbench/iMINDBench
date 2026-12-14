@@ -102,10 +102,6 @@ class MultiSTFTPreprocessor(BasePreprocessor):
                 STFTPreprocessor(OmegaConf.create(stft_cfg))
             )
 
-    def get_context_alignment_samples(self) -> int:
-        """Return the shared STFT stride needed by upstream context_window."""
-        return self.window_preprocessors[0].get_context_alignment_samples()
-
     @staticmethod
     def _timing_signature(stft_cfg):
         """Return fields that define frame positions before frequency concat."""

@@ -261,6 +261,12 @@ Training hyperparameters live in the model YAML. Supported inputs are:
 | BaRISTA | 2048 Hz waveforms with robust scaling and per-window normalization |
 | DIVER-1 | Filtered 500 Hz waveforms |
 
+Version 0.2.0 removes the 15-second raw context and crop stages because they
+can read across split boundaries. Replace `wav_diver_*` with the DIVER recipe
+below. For `wav_hpf_*` and `wav_nohpf_*`, use `temporal_block_wav_2048Hz`
+(Neuroprobe), `temporal_block_wav_1000Hz` (BYD), or `pippi_temporal_block_wav_50hz`
+(PIPPI). Filtering and normalization can differ. Use v0.1.1 for historical runs.
+
 For processed 1.3.0, use these preprocessor configs:
 
 | Dataset | Multi-STFT (Logistic/MLP/CNN/PopT) | DIVER (500 Hz) | BaRISTA (2048 Hz) |

@@ -127,7 +127,7 @@ def test_waveform_baselines_accept_500hz_inputs(model_name):
                 "paths=example",
                 "dataset=neuroprobev2",
                 f"model={model_name}",
-                "preprocessor=wav_hpf_robust_2048to500Hz",
+                "preprocessor=temporal_block_wav_2048Hz",
                 "experiment=default",
                 "model.device=cpu",
             ],

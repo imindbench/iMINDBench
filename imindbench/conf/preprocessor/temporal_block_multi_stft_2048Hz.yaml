@@ -1,6 +1,8 @@
 # Native temporal H5 splits required; filter each block, then slice 1 s.
 chain:
   - name: temporal_block_filter
+    high_pass_hz: 0.0
+    high_pass_zero_phase: false
     cache_dir: ${paths.temporal_block_cache_dir}
     cache_mode: cached
     channel_batch_size: 8
