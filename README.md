@@ -225,7 +225,7 @@ model/input pairing:
 
 - `default`: unfiltered cohort, no training-sample cap.
 - `decodable`: decodable cohort with automatic training-sample caps, using
-  the cohort configured for this experiment.
+  `processed_1.3.0`.
 
 Training hyperparameters live in the model YAML. Supported inputs are:
 
