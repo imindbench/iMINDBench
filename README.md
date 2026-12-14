@@ -1,11 +1,11 @@
 # iMINDBench
 
-iEEG Multi-Insitution Neural Decoding Benchmark codebase. Includes preprocessing, models, and evaluation code. Obtain datasets w/ splits from [torch_brain](https://github.com/neuro-galaxy/torch_brain/tree/gc/add-seeg-movie-watching-datasets) (see [Prepare data](#2-prepare-data)).
+iEEG Multi-Insitution Neural Decoding Benchmark codebase. Includes preprocessing, models, and evaluation code. Prepare datasets with the packaged pipelines (see [Prepare data](#2-prepare-data)).
 
 [![Paper](https://img.shields.io/badge/arXiv-2609.18104-red)](http://arxiv.org/abs/2609.18104)
 [![Website](https://img.shields.io/badge/Website-blue)](https://imindbench.github.io/)
 [![Leaderboard](https://img.shields.io/badge/Leaderboard-orange)](https://imindbench.github.io/leaderboard/)
-[![Dataset](https://img.shields.io/badge/Dataset-teal)](https://github.com/neuro-galaxy/torch_brain/tree/gc/add-seeg-movie-watching-datasets)
+[![Dataset](https://img.shields.io/badge/Dataset-teal)](imindbench/pipeline/)
 
 [Getting started](#getting-started) | [Prepare data](#2-prepare-data) | [Full benchmark](#evaluate-the-complete-benchmark) | [Pretrained weights](#pretrained-weights) | [Customize](#customize) | [Outputs](#outputs) | [Changelog](CHANGELOG.md) | [Citation](#citation)
 
@@ -20,17 +20,17 @@ are not yet validated. The default environment uses Python 3.10. From this proje
 conda create -n imindbench python=3.10 pip
 conda activate imindbench
 python -m pip install --upgrade pip
-python -m pip install -e .
+python -m pip install .
 python -m pip check
 ```
 
 - Includes baseline evaluation dependencies. For DIVER, install
-  `python -m pip install -e '.[diver]'`; use `.[barista,warmup]`
+  `python -m pip install '.[diver]'`; use `.[barista,warmup]`
   for BaRISTA or `.[models]` for all models. BaRISTA requires compatible CUDA/xformers.
-- The editable installation lets you change code or configs without reinstalling.
-- TorchBrain temporarily follows its development branch while the dataset PR is
-  under review. Run `python -m pip install --upgrade -e .` to pick up updates.
-  The release will pin a reviewed commit after the PR merges.
+- Install from a frozen iMINDBench revision in a new environment for validation
+  and experiments. Keep the checkout and environment used by an active run unchanged.
+- Editable installs (`python -m pip install -e '.[dev]'`) are for development;
+  they do not establish installed-package release acceptance.
 - Requires internet access and Git; GPU models also need a compatible CUDA runtime.
 - Obtain pretrained weights separately; see [Pretrained weights](#pretrained-weights).
 
@@ -40,21 +40,32 @@ This release uses **processed 1.1.2** and the original benchmark splits,
 preprocessing, and decodable manifests. Within-session, transfer, multi-dataset,
 and sample-efficiency commands below use that protocol.
 
-The selected TorchBrain pipeline installs Neuroprobe **0.1.7** in Brainsets' isolated
+The packaged Neuroprobe pipeline installs Neuroprobe **0.1.7** in Brainsets' isolated
 preparation environment. The iMINDBench package version is independent of the
-processed-data version. Dependencies and the TorchBrain branch are declared in [pyproject.toml](pyproject.toml).
+processed-data version. Evaluation dependencies are declared in [pyproject.toml](pyproject.toml); each packaged pipeline declares its preparation dependencies.
 
-The first pipeline step is **`brainsets prepare <dataset>`**:
+TorchBrain is pinned to the immutable generic upstream commit
+`79c409534ad473f2c61f889e65d6c6f4ad012c9f`. Benchmark readers, pipelines and
+assets are installed with iMINDBench; no TorchBrain benchmark dataset branch is required.
+
+Run Brainsets from the iMINDBench repository root.
 
 ```bash
-brainsets prepare neuroprobe_2025 --raw-dir /path/to/raw --processed-dir /path/to/processed
+brainsets prepare ./imindbench/pipeline/neuroprobe_2025 --local --raw-dir /path/to/raw --processed-dir /path/to/processed
 ```
 
 - Replace `/path/to/...` with absolute paths outside the checkout.
-- Preparation downloads recordings and creates an environment for each pipeline.
+- Preparation downloads recordings and creates an isolated Python 3.11 environment
+  with each pipeline's original preparation dependencies. It loads pipeline and
+  helper resources from the local checkout, keeping evaluator
+  dependency pins out of the preparation environment.
+- Use a frozen Git revision for reproducible preparation.
+  `--use-active-env` is a development option requiring the preparation dependencies.
+- Use `--list` to inspect manifest IDs and `--single ID` for one recording. Other
+  Brainsets preparation flags pass through unchanged.
 - Allow sufficient storage and follow the dataset's terms.
 
-| Dataset | `brainsets prepare` name | Evaluation name | Benchmark subject/session pairs |
+| Dataset | Pipeline directory under `imindbench/pipeline/` | Evaluation name | Benchmark subject/session pairs |
 | --- | --- | --- | ---: |
 | NeuroprobeV2 | `neuroprobe_2025` | `neuroprobev2` | 5 |
 | Bang! You're Dead | `keles_byd_2024` | `kelesbyd2024` | 29 |
@@ -69,6 +80,26 @@ recording, including donor recordings and explicit recording lists. Readers chec
 only metadata before initializing lazy data or accessing waveforms. Missing,
 non-string or other release identities fail immediately. Renaming a directory does
 not change the version stored in a recording.
+
+For cached BYD raw data, pass explicit absolute NWB paths to bypass archive
+discovery and downloading while keeping the original processing dependencies:
+
+```bash
+brainsets prepare ./imindbench/pipeline/keles_byd_2024 --local \
+  --raw-dir /path/to/raw --processed-dir /path/to/processed \
+  --local-nwb /path/to/cache/sub-CS41_ses-P41CSR1_behavior+ecephys.nwb \
+  --single sub-CS41_ses-P41CSR1
+```
+
+Repeat `--local-nwb` for multiple recordings; their supplied order is preserved.
+Each source must be an existing canonical `.nwb` file with a unique recording ID.
+Local input cannot be combined with `--hrefs-file` or `--redownload`. Keep cached
+files immutable during preparation and retain their raw identity/checksum receipts.
+This mode processes supplied bytes; it does not verify their identity against DANDI.
+Online acquisition is separate: the archive requires a newer DANDI client whose
+PyNWB/HDMF requirements conflict with the pinned BYD processing environment. Use
+a current DANDI client in a separate acquisition environment to obtain raw files;
+keep the preparation environment's numerical dependencies unchanged.
 
 ### 3. Set paths
 
@@ -467,7 +498,7 @@ diver_shape_cache_dir: /path/to/diver_shapes
 ## Customize
 
 ```text
-brainsets prepare → prepared recordings and labels → dataset task/split
+brainsets prepare <local pipeline> --local → prepared recordings and labels → dataset task/split
   → preprocessor chain → model training/evaluation → result JSON and logs
 ```
 
@@ -480,8 +511,9 @@ brainsets prepare → prepared recordings and labels → dataset task/split
 | Task and recording selections | `TASKS` and `TARGETS` in each dataset script |
 | Launching / single evaluation | `imindbench/launch.py` / `imindbench/run_eval.py` |
 
-Dataset views live under `imindbench/datasets/`. TorchBrain supplies the
-preparation pipelines and generic data infrastructure.
+Preparation pipelines and their packaged labels/atlas assets live under
+`imindbench/pipeline/`; dataset views live under `imindbench/datasets/`.
+TorchBrain supplies the generic data containers and Brainsets local runner.
 
 <details>
 <summary>Change settings with a small YAML file</summary>

@@ -204,11 +204,11 @@ class Neuroprobe2025(MultiChannelDatasetMixin, Dataset):
 
     .. admonition:: Preprocessing
 
-        To download and prepare this dataset, run
+        To download and prepare this dataset, run from the repository root
 
         .. code:: shell
 
-            brainsets prepare neuroprobe_2025
+            brainsets prepare ./imindbench/pipeline/neuroprobe_2025 --local
 
     Each instance operates in exactly one of two mutually-exclusive modes:
 

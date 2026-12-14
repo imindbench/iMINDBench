@@ -11,11 +11,22 @@ def test_required_public_dataset_classes_are_exported():
 
 
 def test_exact_public_pipeline_ids_and_assets_are_packaged():
-    from torch_brain.pipeline._cli.utils import PIPELINES_PATH, get_available_brainsets
+    from importlib.resources import files
 
-    available = set(get_available_brainsets())
-    assert {"neuroprobe_2025", "keles_byd_2024", "berezutskaya_pippi_2022"} <= available
+    root = files("imindbench.pipeline")
+    for pipeline_id in ("neuroprobe_2025", "keles_byd_2024", "berezutskaya_pippi_2022"):
+        assert root.joinpath(pipeline_id, "pipeline.py").is_file()
+    assert root.joinpath("pippi_subset_tiers.py").is_file()
     for pipeline_id in ("keles_byd_2024", "berezutskaya_pippi_2022"):
-        pipeline = PIPELINES_PATH / pipeline_id
-        assert len(list((pipeline / "labels").glob("*.csv"))) == 30
-        assert (pipeline / "brain_areas" / "brain_area_labels.csv").is_file()
+        pipeline = root.joinpath(pipeline_id)
+        assert (
+            len(
+                [
+                    item
+                    for item in pipeline.joinpath("labels").iterdir()
+                    if item.name.endswith(".csv")
+                ]
+            )
+            == 30
+        )
+        assert pipeline.joinpath("brain_areas", "brain_area_labels.csv").is_file()

@@ -19,15 +19,17 @@ jobs:
           python -m pip install --upgrade pip
           # CPU tests do not need the large CUDA/NVIDIA dependency bundle.
           python -m pip install --no-cache-dir torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --no-cache-dir -e '.[dev,diver,warmup]'
+          python -m pip install --no-cache-dir '.[dev,diver,warmup]'
           python -m pip check
           python -c "import torch, torchvision; assert torch.version.cuda is None, torch.__version__"
+          python -I -c "import imindbench; assert 'site-packages' in imindbench.__file__, imindbench.__file__"
       - name: Check command-line entrypoints
         run: |
-          python -m imindbench.run_eval --help
-          python -m imindbench.launch --help
+          python -I -m imindbench.run_eval --help
+          python -I -m imindbench.launch --help
+          brainsets prepare --help
       - run: python -m ruff check .
       - run: python -m ruff format --check .
-      - run: python -m pytest -q
+      - run: python -I -m pytest -q --import-mode=importlib
       - name: Build Python distributions
         run: python -m build

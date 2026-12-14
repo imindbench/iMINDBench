@@ -22,7 +22,7 @@ license-files = [
 ]
 dependencies = [
     # Tested direct dependencies for this release; transitive dependencies are resolved by pip.
-    "torch_brain @ git+https://github.com/neuro-galaxy/torch_brain.git@gc/add-seeg-movie-watching-datasets",
+    "torch_brain @ git+https://github.com/neuro-galaxy/torch_brain.git@79c409534ad473f2c61f889e65d6c6f4ad012c9f",
     "einops==0.8.1",
     "hydra-core==1.3.2",
     "mne==1.11.0",
@@ -56,6 +56,8 @@ include = ["imindbench*"]
 [tool.setuptools.package-data]
 imindbench = [
     "conf/**/*.yaml",
+    "pipeline/**/*.csv",
+    "pipeline/**/README.md",
     "decodable_subject_sessions/**/*.json",
     "decodable_subject_sessions/**/README.md",
 ]

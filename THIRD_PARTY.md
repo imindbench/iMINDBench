@@ -8,6 +8,7 @@ may differ from the revisions originally copied.
 
 | Component | License status |
 | --- | --- |
+| TorchBrain benchmark readers, pipelines and assets | Apache-2.0; see `LICENSES/TorchBrain-LICENSE.txt`. |
 | BaRISTA | USC educational, research, and non-profit terms; see below. |
 | DIVER-1-specific code | MIT; upstream copyright and license preserved in `LICENSES/DIVER-1-LICENSE.txt`. |
 | PopT-specific code | MIT; upstream copyright and license preserved in `LICENSES/PopT-LICENSE.txt`. |
@@ -145,14 +146,16 @@ recipe.
 
 ---
 
-## TorchBrain benchmark readers
+## TorchBrain benchmark code and preparation assets
 
-- **Files:** `imindbench/datasets/`, the pure shared helper
-  `imindbench/pipeline/pippi_subset_tiers.py`, and their adapted tests.
+- **Files:** `imindbench/datasets/`, `imindbench/pipeline/` (copied dataset
+  pipelines, labels, brain-area annotations and PIPPI subset helper), and their
+  adapted tests.
 - **Upstream:** https://github.com/neuro-galaxy/torch_brain
 - **Source revision:** `3baf5606057463f0653d7c137b5fb150c5bafa8b`
 - **License:** Apache-2.0; exact upstream license in
-  `LICENSES/TorchBrain-LICENSE.txt`.
+  `LICENSES/TorchBrain-LICENSE.txt`. Existing asset source notices are preserved.
 
-Original 1.1.2 reader behavior is preserved. The saved-release guard validates
-selected recording metadata before lazy data initialization.
+The original 1.1.2 preparation logic and asset bytes are preserved; imports and
+resource discovery use iMINDBench ownership. Dataset access and reuse terms still
+apply to recordings downloaded from the original providers.

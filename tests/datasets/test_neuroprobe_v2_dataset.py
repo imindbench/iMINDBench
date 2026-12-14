@@ -597,10 +597,7 @@ def test_get_neural_signal_metadata_requires_101_attrs(tmp_path: Path):
 
 
 def test_prepared_sample_indices_match_loader_waveforms(tmp_path, monkeypatch):
-    from torch_brain.pipeline._cli.utils import PIPELINES_PATH
-
-    monkeypatch.syspath_prepend(str(PIPELINES_PATH))
-    from neuroprobe_2025 import pipeline
+    from imindbench.pipeline.neuroprobe_2025 import pipeline
 
     raw = tmp_path / "sub_1_trial001.h5"
     signal = np.column_stack((np.arange(128), np.arange(128) + 1000)).astype(np.float32)
