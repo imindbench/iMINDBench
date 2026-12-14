@@ -8,6 +8,9 @@ Notable changes and upgrade actions are recorded here.
 
 - Sample-efficiency workflows across all supported models and datasets, with
   training-only fractions and fixed validation/test selections.
+- Native temporal pooled training with explicit model capability checks,
+  fold-specific Main donors, source-local block filtering, per-source metadata,
+  and target-only validation/test.
 - Temporal evaluation for processed 1.3.0 recordings with binary 30/70 temporal
   splits and independent filtering of each split block.
 - Release-scoped `decodable` (Main) and `default` (All) presets, with packaged Main membership and

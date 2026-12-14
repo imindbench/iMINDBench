@@ -208,9 +208,9 @@ All evaluable folds; edit the settings before running a different pairing.
 We provide scripts to run for each dataset: 
 | Script | What it does |
 | --- | --- |
-| [run_neuroprobev2.sh](scripts/run_neuroprobev2.sh) | NeuroprobeV2: within-session and optional sample efficiency |
-| [run_kelesbyd2024.sh](scripts/run_kelesbyd2024.sh) | BYD: within-session |
-| [run_berezutskayapippi2022.sh](scripts/run_berezutskayapippi2022.sh) | PIPPI: within-session |
+| [run_neuroprobev2.sh](scripts/run_neuroprobev2.sh) | NeuroprobeV2: within-session, sample efficiency and pooled training |
+| [run_kelesbyd2024.sh](scripts/run_kelesbyd2024.sh) | BYD: within-session, sample efficiency and pooled training |
+| [run_berezutskayapippi2022.sh](scripts/run_berezutskayapippi2022.sh) | PIPPI: within-session, sample efficiency and pooled training |
 
 Open the script for your dataset. Each script defaults to the benchmark
 recordings and all 15 tasks; the default model is Logistic with multi-STFT inputs.
@@ -269,7 +269,7 @@ For processed 1.3.0, use these preprocessor configs:
 | BYD | `temporal_block_multi_stft_1000Hz` | `temporal_block_diver_1000to500Hz` | `temporal_block_barista_1000to2048Hz` |
 | PIPPI | `pippi_temporal_block_multi_stft_50hz` | `pippi_temporal_block_diver_50hz` | `pippi_temporal_block_barista_50hz` |
 
-Prepared data 1.3.0 supports binary within-session evaluation.
+Prepared data 1.3.0 supports binary within-session and pooled-training evaluation.
 Each recipe filters the train/validation/test blocks independently before
 extracting target windows. PIPPI uses 50 Hz notch harmonics. DIVER inputs are
 resampled to 500 Hz; BaRISTA uses 2048 Hz inputs, training-fitted robust scaling,
@@ -282,8 +282,37 @@ commented sample-efficiency command for any supported model, using
 training fractions 1, 1/2, 1/4, 1/8 and 1/16. Both commands use `EXPERIMENT` to
 select All (`default`) or Main (`decodable`). Fractions select training windows only;
 validation/test and Main membership stay fixed. Use the selected model's preprocessing
-recipe and keep its training budget explicit. Transfer and multi-dataset workflows
-remain available in the original iMINDBench 0.1.1 release.
+recipe and keep its training budget explicit.
+
+#### Run within-dataset or multi-dataset transfer
+
+Open the script for the **target dataset**. Both transfer commands use Main
+(`--experiment decodable`) regardless of the script's `EXPERIMENT` setting.
+
+| Command block | Training data |
+| --- | --- |
+| Within-dataset | Target session and eligible sessions from the same dataset |
+| Multi-dataset | Target session and eligible sessions across Neuroprobe Lite, BYD Full and PIPPI High-cov |
+
+1. Set `MODEL=popt` and use the target's Multi-STFT preset from the table above.
+   Set `popt_checkpoint` in `paths/local.yaml`. For multi-dataset runs, prepare all
+   three datasets under the same `dataset_root`, including the 12 Neuroprobe Lite
+   recordings described in [Prepare data](#2-prepare-data).
+2. Comment out the entire **Within-session** command. Uncomment the command
+   from `python -m imindbench.launch` through `--output-group` in **one** transfer
+   block. Leave Sample efficiency commented out.
+3. Add `--dry-run` after `imindbench.launch` to preview the jobs. Run the script
+   from the repository root, for example `bash scripts/run_kelesbyd2024.sh` for
+   a BYD target. Remove `--dry-run` and rerun to start training.
+
+Both commands keep all target training windows and cap each donor session at
+the target count (`dataset.max_train_samples_per_subject=auto`). Donors must
+qualify for Main on the current task and fold. Validation and test use only
+the target recording.
+
+Other models can opt in with `model.supports_multi_layout: true` when their
+readout and attention correctly handle different electrode layouts and padding.
+The current BaRISTA and DIVER heads support within-session training only.
 
 **The complete target grid has 15 tasks × 39 subject/session pairs = 585
 evaluations per model/input pairing**, before cohort selection and folds.
@@ -481,7 +510,8 @@ imindbench-grid --dataset neuroprobev2 --model logistic --preprocessor temporal_
 3. Add `imindbench/conf/model/my_model.yaml` with `name: my_model`, required
    `backend: torch` or `backend: sklearn`, input requirements and training settings.
    The backend selects the runner and batch handling independently of the model name;
-   the launcher applies `--device` only to Torch models.
+   the launcher applies `--device` only to Torch models. Set `supports_multi_layout: true`
+   only for models that support joint training across electrode layouts.
 4. Select `--model my_model` with the dataset, preprocessor and path arguments
    from the custom experiment example.
 

@@ -44,8 +44,7 @@ def test_native_provider_keeps_existing_constructor(monkeypatch):
 @pytest.mark.parametrize(
     "key,value",
     [
-        ("regime", "hold-in-session"),
-        ("train_sources", [{"provider": "kelesbyd2024"}]),
+        ("regime", "hold-out-session"),
         ("merge_val_into_test", True),
         ("window_slicing_policy", "legacy_floor"),
         ("provider", "neuroprobe2025"),

@@ -21,6 +21,8 @@ def test_pipeline_contract_module_import_is_lazy(monkeypatch):
             raise AssertionError("Recording infrastructure imported eagerly")
         return original_import(name, globals, locals, fromlist, level)
 
+    # Restore both the import cache and its parent-package attribute after reload.
+    monkeypatch.delattr(sys.modules["imindbench.utils"], "pipeline_contracts")
     monkeypatch.delitem(sys.modules, "imindbench.utils.pipeline_contracts")
     monkeypatch.setattr(builtins, "__import__", reject_eager_dataset_import)
     module = importlib.import_module("imindbench.utils.pipeline_contracts")

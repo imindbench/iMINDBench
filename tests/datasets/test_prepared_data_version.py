@@ -21,6 +21,7 @@ from imindbench.pipeline.temporal_split import (
     generate_temporal_folds,
     temporal_metadata,
 )
+from imindbench.utils import data_adapter
 from imindbench.utils.pipeline_contracts import build_processed_split_provider
 
 
@@ -172,14 +173,52 @@ def test_provider_selection_checks_donors_but_not_unselected_files(tmp_path):
     )
     assert provider.recording_ids == [target]
     with pytest.raises(ValueError, match=donor):
-        KelesBYD2024(
-            root=tmp_path,
-            subset_tier="full",
-            label_mode="binary",
-            task="speech",
-            test_subject=41,
-            test_session=1,
+        build_processed_split_provider(
+            dataset_provider="kelesbyd2024",
+            dataset_cfg=cfg,
             split="train",
-            fold=0,
+            fold_idx=0,
             regime="hold-in-session",
+        )
+
+
+def test_mixed_train_sources_fail_before_waveforms_or_fitting(tmp_path, monkeypatch):
+    _write_recording(tmp_path / "keles_byd_2024/sub-CS41_ses-P41CSR1.h5")
+    wrong = (
+        tmp_path
+        / "berezutskaya_pippi_2022/sub-01_ses-iemu_task-film_acq-clinical_run-1.h5"
+    )
+    _write_recording(wrong, version="1.1.2")
+    cfg = OmegaConf.load(
+        Path(imindbench.__file__).parent / "conf/dataset/kelesbyd2024.yaml"
+    )
+    cfg.root = str(tmp_path)
+    cfg.train_sources = [
+        {
+            "provider": "berezutskayapippi2022",
+            "root": str(tmp_path),
+            "dirname": "berezutskaya_pippi_2022",
+            "subset_tier": "full",
+            "test_subject": 1,
+            "test_session": 1,
+            "regime": "hold-in-session",
+        }
+    ]
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Mixed release reached waveform reading or preprocessing")
+
+    monkeypatch.setattr(data_adapter, "read_recording_window", unexpected)
+
+    class Preprocessor:
+        fit_split = unexpected
+
+    with pytest.raises(ValueError, match=str(wrong)):
+        data_adapter.build_neuroprobe_torch_fold(
+            cfg,
+            Preprocessor(),
+            fold_idx=0,
+            seed=42,
+            require_coords=False,
+            needs_pool=False,
         )

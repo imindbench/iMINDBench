@@ -34,7 +34,7 @@ merge_val_into_test: false
 train_sources:
   # Inherits the top-level BYD dataset settings.
   - provider: kelesbyd2024
-    preprocessor: multi_stft_1000Hz
+    preprocessor: temporal_block_multi_stft_1000Hz
     root: ${paths.dataset_root}
     dirname: keles_byd_2024
     subset_tier: full
@@ -44,7 +44,7 @@ train_sources:
     train_sample_fraction: 1.0
 
   - provider: neuroprobev2
-    preprocessor: multi_stft_2048Hz
+    preprocessor: temporal_block_multi_stft_2048Hz
     root: ${paths.dataset_root}
     dirname: neuroprobe_2025
     subset_tier: lite
@@ -54,7 +54,7 @@ train_sources:
     train_sample_fraction: 1.0
 
   - provider: berezutskayapippi2022
-    preprocessor: multi_stft_2048Hz
+    preprocessor: pippi_temporal_block_multi_stft_50hz
     root: ${paths.dataset_root}
     dirname: berezutskaya_pippi_2022
     subset_tier: high-cov
