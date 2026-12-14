@@ -35,9 +35,8 @@ class TimeDomainFilterDIVERstylePreprocessor(BasePreprocessor):
             from mne.filter import filter_data, notch_filter
         except ModuleNotFoundError as exc:
             raise ModuleNotFoundError(
-                "time_domain_filter_diver_style requires mne. Install dependencies "
-                "from the repository-root environment.yml before using DIVER "
-                "preprocessors."
+                "time_domain_filter_diver_style requires mne. Reinstall imindbench "
+                "with its declared dependencies before using DIVER preprocessors."
             ) from exc
 
         filtered_data = filter_data(

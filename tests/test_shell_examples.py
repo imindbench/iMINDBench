@@ -68,7 +68,7 @@ def test_optional_transfer_uses_main_cohort(tmp_path, dataset_script, family, da
     manifest = json.loads(
         (
             ROOT
-            / "imindbench/decodable_subject_sessions/stft_or_htnet_500hz_val_mean0p60"
+            / "imindbench/decodable_subject_sessions/processed_1.1.2"
             / f"{dataset}.json"
         ).read_text()
     )

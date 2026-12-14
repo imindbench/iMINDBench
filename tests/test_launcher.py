@@ -139,7 +139,8 @@ def test_family_shell_configs_compose_and_pass_runtime_contract(
     assert not (tmp_path / "runs").exists()
 
 
-def test_population_filter_matches_manifest_and_dry_run_is_read_only(tmp_path):
+@pytest.mark.parametrize("rule", [None, "processed_1.1.2"])
+def test_population_filter_matches_manifest_and_dry_run_is_read_only(tmp_path, rule):
     args = _args(
         "--model",
         "popt",
@@ -148,11 +149,10 @@ def test_population_filter_matches_manifest_and_dry_run_is_read_only(tmp_path):
         "--regime",
         "hold-in-session",
     )
+    args.decodable_rule = rule
     args.output_root = tmp_path / "runs"
     population = json.loads(
-        (
-            launch.POPULATION_DIR / "stft_or_htnet_500hz_val_mean0p60/neuroprobev2.json"
-        ).read_text()
+        (launch.POPULATION_DIR / "processed_1.1.2/neuroprobev2.json").read_text()
     )
     expected = {
         (task, target)
@@ -168,6 +168,12 @@ def test_population_filter_matches_manifest_and_dry_run_is_read_only(tmp_path):
     }
     assert actual == expected
     assert not args.output_root.exists()
+
+
+@pytest.mark.parametrize("rule", ["..", "../other", "other/child"])
+def test_decodable_rule_rejects_directory_traversal(rule):
+    with pytest.raises(ValueError, match="decodable-rule"):
+        launch.build_commands(_args("--decodable-rule", rule))
 
 
 def test_default_preset_does_not_filter_or_cap_training_samples():
@@ -252,7 +258,7 @@ def test_transfer_preset_composes_with_packaged_manifest():
         )
     validate_eval_config(cfg)
     assert Path(cfg.paths.decodable_subject_sessions_dir) == (
-        launch.POPULATION_DIR / "stft_or_htnet_500hz_val_mean0p60"
+        launch.POPULATION_DIR / "processed_1.1.2"
     )
 
 
@@ -273,7 +279,7 @@ def test_empty_decodable_tasks_are_skipped(tmp_path):
         "--experiment",
         "decodable",
         "--decodable-rule",
-        "stft_or_htnet_500hz_val_mean0p60",
+        "processed_1.1.2",
         "--decodable-dir",
         str(tmp_path),
         "--task",
@@ -316,7 +322,7 @@ def test_external_config_cli_composes_without_running_experiments(tmp_path):
         timeout=60,
         check=True,
     )
-    assert "dataset_root: /path/to/brainsets/processed" in result.stdout
+    assert "dataset_root: /path/to/processed" in result.stdout
     assert "max_iter: 17" in result.stdout
     assert not args.output_root.exists()
 
