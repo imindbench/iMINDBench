@@ -22,11 +22,12 @@ To work in a fork, see [Customize](#customize).
 | iMINDBench | Processed data | Protocol |
 | --- | --- | --- |
 | 0.1.1 | 1.1.2 | Original |
+| 0.2.0 | 1.3.0 | Temporal (30/70) |
 
 **Check out the version described here**
 
 ```bash
-git clone --branch release/v0.1.1 https://github.com/imindbench/iMINDBench.git
+git clone --branch gc/native-temporal-evaluation https://github.com/imindbench/iMINDBench.git
 cd iMINDBench
 ```
 
@@ -65,13 +66,9 @@ seeds and checkpoint hashes. Keep active run environments unchanged.
 
 ### 2. Prepare data
 
-This release uses **processed 1.1.2** and the original benchmark splits,
-preprocessing, and decodable manifests. Within-session, transfer, multi-dataset,
-and sample-efficiency commands below use that protocol.
-
-The packaged Neuroprobe pipeline installs Neuroprobe **0.1.7** in Brainsets' isolated
-preparation environment. The iMINDBench package version is independent of the
-processed-data version. Evaluation dependencies are declared in [pyproject.toml](pyproject.toml); each packaged pipeline declares its preparation dependencies.
+The readers require **1.3.0 temporal data**. The commands below still produce
+original 1.1.2 data at this intermediate revision. Use the next preparation
+commit to generate compatible recordings.
 
 TorchBrain is pinned to the immutable generic upstream commit
 `79c409534ad473f2c61f889e65d6c6f4ad012c9f`. Benchmark readers, pipelines and
@@ -132,19 +129,11 @@ donors. The five-recording export alone will fail that check. Use `--full --list
 to inspect the available recordings and `--full --single ID` to prepare each
 missing recording listed in [`NEUROPROBE_LITE_SUBJECT_TRIALS`](imindbench/datasets/neuroprobe_v2.py#L61).
 
-Neuroprobe2025 and NeuroprobeV2 use the same prepared artifacts through
-different dataset views.
-
-This release requires saved `brainset.derived_version="1.1.2"` on every selected
+This release requires saved `brainset.derived_version="1.3.0"` on every selected
 recording, including donor recordings and explicit recording lists. Readers check
 only metadata before initializing lazy data or accessing waveforms. Missing,
-non-string or other release identities fail immediately. Renaming a directory does
-not change the version stored in a recording.
-
-Cohort JSONs use a separate boundary: historical original manifests may omit
-`derived_version`, or explicitly declare `"1.1.2"`. Any other declared version
-is rejected for both grid targets and training donors, including custom manifest
-directories. This legacy allowance does not apply to recording metadata.
+non-string or other release identities fail immediately. Use the matching
+evaluator for original 1.1.2 data; renaming a directory does not change its data release.
 
 #### BYD cached raw data
 
@@ -230,7 +219,7 @@ model/input pairing:
 
 - `default`: unfiltered cohort, no training-sample cap.
 - `decodable`: decodable cohort with automatic training-sample caps, using
-  `processed_1.1.2`.
+  the cohort configured for this experiment.
 
 Training hyperparameters live in the model YAML. Supported inputs are:
 

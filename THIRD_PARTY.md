@@ -159,3 +159,11 @@ recipe.
 The original 1.1.2 preparation logic and asset bytes are preserved; imports and
 resource discovery use iMINDBench ownership. Dataset access and reuse terms still
 apply to recordings downloaded from the original providers.
+
+---
+
+## Temporal selection and preparation
+
+The temporal extensions in `imindbench/pipeline/temporal_split.py` and the
+dataset temporal helpers are adapted from TorchBrain
+`559c81b68bd65ca9d89fbc54ea11887280e1e876` under Apache-2.0.

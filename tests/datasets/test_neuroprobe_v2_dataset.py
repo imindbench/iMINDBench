@@ -1,4 +1,4 @@
-# Reader tests relocated from TorchBrain 3baf560; Apache-2.0.
+# Reader tests relocated from TorchBrain 559c81b; Apache-2.0.
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -44,7 +44,7 @@ def _write_mock_h5(
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with h5py.File(path, "w") as h5:
-        h5.create_group("brainset").attrs["derived_version"] = "1.1.2"
+        h5.create_group("brainset").attrs["derived_version"] = "1.3.0"
         channels = h5.create_group("channels")
         channels.create_dataset("id", data=np.array(["ch0"], dtype="S8"))
         seeg_data = h5.create_group("seeg_data")
@@ -302,7 +302,7 @@ def test_missing_selector_is_validated_when_recording_is_read(tmp_path, missing_
     domain = Interval(0.0, 1.0)
     key = "full$binary$within_session$speech$fold0$train"
     recording = Data(
-        brainset=Data(derived_version="1.1.2"),
+        brainset=Data(derived_version="1.3.0"),
         domain=domain,
         subject=Data(id="1"),
         session=Data(id="sub_1_trial001"),
@@ -389,7 +389,7 @@ def test_get_recording_hook_selects_split_and_prefixes_channel_ids(
         uniquify_channel_ids_with_subject=with_subject,
         uniquify_channel_ids_with_session=with_session,
     )
-    split_key = ds._split_key()
+    split_key = ds.get_split_key()
     interval = Interval(start=np.array([0.0]), end=np.array([1.0]), label=np.array([1]))
     recording = Data(
         domain=Interval(0.0, 1.0),
@@ -413,7 +413,7 @@ def test_get_recording_hook_requires_channel_mask_and_intervals(
 ):
     _write_mock_recordings(tmp_path, ("sub_1_trial001",), subset_tier="full")
     ds = _make_dataset(tmp_path)
-    split_key = ds._split_key()
+    split_key = ds.get_split_key()
     recording = Data(
         domain=Interval(0.0, 1.0),
         session=Data(id="sub_1_trial001"),
@@ -613,18 +613,35 @@ def test_prepared_sample_indices_match_loader_waveforms(tmp_path, monkeypatch):
     expected = {
         "train": [((64, 72), 0), ((120, 128), 1)],
         "val": [((0, 8), 0)],
-        "test": [((32, 40), 1)],
+        "test": [((40, 48), 1)],
     }
 
     class Candidates(list):
         electrode_labels = np.array(["B"])
 
+        def get_window_bounds(self):
+            windows = np.array([item["data"] for item in self], dtype=np.int64)
+            labels = np.array([item["label"] for item in self], dtype=np.int64)
+            return windows[:, 0], windows[:, 1], labels
+
     fold = {
         f"{split}_dataset": Candidates(
-            [{"data": bounds, "label": label} for bounds, label in items]
+            [{"data": bounds, "label": label} for bounds, label in reversed(items)]
         )
         for split, items in expected.items()
     }
+    fold["temporal_split"] = {
+        "sampling_rate": 8,
+        "blocks_samples": {"val": [0, 39], "test": [39, 64], "train": [64, 128]},
+    }
+    annotations = tmp_path / "speech.csv"
+    annotations.write_text("start_time_s,label\n0,0\n1,1\n")
+    # This fixture controls the upstream API output; capability rejection has separate coverage.
+    monkeypatch.setattr(pipeline, "version", lambda _: "0.2.0")
+    monkeypatch.setattr(pipeline, "_validate_native_neuroprobe_api", lambda: None)
+    monkeypatch.setattr(
+        pipeline, "_neuroprobe_label_paths", lambda *_: {"speech": annotations}
+    )
     monkeypatch.setattr(pipeline, "_prepare_neuroprobe_lib", lambda _: None)
     monkeypatch.setattr(
         pipeline,
@@ -632,7 +649,17 @@ def test_prepared_sample_indices_match_loader_waveforms(tmp_path, monkeypatch):
         SimpleNamespace(SAMPLING_RATE=8, NEUROPROBE_TASKS_MAPPING={"speech": object()}),
         raising=False,
     )
-    monkeypatch.setattr(pipeline, "_extract_splits", lambda **_: [fold])
+    second_fold = dict(
+        fold,
+        train_dataset=Candidates(fold["val_dataset"] + fold["test_dataset"]),
+        val_dataset=Candidates([{"data": (64, 72), "label": 0}]),
+        test_dataset=Candidates([{"data": (120, 128), "label": 1}]),
+        temporal_split=dict(
+            fold["temporal_split"],
+            blocks_samples={"train": [0, 64], "val": [64, 90], "test": [90, 128]},
+        ),
+    )
+    monkeypatch.setattr(pipeline, "_extract_splits", lambda **_: [fold, second_fold])
     monkeypatch.setattr(
         pipeline,
         "ALL_EVAL_SETTINGS",
@@ -648,12 +675,18 @@ def test_prepared_sample_indices_match_loader_waveforms(tmp_path, monkeypatch):
     preparation.processed_dir = _mock_dataset_dir(tmp_path)
     preparation.processed_dir.mkdir()
     preparation.args = SimpleNamespace(reprocess=False, no_splits=False)
-    preparation.all_subjects = {1: object()}
+    preparation.all_subjects = {1: SimpleNamespace(get_trial_n_samples=lambda _: 128)}
     preparation.all_channels = {1: channels}
     preparation.update_status = lambda _: None
 
     # The Neuroprobe API supplies indices; conversion, serialization and reading stay real.
     preparation.process(pipeline.DownloadedAsset(raw, 1, 1))
+
+    for fold_idx in (0, 1):
+        for split in ("train", "val", "test"):
+            _make_dataset(tmp_path, split=split, fold=fold_idx).get_temporal_block(
+                "sub_1_trial001"
+            )
 
     for split, items in expected.items():
         ds = _make_dataset(tmp_path, split=split)
