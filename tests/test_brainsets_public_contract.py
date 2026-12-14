@@ -1,5 +1,5 @@
 def test_required_public_dataset_classes_are_exported():
-    from torch_brain import datasets
+    from imindbench import datasets
 
     for name in (
         "Neuroprobe2025",

@@ -142,3 +142,17 @@ recipe.
   [pytorch-gradual-warmup-lr](https://github.com/ildoonet/pytorch-gradual-warmup-lr),
   installed separately at the revision pinned in `pyproject.toml`. Its package
   terms remain separate from the MIT license for PopT's scheduler adapter.
+
+---
+
+## TorchBrain benchmark readers
+
+- **Files:** `imindbench/datasets/`, the pure shared helper
+  `imindbench/pipeline/pippi_subset_tiers.py`, and their adapted tests.
+- **Upstream:** https://github.com/neuro-galaxy/torch_brain
+- **Source revision:** `3baf5606057463f0653d7c137b5fb150c5bafa8b`
+- **License:** Apache-2.0; exact upstream license in
+  `LICENSES/TorchBrain-LICENSE.txt`.
+
+Original 1.1.2 reader behavior is preserved. The saved-release guard validates
+selected recording metadata before lazy data initialization.

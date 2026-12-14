@@ -64,6 +64,12 @@ Prepare each dataset into the same processed root to run the complete benchmark.
 Each pipeline creates its own named subdirectory. Neuroprobe2025 and NeuroprobeV2
 use the same prepared artifacts through different dataset views.
 
+This release requires saved `brainset.derived_version="1.1.2"` on every selected
+recording, including donor recordings and explicit recording lists. Readers check
+only metadata before initializing lazy data or accessing waveforms. Missing,
+non-string or other release identities fail immediately. Renaming a directory does
+not change the version stored in a recording.
+
 ### 3. Set paths
 
 ```bash
@@ -474,8 +480,8 @@ brainsets prepare → prepared recordings and labels → dataset task/split
 | Task and recording selections | `TASKS` and `TARGETS` in each dataset script |
 | Launching / single evaluation | `imindbench/launch.py` / `imindbench/run_eval.py` |
 
-Preparation pipelines and dataset loader implementations live in TorchBrain,
-under `torch_brain/pipeline/brainsets-pipelines/` and `torch_brain/datasets/`.
+Dataset views live under `imindbench/datasets/`. TorchBrain supplies the
+preparation pipelines and generic data infrastructure.
 
 <details>
 <summary>Change settings with a small YAML file</summary>

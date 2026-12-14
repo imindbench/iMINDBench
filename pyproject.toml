@@ -18,6 +18,7 @@ license-files = [
     "LICENSES/PyTorch-LICENSE.txt",
     "LICENSES/PopT-LICENSE.txt",
     "LICENSES/SciPy-LICENSE.txt",
+    "LICENSES/TorchBrain-LICENSE.txt",
 ]
 dependencies = [
     # Tested direct dependencies for this release; transitive dependencies are resolved by pip.
