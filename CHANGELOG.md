@@ -9,6 +9,8 @@ Notable changes and upgrade actions are recorded here.
 - Release candidate 0.1.1 uses processed 1.1.2 and the original benchmark protocol,
   including the existing decodable manifests, transfer, and multi-dataset workflows.
   The cohort folder is named `processed_1.1.2`; membership is unchanged.
+- Example paths use caller-chosen directory names; compatibility is checked from
+  saved prepared-data metadata.
 - Installation and CI use pyproject.toml with immutable generic TorchBrain
   commit `79c409534ad473f2c61f889e65d6c6f4ad012c9f` and pinned evaluation
   dependencies. Benchmark preparation pipelines and assets belong to iMINDBench.

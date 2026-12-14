@@ -1,6 +1,6 @@
 # iMINDBench
 
-iEEG Multi-Insitution Neural Decoding Benchmark codebase. Includes preprocessing, models, and evaluation code. Prepare datasets with the packaged pipelines (see [Prepare data](#2-prepare-data)).
+iEEG Multi-Institution Neural Decoding Benchmark codebase. Includes preprocessing, models, and evaluation code. Prepare datasets with the packaged pipelines (see [Prepare data](#2-prepare-data)).
 
 [![Paper](https://img.shields.io/badge/arXiv-2609.18104-red)](http://arxiv.org/abs/2609.18104)
 [![Website](https://img.shields.io/badge/Website-blue)](https://imindbench.github.io/)
@@ -13,26 +13,65 @@ iEEG Multi-Insitution Neural Decoding Benchmark codebase. Includes preprocessing
 
 ### 1. Install
 
-CPU evaluation is tested on Python 3.10–3.13; GPU models on newer Python versions
-are not yet validated. The default environment uses Python 3.10. From this project directory:
+#### Version compatibility
+
+Choose the software version once, when you check out the code. If you already
+have prepared recordings, match their processed-data version to the table.
+To work in a fork, see [Customize](#customize).
+
+| iMINDBench | Processed data | Protocol |
+| --- | --- | --- |
+| 0.1.1 | 1.1.2 | Original |
+
+**Latest development code**
+
+```bash
+git clone https://github.com/imindbench/iMINDBench.git
+cd iMINDBench
+```
+
+**Specific release**
+
+Choose one of the [published tags](https://github.com/imindbench/iMINDBench/tags).
+The command below uses `v0.1.1` as an example.
+
+```bash
+git clone --branch v0.1.1 https://github.com/imindbench/iMINDBench.git
+cd iMINDBench
+```
+
+If you already have a clean checkout, run `git fetch --tags` and then
+`git switch --detach <tag-or-commit>` from the repository root instead of cloning.
+For exact reproduction, use the revision recorded with the result.
+
+#### Set up the environment
+
+Run the following commands from the repository root.
+The same install command uses the selected revision's dependencies, pipelines
+and cohort manifests. Keep separate environments and data directories when
+working with multiple releases.
 
 ```bash
 conda create -n imindbench python=3.10 pip
 conda activate imindbench
 python -m pip install --upgrade pip
-python -m pip install .
+python -m pip install -e '.[dev]'
 python -m pip check
 ```
 
-- Includes baseline evaluation dependencies. For DIVER, install
-  `python -m pip install '.[diver]'`; use `.[barista,warmup]`
-  for BaRISTA or `.[models]` for all models. BaRISTA requires compatible CUDA/xformers.
-- Install from a frozen iMINDBench revision in a new environment for validation
-  and experiments. Keep the checkout and environment used by an active run unchanged.
-- Editable installs (`python -m pip install -e '.[dev]'`) are for development;
-  they do not establish installed-package release acceptance.
+The editable install picks up local code changes immediately. CPU evaluation
+is tested on Python 3.10–3.13. GPU models on newer Python versions are unverified.
+
+- The base install includes evaluation and development tools. Add model extras
+  as needed with `python -m pip install -e '.[dev,diver]'` for DIVER,
+  `'.[dev,barista,warmup]'` for BaRISTA, or `'.[dev,models]'` for all models.
+  BaRISTA requires compatible CUDA/xformers.
 - Requires internet access and Git; GPU models also need a compatible CUDA runtime.
 - Obtain pretrained weights separately; see [Pretrained weights](#pretrained-weights).
+
+For reproducible results, install a fixed revision non-editably in a clean
+environment. Record the commit, dependencies, data version, cohort, configuration,
+seeds and checkpoint hashes. Keep active run environments unchanged.
 
 ### 2. Prepare data
 
@@ -48,21 +87,39 @@ TorchBrain is pinned to the immutable generic upstream commit
 `79c409534ad473f2c61f889e65d6c6f4ad012c9f`. Benchmark readers, pipelines and
 assets are installed with iMINDBench; no TorchBrain benchmark dataset branch is required.
 
-Run Brainsets from the iMINDBench repository root.
+Activate the environment from step 1 and change into the **iMINDBench repository
+root** (the directory containing `pyproject.toml` and `imindbench/`). If you are
+already there, skip this step.
 
 ```bash
-brainsets prepare ./imindbench/pipeline/neuroprobe_2025 --local --raw-dir /path/to/raw --processed-dir /path/to/processed
+cd /path/to/iMINDBench
 ```
 
-- Replace `/path/to/...` with absolute paths outside the checkout.
-- Preparation downloads recordings and creates an isolated Python 3.11 environment
-  with each pipeline's original preparation dependencies. It loads pipeline and
-  helper resources from the local checkout, keeping evaluator
-  dependency pins out of the preparation environment.
-- Use a frozen Git revision for reproducible preparation.
-  `--use-active-env` is a development option requiring the preparation dependencies.
-- Use `--list` to inspect manifest IDs and `--single ID` for one recording. Other
-  Brainsets preparation flags pass through unchanged.
+Run the command for your dataset from that directory. Replace the example
+paths with absolute paths outside the checkout. For BYD, use the
+[cached NWB command below](#byd-cached-raw-data).
+
+```bash
+# Neuroprobe
+brainsets prepare ./imindbench/pipeline/neuroprobe_2025 --local \
+  --raw-dir /path/to/raw --processed-dir /path/to/processed
+
+# PIPPI
+brainsets prepare ./imindbench/pipeline/berezutskaya_pippi_2022 --local \
+  --raw-dir /path/to/raw --processed-dir /path/to/processed
+```
+
+- Brainsets downloads recordings and creates an isolated Python 3.11 environment
+  from each pipeline's declared preparation dependencies. The pipeline loads its
+  bundled helper and annotation resources from this checkout.
+- Keep the checkout fixed during preparation. For reproducible preparation,
+  record its commit and any local changes. `--use-active-env` is a development
+  option requiring the preparation dependencies.
+- Add `--list` to inspect manifest IDs and `--single ID` for one recording.
+  `brainsets prepare --help` lists the generic runner options.
+- BYD online discovery is currently blocked by the archive's newer DANDI-client
+  requirement. Use the [cached-raw route below](#byd-cached-raw-data) after acquiring
+  NWB files in a separate environment; keep this pipeline's numerical pins fixed.
 - Allow sufficient storage and follow the dataset's terms.
 
 | Dataset | Pipeline directory under `imindbench/pipeline/` | Evaluation name | Benchmark subject/session pairs |
@@ -81,7 +138,9 @@ only metadata before initializing lazy data or accessing waveforms. Missing,
 non-string or other release identities fail immediately. Renaming a directory does
 not change the version stored in a recording.
 
-For cached BYD raw data, pass explicit absolute NWB paths to bypass archive
+#### BYD cached raw data
+
+From the same repository root, pass absolute paths to cached BYD NWB files to bypass archive
 discovery and downloading while keeping the original processing dependencies:
 
 ```bash
@@ -109,6 +168,7 @@ cp imindbench/conf/paths/example.yaml /path/to/config/paths/local.yaml
 ```
 
 Set `dataset_root: /path/to/processed` and `dataset_dirname: neuroprobe_2025`.
+The root directory name is arbitrary; readers validate the saved data version.
 BYD and PIPPI configs select their own subdirectories under that root. These two
 fields are enough for the first baseline. Add checkpoint/cache paths only when
 needed; omitted optional resources inherit packaged `null` defaults.
@@ -497,6 +557,10 @@ diver_shape_cache_dir: /path/to/diver_shapes
 
 ## Customize
 
+You can develop and evaluate your own models in a fork of this repository.
+To contribute your changes upstream, add tests, run the
+[development checks](#development-checks), and open a pull request.
+
 ```text
 brainsets prepare <local pipeline> --local → prepared recordings and labels → dataset task/split
   → preprocessor chain → model training/evaluation → result JSON and logs
@@ -623,8 +687,7 @@ Each run writes `population_*.json`, resolved Hydra config, `launch.json` and
 
 The launcher accepts `--dry-run` to preview commands or `--count` to count evaluations.
 
-<details>
-<summary>Development checks</summary>
+## Development checks
 
 ```bash
 python -m pip install -e '.[models,dev]'
@@ -633,9 +696,7 @@ python -m ruff format --check .
 python -m pytest -q
 ```
 
-Tests use synthetic data; optional model checks skip when their dependencies are unavailable.
-
-</details>
+Some model checks require optional dependencies. Report any skipped checks.
 
 See [LICENSE.txt](LICENSE.txt) and [third-party notices](THIRD_PARTY.md).
 BaRISTA retains its [upstream license](LICENSES/BaRISTA-LICENSE.md).
