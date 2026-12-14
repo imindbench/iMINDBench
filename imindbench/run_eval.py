@@ -207,6 +207,9 @@ def _run_processed_evaluation(
                 seed=seed,
                 require_coords=require_coords,
                 needs_pool=needs_pool,
+                merge_val_into_test=(
+                    cfg.model.backend == "sklearn" and dataset_cfg.merge_val_into_test
+                ),
                 preprocess_torch_num_threads=cfg.runtime.get(
                     "preprocess_torch_num_threads", None
                 ),

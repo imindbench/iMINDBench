@@ -15,12 +15,16 @@ from torch.utils.data import DataLoader
 from imindbench.models import build_model
 from imindbench.torch_runner import TorchRunner
 from imindbench.utils.collate import variable_channel_collate
-from imindbench.utils.data_adapter import build_neuroprobe_torch_fold
+from imindbench.utils.data_adapter import (
+    build_neuroprobe_torch_fold,
+    resolve_decodable_fold_indices,
+)
 from imindbench.utils.logging_utils import (
     DEFAULT_RESULTS_TIME_BIN,
     log,
     log_fold_metrics,
 )
+from imindbench.utils.pipeline_contracts import resolve_class_coverage_skip_result
 
 
 def _normalize_preprocess_torch_num_threads(value) -> int | None:
@@ -167,27 +171,6 @@ def _sorted_class_counts(class_counts: dict[int, int]) -> dict[int, int]:
     return {int(label): int(class_counts[label]) for label in sorted(class_counts)}
 
 
-def _merge_class_counts(left: dict[int, int], right: dict[int, int]) -> dict[int, int]:
-    """Merge two class-count mappings."""
-    merged = dict(left)
-    for label, count in dict(right).items():
-        merged[int(label)] = int(merged.get(int(label), 0) + int(count))
-    return merged
-
-
-def _find_unseen_eval_classes(
-    train_class_counts: dict[int, int],
-    eval_class_counts: dict[int, int],
-) -> list[int]:
-    """Return sorted eval labels that are absent from the training split."""
-    train_labels = {int(label) for label in dict(train_class_counts)}
-    return sorted(
-        int(label)
-        for label in dict(eval_class_counts)
-        if int(label) not in train_labels
-    )
-
-
 def collect_class_counts_from_loader(loader) -> dict[int, int]:
     """Collect class-id counts from a split loader/dataset."""
     samples = loader.dataset if isinstance(loader, DataLoader) else loader
@@ -213,31 +196,6 @@ def collect_class_counts_from_loader(loader) -> dict[int, int]:
             label = int(value)
             class_counts[label] = int(class_counts.get(label, 0) + 1)
     return _sorted_class_counts(class_counts)
-
-
-def build_skipped_fold_result(
-    *,
-    reason: str,
-    insufficient_splits: list[str],
-    train_class_counts: dict[int, int],
-    val_class_counts: dict[int, int],
-    test_class_counts: dict[int, int],
-    include_val_metrics: bool,
-    eval_class_counts: dict[int, int] | None = None,
-) -> dict:
-    """Build a standardized skipped-fold payload."""
-    fold_result = {
-        "status": "skipped",
-        "skip_reason": str(reason),
-        "insufficient_splits": [str(split) for split in insufficient_splits],
-        "train_class_counts": _sorted_class_counts(train_class_counts),
-        "test_class_counts": _sorted_class_counts(test_class_counts),
-    }
-    if include_val_metrics:
-        fold_result["val_class_counts"] = _sorted_class_counts(val_class_counts)
-    if eval_class_counts is not None:
-        fold_result["eval_class_counts"] = _sorted_class_counts(eval_class_counts)
-    return fold_result
 
 
 def _init_results_population():
@@ -345,6 +303,9 @@ def run_processed_fold_loop(
 
         fold_result = evaluate_fold(fold_idx, fold)
         fold_result["fold_idx"] = fold_idx
+        selection = fold["fold"].get("metadata", {}).get("temporal_selection")
+        if selection:
+            fold_result["temporal_selection"] = selection
         results_population[DEFAULT_RESULTS_TIME_BIN]["folds"].append(fold_result)
         log_fold_metrics(fold_idx, fold_result)
 
@@ -362,6 +323,7 @@ def iter_variable_channel_folds(
     seed: int,
     require_coords: bool,
     needs_pool: bool,
+    merge_val_into_test: bool = False,
     preprocess_torch_num_threads: int | None = None,
     train_source_cache_enabled: bool = False,
     train_source_cache_dir=None,
@@ -371,7 +333,9 @@ def iter_variable_channel_folds(
 ):
     """Yield prepared variable-channel fold payloads with timing metadata."""
     thread_cap = _normalize_preprocess_torch_num_threads(preprocess_torch_num_threads)
-    for fold_idx in range(n_folds):
+    for fold_idx in resolve_decodable_fold_indices(
+        dataset_cfg=dataset_cfg, paths_cfg=paths_cfg, n_folds=n_folds
+    ):
         fold_prepare_start = time.time()
         with _temporary_torch_num_threads(thread_cap) as original_threads:
             if (
@@ -393,12 +357,14 @@ def iter_variable_channel_folds(
                 seed=seed + fold_idx,
                 require_coords=require_coords,
                 needs_pool=needs_pool,
+                merge_val_into_test=merge_val_into_test,
                 train_source_cache_enabled=train_source_cache_enabled,
                 train_source_cache_dir=train_source_cache_dir,
                 preprocessed_split_cache_enabled=preprocessed_split_cache_enabled,
                 preprocessed_split_cache_dir=preprocessed_split_cache_dir,
                 preprocessed_split_cache_mode=preprocessed_split_cache_mode,
             )
+
         yield {
             "fold_idx": fold_idx,
             "prepare_seconds": time.time() - fold_prepare_start,
@@ -416,74 +382,37 @@ def evaluate_variable_fold(
 ):
     """Evaluate one prepared fold and return fold metrics."""
     fold = fold_payload["fold"]
-    train_loader, val_loader, test_loader = build_torch_split_loaders(
-        fold,
-        cfg,
-        seed=seed + fold_idx,
-    )
-    train_class_counts = collect_class_counts_from_loader(train_loader)
-    val_class_counts = collect_class_counts_from_loader(val_loader)
-    test_class_counts = collect_class_counts_from_loader(test_loader)
+    raw_counts = {
+        key: value
+        for key, value in fold.get("metadata", {}).items()
+        if key in {"train_class_counts", "val_class_counts", "test_class_counts"}
+    }
+    if "skipped_result" in fold:
+        return {**fold["skipped_result"], **raw_counts}
 
-    if len(train_class_counts) < 2:
-        return build_skipped_fold_result(
-            reason="insufficient_class_coverage",
-            insufficient_splits=["train"],
-            train_class_counts=train_class_counts,
-            val_class_counts=val_class_counts,
-            test_class_counts=test_class_counts,
-            include_val_metrics=(cfg.model.backend == "torch"),
+    # Transforms may change labels or remove every sample. Check their output
+    # before creating the shuffled training loader, which rejects empty datasets.
+    transformed_counts = {
+        f"{split}_class_counts": collect_class_counts_from_loader(
+            fold[f"{split}_split"]
         )
-
+        for split in ("train", "val", "test")
+    }
+    merge_val_into_test = (
+        cfg.model.backend == "sklearn" and cfg.dataset.merge_val_into_test
+    )
+    skipped_result = resolve_class_coverage_skip_result(
+        **transformed_counts, merge_val_into_test=merge_val_into_test
+    )
+    if skipped_result is not None:
+        return {**skipped_result, **raw_counts}
+    train_loader, val_loader, test_loader = build_torch_split_loaders(
+        fold, cfg, seed=seed + fold_idx
+    )
     runner_cfg = cfg.get("runner", {})
     coord_index_policy = runner_cfg.get("coord_index_policy", "round_clamp")
 
     if cfg.model.backend == "sklearn":
-        merge_val_into_test = cfg.dataset.merge_val_into_test
-        eval_class_counts = dict(test_class_counts)
-        if merge_val_into_test:
-            eval_class_counts = _merge_class_counts(eval_class_counts, val_class_counts)
-        if merge_val_into_test:
-            if len(eval_class_counts) < 2:
-                return build_skipped_fold_result(
-                    reason="insufficient_class_coverage",
-                    insufficient_splits=["eval"],
-                    train_class_counts=train_class_counts,
-                    val_class_counts=val_class_counts,
-                    test_class_counts=test_class_counts,
-                    include_val_metrics=False,
-                    eval_class_counts=eval_class_counts,
-                )
-        else:
-            insufficient_splits: list[str] = []
-            if len(val_class_counts) < 2:
-                insufficient_splits.append("val")
-            if len(test_class_counts) < 2:
-                insufficient_splits.append("test")
-            if insufficient_splits:
-                return build_skipped_fold_result(
-                    reason="insufficient_class_coverage",
-                    insufficient_splits=insufficient_splits,
-                    train_class_counts=train_class_counts,
-                    val_class_counts=val_class_counts,
-                    test_class_counts=test_class_counts,
-                    include_val_metrics=True,
-                )
-
-            if _find_unseen_eval_classes(train_class_counts, val_class_counts):
-                insufficient_splits.append("val")
-            if _find_unseen_eval_classes(train_class_counts, test_class_counts):
-                insufficient_splits.append("test")
-            if insufficient_splits:
-                return build_skipped_fold_result(
-                    reason="insufficient_class_coverage",
-                    insufficient_splits=insufficient_splits,
-                    train_class_counts=train_class_counts,
-                    val_class_counts=val_class_counts,
-                    test_class_counts=test_class_counts,
-                    include_val_metrics=True,
-                )
-
         fold_model = _attach_dataset_cfg(build_model(cfg.model), cfg.dataset)
         # sklearn evaluation uses dense arrays rather than
         # training directly from variable-channel torch batches.
@@ -543,37 +472,6 @@ def evaluate_variable_fold(
             **run_fold_kwargs,
         )
     else:
-        insufficient_splits: list[str] = []
-        if len(val_class_counts) < 2:
-            insufficient_splits.append("val")
-        if len(test_class_counts) < 2:
-            insufficient_splits.append("test")
-        if insufficient_splits:
-            return build_skipped_fold_result(
-                reason="insufficient_class_coverage",
-                insufficient_splits=insufficient_splits,
-                train_class_counts=train_class_counts,
-                val_class_counts=val_class_counts,
-                test_class_counts=test_class_counts,
-                include_val_metrics=True,
-            )
-
-        # Torch losses require train-derived classes to cover every eval target.
-        # Skip these folds early instead of failing inside the runner.
-        if _find_unseen_eval_classes(train_class_counts, val_class_counts):
-            insufficient_splits.append("val")
-        if _find_unseen_eval_classes(train_class_counts, test_class_counts):
-            insufficient_splits.append("test")
-        if insufficient_splits:
-            return build_skipped_fold_result(
-                reason="insufficient_class_coverage",
-                insufficient_splits=insufficient_splits,
-                train_class_counts=train_class_counts,
-                val_class_counts=val_class_counts,
-                test_class_counts=test_class_counts,
-                include_val_metrics=True,
-            )
-
         fold_model = _attach_dataset_cfg(build_model(cfg.model), cfg.dataset)
         # Variable-channel and aligned Torch models share the same
         # TorchRunner path once split loaders have been built.
@@ -587,6 +485,7 @@ def evaluate_variable_fold(
             fold_idx=fold_idx,
         )
 
+    fold_result.update(raw_counts or transformed_counts)
     del fold_model, fold
     gc.collect()
     return fold_result

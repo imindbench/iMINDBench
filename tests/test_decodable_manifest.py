@@ -1,4 +1,4 @@
-"""Grid targets and training donors share the original cohort boundary."""
+"""Grid targets and training donors share the temporal cohort boundary."""
 
 import json
 from pathlib import Path
@@ -9,13 +9,14 @@ from imindbench import launch
 from imindbench.utils import data_adapter
 from imindbench.utils.pipeline_contracts import load_decodable_manifest
 
-ACCEPTED_IDENTITIES = [{}, {"derived_version": "1.1.2"}]
+ACCEPTED_IDENTITIES = [{"derived_version": "1.3.0"}]
 REJECTED_IDENTITIES = [
-    {"derived_version": version} for version in ["1.3.0", "1.2.0", None, 1.1, ["1.1.2"]]
+    {"derived_version": version} for version in ["1.1.2", "1.2.0", None, 1.3, ["1.3.0"]]
 ]
-DEFAULT_IDENTITY = {}
-ADAPTER_SELECTION_ARGS = {}
-PREPROCESSOR = "multi_stft_2048Hz"
+REJECTED_IDENTITIES.append({})
+DEFAULT_IDENTITY = {"derived_version": "1.3.0"}
+ADAPTER_SELECTION_ARGS = {"fold_idx": 0}
+PREPROCESSOR = "temporal_block_multi_stft_2048Hz"
 
 
 def _payload():
@@ -146,18 +147,20 @@ def test_subject_session_validation_stays_with_each_caller(tmp_path, entrypoint)
         entrypoint[1]()
 
 
-def test_adapter_preserves_legacy_outer_path_whitespace(tmp_path):
+def test_adapter_rejects_outer_path_whitespace(tmp_path):
     (tmp_path / "neuroprobev2.json").write_text(json.dumps(_payload()))
-    assert data_adapter._select_decodable_train_recording_ids(
-        manifest_dir=f" {tmp_path} ",
-        dataset_provider="neuroprobev2",
-        task="onset",
-        recording_ids=["sub_3_trial000"],
-    ) == ["sub_3_trial000"]
+    with pytest.raises(ValueError, match="surrounding whitespace"):
+        data_adapter._select_decodable_train_recording_ids(
+            manifest_dir=f" {tmp_path} ",
+            dataset_provider="neuroprobev2",
+            task="onset",
+            recording_ids=["sub_3_trial000"],
+            fold_idx=0,
+        )
 
 
 @pytest.mark.parametrize(
-    "manifest", sorted((launch.POPULATION_DIR / "processed_1.1.2").glob("*.json"))
+    "manifest", sorted((launch.POPULATION_DIR / "processed_1.3.0").glob("*.json"))
 )
 def test_packaged_manifest_tasks_are_unchanged(manifest):
     assert (
@@ -165,4 +168,21 @@ def test_packaged_manifest_tasks_are_unchanged(manifest):
             manifest_dir=str(manifest.parent), dataset_provider=manifest.stem
         )
         == json.loads(manifest.read_text())["tasks"]
+    )
+
+
+@pytest.mark.parametrize("fold_idx,expected", [(0, []), (1, ["sub_3_trial000"])])
+def test_adapter_retains_supported_fold_filtering(tmp_path, fold_idx, expected):
+    payload = _payload()
+    payload["tasks"]["onset"]["subject_session_details"][0]["supported_folds"] = [1]
+    (tmp_path / "neuroprobev2.json").write_text(json.dumps(payload))
+    assert (
+        data_adapter._select_decodable_train_recording_ids(
+            manifest_dir=str(tmp_path),
+            dataset_provider="neuroprobev2",
+            task="onset",
+            recording_ids=["sub_3_trial000"],
+            fold_idx=fold_idx,
+        )
+        == expected
     )

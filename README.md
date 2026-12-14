@@ -136,6 +136,11 @@ only metadata before initializing lazy data or accessing waveforms. Missing,
 non-string or other release identities fail immediately. Use the matching
 evaluator for original 1.1.2 data; renaming a directory does not change its data release.
 
+Cohort JSONs must explicitly declare `derived_version: "1.3.0"`. The same
+loader checks grid targets and training donors, including custom manifest
+directories. Missing, malformed or incompatible versions are rejected. Use the
+original evaluator for legacy unversioned or explicit 1.1.2 cohort manifests.
+
 #### BYD cached raw data
 
 The BYD command above downloads recordings from [DANDI](https://dandiarchive.org/dandiset/000623).

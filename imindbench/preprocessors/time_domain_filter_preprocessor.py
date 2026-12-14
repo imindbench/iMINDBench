@@ -8,6 +8,8 @@ import hashlib
 import json
 import tempfile
 from collections import defaultdict
+from collections.abc import Sequence
+from numbers import Real
 from pathlib import Path
 from typing import Any
 
@@ -20,19 +22,50 @@ from .base_preprocessor import BasePreprocessor
 
 @register_preprocessor("time_domain_filter")
 class TimeDomainFilterPreprocessor(BasePreprocessor):
-    """Apply notch filtering and optional high-gamma bandpass."""
+    """Apply notch filtering and optional high-gamma bandpass.
+
+    ``notch_freqs`` is an explicit sequence of unique, finite, positive Hz
+    values. Omission preserves the historical 60 Hz harmonic list; an empty
+    list disables notches. Harmonics at or above Nyquist are omitted, and a
+    nonempty list must have at least one frequency below Nyquist. Both the
+    requested and resolved lists enter filter-cache identity.
+    """
 
     NOTCH_FREQS = (60, 120, 180, 240, 300, 360)
-    FILTER_CACHE_VERSION = 1
+    FILTER_CACHE_VERSION = 2
     FILTER_CACHE_MODES = {"read_only", "read_write", "refresh"}
 
     def __init__(self, cfg):
         super().__init__(cfg)
         self.session_wise = bool(self.cfg.get("session_wise", False))
         sampling_rate = float(self.cfg.get("sampling_rate", 2048))
-        if sampling_rate <= 0:
-            raise ValueError(f"sampling_rate must be positive, got {sampling_rate}")
+        if not np.isfinite(sampling_rate) or sampling_rate <= 0:
+            raise ValueError(
+                f"sampling_rate must be positive and finite, got {sampling_rate}"
+            )
         nyquist = sampling_rate / 2.0
+        requested = self.cfg.get("notch_freqs", self.NOTCH_FREQS)
+        if not isinstance(requested, Sequence) or isinstance(requested, (str, bytes)):
+            raise TypeError("notch_freqs must be a list of finite positive numbers.")
+        if any(
+            isinstance(freq, (bool, np.bool_))
+            or not isinstance(freq, Real)
+            or not np.isfinite(freq)
+            or freq <= 0
+            for freq in requested
+        ):
+            raise ValueError("notch_freqs must contain finite positive numbers.")
+        self.notch_freqs = tuple(float(freq) for freq in requested)
+        if len(set(self.notch_freqs)) != len(self.notch_freqs):
+            raise ValueError("notch_freqs must not contain duplicate frequencies.")
+        # Preserve the historical policy: harmonics at/above Nyquist are skipped.
+        # An empty list deliberately disables notch filtering; a nonempty list
+        # must contain at least one usable harmonic at this sampling rate.
+        self.resolved_notch_freqs = tuple(
+            freq for freq in self.notch_freqs if freq < nyquist
+        )
+        if self.notch_freqs and not self.resolved_notch_freqs:
+            raise ValueError("notch_freqs contains no frequency below Nyquist.")
         high_gamma = bool(self.cfg.get("high_gamma", False))
         self.notch_zero_phase = bool(self.cfg.get("notch_zero_phase", False))
         high_pass_hz = float(self.cfg.get("high_pass_hz", 0.0))
@@ -55,10 +88,8 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
         notch_q = float(self.cfg.get("notch_q", 30))
         self._notch_filters = []
         notch_sos_sections = []
-        for freq in self.NOTCH_FREQS:
+        for freq in self.resolved_notch_freqs:
             w0 = freq / nyquist
-            if w0 >= 1.0:
-                continue
             # Filter design depends only on the config, so compute it once and
             # reuse the coefficients for every sample transform.
             notch_filter = signal.iirnotch(w0, notch_q)
@@ -83,7 +114,7 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
                 fs=sampling_rate,
                 output="sos",
             )
-        self._filter_cache_identity = self._build_filter_cache_identity(
+        self.filter_identity = self._build_filter_identity(
             sampling_rate=sampling_rate,
             high_gamma=high_gamma,
             high_pass_hz=high_pass_hz,
@@ -139,7 +170,7 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
             raise ValueError("filter_cache_dir must be non-empty when set.")
         return Path(normalized)
 
-    def _build_filter_cache_identity(
+    def _build_filter_identity(
         self,
         *,
         sampling_rate: float,
@@ -157,7 +188,8 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
         return {
             "cache_version": self.FILTER_CACHE_VERSION,
             "preprocessor": "time_domain_filter",
-            "notch_freqs": list(self.NOTCH_FREQS),
+            "notch_freqs": list(self.notch_freqs),
+            "resolved_notch_freqs": list(self.resolved_notch_freqs),
             "sampling_rate": sampling_rate,
             "high_gamma": high_gamma,
             "high_pass_hz": high_pass_hz,
@@ -176,7 +208,7 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
             return None
         x_c = np.ascontiguousarray(x, dtype=np.float32)
         identity = {
-            "filter": self._filter_cache_identity,
+            "filter": self.filter_identity,
             "input_dtype": str(x_c.dtype),
             "input_shape": [int(dim) for dim in x_c.shape],
             "input_sha256": hashlib.sha256(x_c.tobytes(order="C")).hexdigest(),
@@ -212,7 +244,7 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
             tmp_path = Path(handle.name)
         tmp_path.replace(cache_path)
 
-    def _filter_array(self, array: np.ndarray) -> np.ndarray:
+    def filter_array(self, array: np.ndarray) -> np.ndarray:
         # Match legacy processed-mode filtering semantics used by the old BYD
         # pipeline: filter in float64, then cast back to float32.
         filtered = np.asarray(array, dtype=np.float64, order="C")
@@ -265,7 +297,7 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
                     f"but no valid cache entry was found at '{cache_path}'."
                 )
         out = dict(sample)
-        out["x"] = self._filter_array(x)
+        out["x"] = self.filter_array(x)
         if cache_path is not None:
             self._save_filter_cache(cache_path, out["x"])
         return out
@@ -333,7 +365,7 @@ class TimeDomainFilterPreprocessor(BasePreprocessor):
                 chunk_lengths.append(int(x.shape[-1]))
                 chunks.append(np.asarray(x, dtype=np.float32, order="C"))
 
-            filtered = self._filter_array(np.concatenate(chunks, axis=-1))
+            filtered = self.filter_array(np.concatenate(chunks, axis=-1))
             split_points = np.cumsum(chunk_lengths[:-1], dtype=np.int64)
             for item, filtered_chunk in zip(
                 items, np.split(filtered, split_points, axis=-1), strict=False
