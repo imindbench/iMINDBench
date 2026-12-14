@@ -66,9 +66,10 @@ seeds and checkpoint hashes. Keep active run environments unchanged.
 
 ### 2. Prepare data
 
-The readers require **1.3.0 temporal data**. The commands below still produce
-original 1.1.2 data at this intermediate revision. Use the next preparation
-commit to generate compatible recordings.
+Preparation writes **1.3.0 temporal data**. Store each processed version in a
+separate directory and select the matching preprocessor under [Full benchmark](#evaluate-the-complete-benchmark).
+For the original 1.1.2 benchmark, use the matching iMINDBench 0.1.1 release and
+its dependency specification in a separate installation.
 
 TorchBrain is pinned to the immutable generic upstream commit
 `79c409534ad473f2c61f889e65d6c6f4ad012c9f`. Benchmark readers, pipelines and

@@ -164,6 +164,10 @@ apply to recordings downloaded from the original providers.
 
 ## Temporal selection and preparation
 
-The temporal extensions in `imindbench/pipeline/temporal_split.py` and the
-dataset temporal helpers are adapted from TorchBrain
+The temporal extensions in `imindbench/pipeline/temporal_split.py`,
+`temporal_preparation.py`, dataset temporal helpers and
+the three preparation pipelines are adapted from TorchBrain
 `559c81b68bd65ca9d89fbc54ea11887280e1e876` under Apache-2.0.
+
+Neuroprobe is an MIT-licensed preparation dependency. The pipeline calls
+`generate_splits_within_session` from [the pinned Neuroprobe commit](https://github.com/glchau/neuroprobe/commit/0cd0746921b4e6a08b544202be9c52eb7afd6cac).
