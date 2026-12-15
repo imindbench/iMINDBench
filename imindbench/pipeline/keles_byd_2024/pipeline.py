@@ -47,6 +47,7 @@ from torch_brain.utils.dandi import (
 _preparation = run_path(
     str(Path(__file__).resolve().parents[1] / "temporal_preparation.py")
 )
+DEFAULT_BALANCE_SEED = _preparation["DEFAULT_BALANCE_SEED"]
 preparation_settings = _preparation["preparation_settings"]
 validate_prepared_temporal_settings = _preparation[
     "validate_prepared_temporal_settings"
@@ -205,8 +206,8 @@ parser.add_argument(
 parser.add_argument(
     "--balance-seed",
     type=int,
-    default=0,
-    help="Random seed used when split balancing is enabled.",
+    default=DEFAULT_BALANCE_SEED,
+    help="Random seed for split balancing (default: %(default)s).",
 )
 
 
@@ -345,7 +346,7 @@ class Pipeline(BrainsetPipeline):
             post_offset_s=self.args.post_offset_s if self.args else 1.0,
             no_splits=bool(self.args and self.args.no_splits),
             balance_splits=self.args.balance_splits if self.args else True,
-            balance_seed=self.args.balance_seed if self.args else 0,
+            balance_seed=self.args.balance_seed if self.args else DEFAULT_BALANCE_SEED,
             temporal_context_width_s=getattr(
                 self.args, "temporal_context_width_s", 1.0
             ),
@@ -1024,7 +1025,7 @@ def process_file(
     post_offset_s: float,
     no_splits: bool = False,
     balance_splits: bool = False,
-    balance_seed: int = 0,
+    balance_seed: int = DEFAULT_BALANCE_SEED,
     temporal_context_width_s: float = 1.0,
     temporal_gap_s: float = 0.0,
     reprocess: bool = False,

@@ -141,6 +141,22 @@ loader checks grid targets and training donors, including custom manifest
 directories. Missing, malformed or incompatible versions are rejected. Use the
 original evaluator for legacy unversioned or explicit 1.1.2 cohort manifests.
 
+The pinned Neuroprobe library generates within-session folds and applies the
+tier budgets. iMINDBench validates the boundaries and saves the windows and
+channel masks. Evaluation reads the saved splits without importing Neuroprobe.
+
+PIPPI pins NumPy, pandas, SciPy and h5py to reproduce CSV timestamps and
+recording selections for processed 1.3.0.
+
+All three preparation pipelines default to `--balance-seed 42`, matching the
+benchmark recordings. To reuse BYD or PIPPI files prepared with the previous
+default, pass `--balance-seed 0`. To regenerate them with seed 42, use a fresh
+processed directory or `--reprocess`.
+
+Prepared data `derived_version=1.3.0` identifies the 30/70 recording-time cuts.
+Reprepare older recordings in a separate directory. Use the packaged 1.3.0
+Main manifests and fresh feature cache directories.
+
 #### BYD cached raw data
 
 The BYD command above downloads recordings from [DANDI](https://dandiarchive.org/dandiset/000623).
@@ -158,19 +174,6 @@ For multiple files, omit `--single` and repeat `--local-nwb` for each path.
 The pipeline preserves the supplied order. Use canonical filenames with unique
 recording IDs. Local inputs cannot be combined with `--hrefs-file` or `--redownload`.
 The pipeline processes supplied bytes without checking their identity against DANDI.
-
-The pinned Neuroprobe library generates within-session folds and applies the
-tier budgets. iMINDBench validates the boundaries and saves the windows and
-channel masks. Evaluation reads the saved splits without importing Neuroprobe.
-
-PIPPI preparation pins NumPy, pandas, SciPy and h5py to the verified 1.3.0
-versions so CSV timestamps and selection identities reproduce exactly. To reproduce
-the paper's saved selections, pass `--balance-seed 42` with the saved context/gap
-settings; PIPPI's CLI default remains seed 0.
-
-Prepared data `derived_version=1.3.0` identifies the 30/70 recording-time cuts.
-Reprepare older recordings in a separate directory. Use the packaged 1.3.0
-Main manifests and fresh feature cache directories.
 
 ### 3. Set paths
 

@@ -22,6 +22,12 @@ from imindbench.pipeline.temporal_split import (
 )
 
 
+@pytest.mark.parametrize("pipeline", [byd, pippi, neuroprobe])
+def test_benchmark_balance_seed_and_explicit_override(pipeline):
+    assert pipeline.parser.parse_args([]).balance_seed == 42
+    assert pipeline.parser.parse_args(["--balance-seed", "0"]).balance_seed == 0
+
+
 @pytest.fixture
 def prepared_movie(tmp_path):
     annotation = tmp_path / "speech_binary_labels.csv"

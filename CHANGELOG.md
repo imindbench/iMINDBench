@@ -26,7 +26,6 @@ Notable changes and upgrade actions are recorded here.
 - Removed raw context, target cropping and the legacy DIVER filter along with
   their eight waveform presets. Raw context could cross temporal split boundaries.
   Use the dataset-specific block recipes in the README.
-
 - Grid targets and training donors share cohort JSON loading and validation,
   including custom directories. Temporal cohorts require explicit `1.3.0`;
   legacy unversioned manifests remain exclusive to the original evaluator.

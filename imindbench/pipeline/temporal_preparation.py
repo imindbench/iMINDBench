@@ -12,6 +12,8 @@ from runpy import run_path
 import h5py
 import numpy as np
 
+DEFAULT_BALANCE_SEED = 42
+
 # The same installed policy resource serves readers and isolated preparation.
 _temporal_split = run_path(str(Path(__file__).with_name("temporal_split.py")))
 MOVIE_DERIVED_VERSION = _temporal_split["MOVIE_DERIVED_VERSION"]
