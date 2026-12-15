@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Edit this file, then run: bash scripts/run_kelesbyd2024.sh
-# One model/input pairing across every task and subject/session listed below.
+# One model/input pairing across the selected tasks and recordings.
 # Configure checkpoints and model settings in YAML; see README.md.
 
 # ── Model and input settings ───────────────────────────────────────────────────
@@ -30,27 +30,19 @@ TASKS=(
   word_index word_gap gpt2_surprisal word_head_pos word_part_speech
   word_length global_flow local_flow frame_brightness face_num
 )
-TARGETS=(
-  sub41_sess1 sub41_sess2 sub42_sess1 sub42_sess2
-  sub43_sess1 sub43_sess2 sub44_sess1 sub47_sess1
-  sub47_sess2 sub48_sess1 sub48_sess2 sub49_sess1
-  sub49_sess2 sub51_sess1 sub51_sess2 sub53_sess1
-  sub53_sess2 sub54_sess1 sub54_sess2 sub55_sess1
-  sub55_sess2 sub56_sess1 sub56_sess2 sub57_sess1
-  sub57_sess2 sub58_sess1 sub60_sess1 sub62_sess1
-  sub62_sess2
-)
+# Leave empty for benchmark defaults, or select recordings with --target.
+TARGET_ARGS=()  # Example: TARGET_ARGS=(--target sub41_sess1)
 
 # Uncomment optional commands below; comment out within-session to run only those.
 # Transfer blocks require MODEL=popt and its multi-STFT PREPROCESSOR;
 # they use TRANSFER_EXPERIMENT instead of EXPERIMENT.
 
 # ── Within-session ────────────────────────────────────────────────────────────
-# Runs the selected pairing for all listed tasks/targets, without a cohort filter.
+# Runs the selected pairing for all selected tasks and recordings, without a cohort filter.
 python -m imindbench.launch \
   --dataset "$DATASET" \
   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
-  --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+  --task "${TASKS[@]}" "${TARGET_ARGS[@]}" \
   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
   --experiment "$EXPERIMENT" \
   --output-group within_session
@@ -61,7 +53,7 @@ python -m imindbench.launch \
 # python -m imindbench.launch \
 #   --dataset "$DATASET" \
 #   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
-#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+#   --task "${TASKS[@]}" "${TARGET_ARGS[@]}" \
 #   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
 #   --experiment "$TRANSFER_EXPERIMENT" \
 #   --regime hold-in-session \
@@ -73,7 +65,7 @@ python -m imindbench.launch \
 # python -m imindbench.launch \
 #   --dataset "${DATASET}_multi_dataset_train" \
 #   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
-#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+#   --task "${TASKS[@]}" "${TARGET_ARGS[@]}" \
 #   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
 #   --experiment "$TRANSFER_EXPERIMENT" \
 #   --output-group multi_dataset

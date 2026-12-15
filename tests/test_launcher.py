@@ -226,8 +226,7 @@ def test_invalid_target_syntax_is_rejected(target):
         launch.build_commands(_args("--target", target))
 
 
-@pytest.mark.parametrize("missing", ["--task", "--target"])
-def test_cli_requires_explicit_task_and_target(missing):
+def test_cli_requires_explicit_task():
     args = [
         "--dataset",
         "neuroprobev2",
@@ -238,7 +237,6 @@ def test_cli_requires_explicit_task_and_target(missing):
         "--output-root",
         "/runs",
     ]
-    args += ["--target", "sub1_sess1"] if missing == "--task" else ["--task", "onset"]
     with pytest.raises(SystemExit) as exc:
         launch.parser().parse_args(args)
     assert exc.value.code == 2

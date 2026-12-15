@@ -21,6 +21,7 @@ import re
 from argparse import ArgumentParser, Namespace
 from collections.abc import Callable, Iterable
 from pathlib import Path
+from runpy import run_path
 from uuid import uuid4
 
 import h5py
@@ -84,6 +85,12 @@ BRAIN_AREA_CONTEXT_COLUMNS = (
 BRAIN_AREA_MERGE_COLUMNS = BRAIN_AREA_LABEL_COLUMNS + BRAIN_AREA_CONTEXT_COLUMNS
 _BRAIN_AREA_COORD_KEY_COLUMNS = ("__mni_x_key", "__mni_y_key", "__mni_z_key")
 
+# The isolated Brainsets worker loads resources directly from the checkout.
+benchmark_manifest = run_path(
+    str(Path(__file__).resolve().parents[1] / "benchmark_targets.py")
+)["benchmark_manifest"]
+
+
 parser = ArgumentParser(
     description=(
         "Prepare BYD NWB sessions into processed brainsets files. "
@@ -94,6 +101,11 @@ parser = ArgumentParser(
         "For aligned BYD processed outputs, downstream "
         "'processed_split_time_shift_seconds' is deprecated."
     ),
+)
+parser.add_argument(
+    "--full",
+    action="store_true",
+    help="Include recordings outside the benchmark targets.",
 )
 parser.add_argument("--redownload", action="store_true")
 parser.add_argument("--reprocess", action="store_true")
@@ -269,7 +281,11 @@ class Pipeline(BrainsetPipeline):
             )
 
         manifest = pd.DataFrame(manifest_list).set_index("session_id")
-        return manifest
+        return benchmark_manifest(
+            manifest,
+            "kelesbyd2024",
+            full=hrefs_filter is not None or (args is not None and args.full),
+        )
 
     def download(self, manifest_item):
         """Return an explicit cached NWB source or download one DANDI asset."""

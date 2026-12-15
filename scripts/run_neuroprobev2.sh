@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Edit this file, then run: bash scripts/run_neuroprobev2.sh
-# One model/input pairing across every task and subject/session listed below.
+# One model/input pairing across the selected tasks and recordings.
 # Configure checkpoints and model settings in YAML; see README.md.
 
 # ── Model and input settings ───────────────────────────────────────────────────
@@ -30,21 +30,19 @@ TASKS=(
   word_index word_gap gpt2_surprisal word_head_pos word_part_speech
   word_length global_flow local_flow frame_brightness face_num
 )
-TARGETS=(
-  sub1_sess1 sub3_sess0 sub4_sess0 sub10_sess0
-  sub7_sess0
-)
+# Leave empty for benchmark defaults, or select recordings with --target.
+TARGET_ARGS=()  # Example: TARGET_ARGS=(--target sub1_sess1)
 
 # Uncomment optional commands below; comment out within-session to run only those.
 # Transfer blocks require MODEL=popt and its multi-STFT PREPROCESSOR;
 # they use TRANSFER_EXPERIMENT instead of EXPERIMENT.
 
 # ── Within-session ────────────────────────────────────────────────────────────
-# Runs the selected pairing for all listed tasks/targets, without a cohort filter.
+# Runs the selected pairing for all selected tasks and recordings, without a cohort filter.
 python -m imindbench.launch \
   --dataset "$DATASET" \
   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
-  --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+  --task "${TASKS[@]}" "${TARGET_ARGS[@]}" \
   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
   --experiment "$EXPERIMENT" \
   --output-group within_session
@@ -55,7 +53,7 @@ python -m imindbench.launch \
 # python -m imindbench.launch \
 #   --dataset "$DATASET" \
 #   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
-#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+#   --task "${TASKS[@]}" "${TARGET_ARGS[@]}" \
 #   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
 #   --experiment "$TRANSFER_EXPERIMENT" \
 #   --regime hold-in-session \
@@ -67,7 +65,7 @@ python -m imindbench.launch \
 # python -m imindbench.launch \
 #   --dataset "${DATASET}_multi_dataset_train" \
 #   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
-#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+#   --task "${TASKS[@]}" "${TARGET_ARGS[@]}" \
 #   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
 #   --experiment "$TRANSFER_EXPERIMENT" \
 #   --output-group multi_dataset
@@ -78,7 +76,7 @@ python -m imindbench.launch \
 # python -m imindbench.launch \
 #   --dataset "$DATASET" \
 #   --config-dir "$CONFIG_DIR" --paths local --output-root "$OUTPUT_ROOT" \
-#   --task "${TASKS[@]}" --target "${TARGETS[@]}" \
+#   --task "${TASKS[@]}" "${TARGET_ARGS[@]}" \
 #   --model "$MODEL" --preprocessor "$PREPROCESSOR" \
 #   --experiment "$EXPERIMENT" \
 #   --sweep dataset.train_sample_fraction=1.0,0.5,0.25,0.125,0.0625 \

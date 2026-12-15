@@ -265,7 +265,9 @@ def test_get_manifest_merges_local_and_remote_rows_with_local_precedence(
         pippi_pipeline, "_discover_remote_manifest_rows", lambda _raw_dir: remote_rows
     )
 
-    manifest = pippi_pipeline.Pipeline.get_manifest(tmp_path, args=None)
+    manifest = pippi_pipeline.Pipeline.get_manifest(
+        tmp_path, args=pippi_pipeline.parser.parse_args(["--full"])
+    )
 
     assert list(manifest.index) == ["rid-local", "rid-remote"]
     assert manifest.loc["rid-local", "acquisition"] == "local"
@@ -285,7 +287,9 @@ def test_get_manifest_uses_local_rows_when_remote_discovery_fails(
 
     monkeypatch.setattr(pippi_pipeline, "_discover_remote_manifest_rows", _raise_remote)
 
-    manifest = pippi_pipeline.Pipeline.get_manifest(tmp_path, args=None)
+    manifest = pippi_pipeline.Pipeline.get_manifest(
+        tmp_path, args=pippi_pipeline.parser.parse_args(["--full"])
+    )
 
     assert list(manifest.index) == ["rid-local"]
     assert manifest.loc["rid-local", "acquisition"] == "local"
@@ -750,7 +754,9 @@ def test_manifest_recovers_recording_with_missing_companion(tmp_path, monkeypatc
     monkeypatch.setattr(
         pippi_pipeline, "_discover_remote_manifest_rows", lambda raw_dir: remote_rows
     )
-    manifest = pippi_pipeline.Pipeline.get_manifest(tmp_path, args=None)
+    manifest = pippi_pipeline.Pipeline.get_manifest(
+        tmp_path, args=pippi_pipeline.parser.parse_args(["--full"])
+    )
     assert list(manifest.index) == [remote_rows[0]["recording_id"]]
 
 

@@ -8,18 +8,18 @@ from pathlib import Path
 import pytest
 from omegaconf import OmegaConf
 
+from imindbench.pipeline.benchmark_targets import BENCHMARK_TARGETS
+
 
 @pytest.fixture
 def dataset_selections():
-    """Read the task/target lists owned by each editable dataset script."""
+    """Read script tasks and the default benchmark targets."""
 
     def read_selections(dataset):
         script = Path(__file__).resolve().parents[1] / "scripts" / f"run_{dataset}.sh"
         source = script.read_text()
-        return tuple(
-            shlex.split(re.search(rf"^{key}=\(([\s\S]*?)^\)", source, re.M)[1])
-            for key in ("TASKS", "TARGETS")
-        )
+        tasks = shlex.split(re.search(r"^TASKS=\(([\s\S]*?)^\)", source, re.M)[1])
+        return tasks, [f"sub{s}_sess{t}" for s, t in BENCHMARK_TARGETS[dataset]]
 
     return read_selections
 

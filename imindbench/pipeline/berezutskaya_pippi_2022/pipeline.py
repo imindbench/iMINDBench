@@ -109,8 +109,19 @@ class DownloadedAsset(NamedTuple):
     run: int
 
 
+# The isolated Brainsets worker loads resources directly from the checkout.
+benchmark_manifest = run_path(
+    str(Path(__file__).resolve().parents[1] / "benchmark_targets.py")
+)["benchmark_manifest"]
+
+
 parser = ArgumentParser(
     description="Prepare the Pippi movie iEEG dataset into processed brainsets files."
+)
+parser.add_argument(
+    "--full",
+    action="store_true",
+    help="Include recordings outside the benchmark targets.",
 )
 parser.add_argument("--redownload", action="store_true")
 parser.add_argument("--reprocess", action="store_true")
@@ -1092,7 +1103,9 @@ class Pipeline(BrainsetPipeline):
                 "or from the configured OpenNeuro source."
             )
         manifest = pd.DataFrame(rows).set_index("recording_id").sort_index()
-        return manifest
+        return benchmark_manifest(
+            manifest, "berezutskayapippi2022", full=args is not None and args.full
+        )
 
     def download(self, manifest_item: NamedTuple) -> DownloadedAsset:
         self.update_status("DOWNLOADING")

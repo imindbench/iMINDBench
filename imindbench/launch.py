@@ -13,6 +13,7 @@ from pathlib import Path
 from hydra import compose, initialize_config_dir
 from hydra.errors import HydraException
 
+from imindbench.pipeline.benchmark_targets import BENCHMARK_TARGETS
 from imindbench.utils.result_io import is_valid_result_file
 
 CONF_DIR = Path(__file__).resolve().parent / "conf"
@@ -162,12 +163,16 @@ def build_commands(args):
         decodable_dir = Path(cfg.paths.decodable_subject_sessions_dir)
     provider = cfg.dataset.provider
     _validate_name(provider, "dataset.provider")
-    # Scripts own selection; the launcher validates syntax without a second catalog.
     _validate_names(args.task, "task")
-    _validate_names(args.target, "target")
+    names = args.target
+    if names is None:
+        if provider not in BENCHMARK_TARGETS:
+            raise ValueError(f"No benchmark targets for {provider}. Specify --target.")
+        names = [f"sub{s}_sess{t}" for s, t in BENCHMARK_TARGETS[provider]]
+    _validate_names(names, "target")
     tasks = args.task
     targets = {}
-    for target in args.target:
+    for target in names:
         match = re.fullmatch(r"sub(0|[1-9][0-9]*)_sess(0|[1-9][0-9]*)", target)
         if match is None:
             raise ValueError(
@@ -312,8 +317,7 @@ def parser():
     result.add_argument(
         "--target",
         nargs="+",
-        required=True,
-        help="Select sub<S>_sess<T>; the last --target replaces earlier selections",
+        help="Override benchmark targets with one or more sub<S>_sess<T> names",
     )
     result.add_argument(
         "--decodable-dir",

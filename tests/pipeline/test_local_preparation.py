@@ -34,8 +34,7 @@ def test_prepare_local_pipeline_from_checkout(monkeypatch, tmp_path, dataset):
             str(tmp_path / "processed"),
             "--single",
             "recording",
-            "--some-pipeline-option",
-            "value",
+            "--full",
         ],
     )
     assert result.exit_code == 0, result.output
@@ -46,7 +45,7 @@ def test_prepare_local_pipeline_from_checkout(monkeypatch, tmp_path, dataset):
     pipeline = Path(command[command.index("torch_brain.pipeline.runner") + 1])
     assert pipeline.resolve() == root / "imindbench/pipeline" / dataset / "pipeline.py"
     assert "--single=recording" in command
-    assert command[-2:] == ["--some-pipeline-option", "value"]
+    assert command[-1] == "--full"
     deps = command[command.index("--with") + 1]
     assert "imindbench" not in deps
     if dataset == "keles_byd_2024":

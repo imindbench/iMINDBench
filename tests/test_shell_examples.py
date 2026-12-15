@@ -22,6 +22,7 @@ def test_dataset_default_covers_all_tasks_targets_and_pairings(
         ["bash", script], cwd=tmp_path, text=True, capture_output=True, check=True
     )
     tasks, targets = dataset_selections(dataset)
+    assert len(set(targets)) == (29 if dataset == "kelesbyd2024" else 5)
     expected_units = {
         (task, *target.removeprefix("sub").split("_sess"))
         for task in tasks

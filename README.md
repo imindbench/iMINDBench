@@ -115,7 +115,11 @@ brainsets prepare ./imindbench/pipeline/berezutskaya_pippi_2022 --local \
 - Keep the checkout fixed during preparation. For reproducible preparation,
   record its commit and any local changes. `--use-active-env` is a development
   option requiring the preparation dependencies.
-- Add `--list` to inspect manifest IDs and `--single ID` for one recording.
+- Preparation and grid evaluation share the [benchmark targets](imindbench/pipeline/benchmark_targets.py)
+  listed by count below. Add `--list` to inspect recording IDs or `--single ID` for one.
+  Use `--full` for all available recordings, `--full --list` to inspect them, or
+  `--full --single ID` for one outside the benchmark. Explicit BYD file lists
+  (`--local-nwb` or `--hrefs-file`) select their own recordings.
   `brainsets prepare --help` lists the generic runner options.
 - BYD online discovery is currently blocked by the archive's newer DANDI-client
   requirement. Use the [cached-raw route below](#byd-cached-raw-data) after acquiring
@@ -200,14 +204,14 @@ We provide scripts to run for each dataset:
 | [run_kelesbyd2024.sh](scripts/run_kelesbyd2024.sh) | BYD: within-session and optional transfer |
 | [run_berezutskayapippi2022.sh](scripts/run_berezutskayapippi2022.sh) | PIPPI: within-session and optional transfer |
 
-Open the script for your dataset. Each file lists all benchmark subject/session
-pairs and all 15 tasks; the default model is Logistic with multi-STFT inputs.
+Open the script for your dataset. Each script defaults to the benchmark
+recordings and all 15 tasks; the default model is Logistic with multi-STFT inputs.
 
 | Setting | Where to edit it |
 | --- | --- |
 | Model and inputs | `MODEL` and `PREPROCESSOR` in the script; use its compatibility table |
 | Cohort and training-sample caps | `EXPERIMENT=default` or `EXPERIMENT=decodable` in the script |
-| Paths and evaluation selection | `CONFIG_DIR`, `OUTPUT_ROOT`, `TASKS` and `TARGETS` in the script |
+| Paths and evaluation selection | `CONFIG_DIR`, `OUTPUT_ROOT`, `TASKS` and `TARGET_ARGS` in the script |
 | Pretrained checkpoints | `popt_checkpoint`, `brainbert_checkpoint`, `barista_checkpoint` or `diver_checkpoint` in `paths/local.yaml` |
 | Model architecture and training hyperparameters | `imindbench/conf/model/<MODEL>.yaml` |
 
@@ -263,16 +267,17 @@ evaluations per model/input pairing**, before folds.
 
 - Covers the benchmark selection, not every recording in the original datasets.
 - Applies no decodable-target filter.
-- Scripts own the task/target selections; coverage tests check that launch previews
-  match those explicit lists.
+- Scripts select tasks. The grid uses the shared benchmark recordings unless
+  you supply `--target`.
 
 <details>
 <summary>Smaller runs and cohort details</summary>
 
 **Smaller runs and settings**
 
-- For a smoke test, keep only the desired entries in `TASKS` and `TARGETS`.
-  Keep at least one task and subject/session pair.
+- For a Neuroprobe smoke test, set `TASKS=(onset)` and `TARGET_ARGS=(--target sub1_sess1)`.
+  Leave `TARGET_ARGS=()` to use the default recordings. The grid accepts multiple
+  subject/session pairs after `--target`.
 - Set training options such as `max_iter` in the model YAML.
   PyTorch `training_mode` accepts `epoch_based` or `steps_based` (default:
   `epoch_based`); `optimizer` names are case-sensitive PyTorch optimizer classes
@@ -468,7 +473,7 @@ Use a new output root after migrating; existing result JSONs are still skipped.
 | BYD | `full` |
 | PIPPI, including DIVER | `high-cov` |
 
-Subset tiers select eligible recordings and prepared splits; `TASKS` and `TARGETS`
+Subset tiers select eligible recordings and prepared splits; `TASKS` and `TARGET_ARGS`
 select the evaluation grid. For the listed PIPPI within-session targets,
 `high-cov` and `full` use identical splits and channels.
 
@@ -577,7 +582,7 @@ brainsets prepare <local pipeline> --local â†’ prepared recordings and labels â†
 | Model settings / implementation | `imindbench/conf/model/` / `imindbench/models/` |
 | Preprocessing settings / implementation | `imindbench/conf/preprocessor/` / `imindbench/preprocessors/` |
 | Cohort / runtime presets | `imindbench/conf/experiment/` / `imindbench/conf/runtime/` |
-| Task and recording selections | `TASKS` and `TARGETS` in each dataset script |
+| Task and recording selections | `TASKS` and `TARGET_ARGS` in each dataset script |
 | Launching / single evaluation | `imindbench/launch.py` / `imindbench/run_eval.py` |
 
 Preparation pipelines and their packaged labels/atlas assets live under
@@ -647,9 +652,7 @@ imindbench-grid --dataset neuroprobev2 --model logistic --preprocessor stft_2048
    from the custom experiment example.
 
 Start with one task/target and check input shapes and class probabilities.
-Then expand `TASKS` and `TARGETS` in the dataset script for a larger run.
-The CLI requires both selections explicitly; automatic all-target expansion and
-`--unit-set` have been removed.
+Restore the full task list and `TARGET_ARGS=()` for the benchmark grid.
 Repeat for all three datasets with matching preprocessors.
 
 </details>
