@@ -6,6 +6,10 @@ Notable changes and upgrade actions are recorded here.
 
 ### Changed
 
+- Grid targets and training donors share cohort JSON loading and validation.
+  Original manifests may omit `derived_version` or declare `1.1.2`; incompatible
+  declarations are rejected even in custom directories. Recording metadata
+  still requires the saved prepared-data version.
 - Release candidate 0.1.1 uses processed 1.1.2 and the original benchmark protocol,
   including the existing decodable manifests, transfer, and multi-dataset workflows.
   The cohort folder is named `processed_1.1.2`; membership is unchanged.

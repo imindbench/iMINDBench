@@ -27,6 +27,7 @@ from imindbench.utils.logging_utils import log, log_fold_split_sample_counts
 from imindbench.utils.pipeline_contracts import (
     AUTO_MAX_TRAIN_SAMPLES_PER_SUBJECT,
     build_processed_split_provider,
+    load_decodable_manifest,
     needs_region_intersection_pool,
     resolve_train_source_configs,
     validate_decodable_train_source_regimes,
@@ -1080,25 +1081,6 @@ def _aggregate_subject_session_counts_by_subject(
     return dict(sorted(subject_counts.items()))
 
 
-def _provider_decodable_manifest_path(
-    *,
-    manifest_dir: Any,
-    dataset_provider: str,
-) -> Path:
-    if not isinstance(manifest_dir, str):
-        raise TypeError(
-            "paths.decodable_subject_sessions_dir must be a str when decodable "
-            f"train filtering is enabled, got {type(manifest_dir).__name__}."
-        )
-    normalized_dir = manifest_dir.strip()
-    if not normalized_dir:
-        raise ValueError(
-            "paths.decodable_subject_sessions_dir must be non-empty when decodable "
-            "train filtering is enabled."
-        )
-    return Path(normalized_dir) / f"{dataset_provider}.json"
-
-
 def _parse_manifest_subject_session(value: Any) -> tuple[int, int]:
     if not isinstance(value, str):
         raise TypeError(
@@ -1120,20 +1102,13 @@ def _load_decodable_subject_session_pairs(
     dataset_provider: str,
     task: str,
 ) -> set[tuple[int, int]]:
-    manifest_path = _provider_decodable_manifest_path(
-        manifest_dir=manifest_dir,
-        dataset_provider=dataset_provider,
+    # Preserve the original adapter's path normalization for direct callers.
+    if isinstance(manifest_dir, str):
+        manifest_dir = manifest_dir.strip()
+    tasks = load_decodable_manifest(
+        manifest_dir=manifest_dir, dataset_provider=dataset_provider
     )
-    if not manifest_path.exists():
-        raise FileNotFoundError(
-            f"Decodable subject/session manifest not found: '{manifest_path}'."
-        )
-    payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-    tasks = payload.get("tasks") if isinstance(payload, dict) else None
-    if not isinstance(tasks, dict):
-        raise ValueError(
-            f"Decodable manifest '{manifest_path}' must contain a tasks mapping."
-        )
+    manifest_path = Path(manifest_dir) / f"{dataset_provider}.json"
     if task not in tasks:
         raise ValueError(
             f"Decodable manifest '{manifest_path}' does not contain task '{task}'."

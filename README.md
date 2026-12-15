@@ -138,6 +138,11 @@ only metadata before initializing lazy data or accessing waveforms. Missing,
 non-string or other release identities fail immediately. Renaming a directory does
 not change the version stored in a recording.
 
+Cohort JSONs use a separate boundary: historical original manifests may omit
+`derived_version`, or explicitly declare `"1.1.2"`. Any other declared version
+is rejected for both grid targets and training donors, including custom manifest
+directories. This legacy allowance does not apply to recording metadata.
+
 #### BYD cached raw data
 
 From the same repository root, pass absolute paths to cached BYD NWB files to bypass archive

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 from typing import Any
@@ -9,6 +10,7 @@ from typing import Any
 from omegaconf import DictConfig, ListConfig, OmegaConf
 from torch import optim
 
+from imindbench.datasets.utils import PREPARED_DATA_VERSION
 from imindbench.preprocessors import PREPROCESSOR_REGISTRY
 from imindbench.utils.window_slicing import (
     DEFAULT_WINDOW_SLICING_POLICY,
@@ -16,6 +18,38 @@ from imindbench.utils.window_slicing import (
 )
 
 AUTO_MAX_TRAIN_SAMPLES_PER_SUBJECT = "auto"
+
+
+def load_decodable_manifest(*, manifest_dir: str, dataset_provider: str) -> dict:
+    """Load an original cohort, allowing its historical unversioned format."""
+    if not isinstance(manifest_dir, str):
+        raise TypeError("paths.decodable_subject_sessions_dir must be a str.")
+    if not manifest_dir.strip() or manifest_dir != manifest_dir.strip():
+        raise ValueError(
+            "paths.decodable_subject_sessions_dir must be a nonempty path without surrounding whitespace."
+        )
+    path = Path(manifest_dir) / f"{dataset_provider}.json"
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise FileNotFoundError(
+            f"Decodable subject/session manifest not found: '{path}'."
+        ) from exc
+    if not isinstance(payload, dict):
+        raise ValueError(f"Decodable manifest '{path}' must contain a tasks mapping.")
+    # Bundled originals predate this field; an explicit declaration is binding.
+    version = payload.get("derived_version")
+    if "derived_version" in payload and (
+        not isinstance(version, str) or version != PREPARED_DATA_VERSION
+    ):
+        raise ValueError(
+            f"Decodable manifest '{path}' must declare derived_version='{PREPARED_DATA_VERSION}' "
+            "or omit it for a legacy original cohort. Use a matching cohort and evaluator."
+        )
+    tasks = payload.get("tasks")
+    if not isinstance(tasks, dict):
+        raise ValueError(f"Decodable manifest '{path}' must contain a tasks mapping.")
+    return tasks
 
 
 # =========================

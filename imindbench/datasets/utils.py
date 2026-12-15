@@ -6,7 +6,7 @@ from pathlib import Path
 import h5py
 from torch_brain.pipeline.config import CONFIG_FILE, load_config
 
-_EXPECTED_DERIVED_VERSION = "1.1.2"
+PREPARED_DATA_VERSION = "1.1.2"
 
 
 def validate_prepared_recordings(dataset_dir: Path, recording_ids: list[str]) -> None:
@@ -21,14 +21,14 @@ def validate_prepared_recordings(dataset_dir: Path, recording_ids: list[str]) ->
             ):
                 raise ValueError(
                     f"{path}: missing brainset.derived_version; "
-                    f"this release requires prepared {_EXPECTED_DERIVED_VERSION} data. "
+                    f"this release requires prepared {PREPARED_DATA_VERSION} data. "
                     "Use matching prepared data or reprepare the recording."
                 )
             version = brainset.attrs["derived_version"]
-            if not isinstance(version, str) or version != _EXPECTED_DERIVED_VERSION:
+            if not isinstance(version, str) or version != PREPARED_DATA_VERSION:
                 raise ValueError(
                     f"{path}: expected brainset.derived_version="
-                    f"{_EXPECTED_DERIVED_VERSION!r}, found {version!r} "
+                    f"{PREPARED_DATA_VERSION!r}, found {version!r} "
                     f"({type(version).__name__}). Use matching prepared data "
                     "and evaluator releases."
                 )
