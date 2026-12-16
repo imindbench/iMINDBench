@@ -23,26 +23,16 @@ To work in a fork, see [Customize](#customize).
 | --- | --- | --- |
 | 0.1.1 | 1.1.2 | Original |
 
-**Latest development code**
+**Check out the version described here**
 
 ```bash
-git clone https://github.com/imindbench/iMINDBench.git
+git clone --branch release/v0.1.1 https://github.com/imindbench/iMINDBench.git
 cd iMINDBench
 ```
 
-**Specific release**
-
-Choose one of the [published tags](https://github.com/imindbench/iMINDBench/tags).
-The command below uses `v0.1.1` as an example.
-
-```bash
-git clone --branch v0.1.1 https://github.com/imindbench/iMINDBench.git
-cd iMINDBench
-```
-
-If you already have a clean checkout, run `git fetch --tags` and then
-`git switch --detach <tag-or-commit>` from the repository root instead of cloning.
-For exact reproduction, use the revision recorded with the result.
+For a [published release](https://github.com/imindbench/iMINDBench/tags), replace
+the branch name with its tag. To reproduce a result from an existing clean checkout,
+run `git fetch --tags` and `git switch --detach <tag-or-commit>` using the recorded revision.
 
 #### Set up the environment
 
@@ -96,12 +86,16 @@ cd /path/to/iMINDBench
 ```
 
 Run the command for your dataset from that directory. Replace the example
-paths with absolute paths outside the checkout. For BYD, use the
-[cached NWB command below](#byd-cached-raw-data).
+paths with absolute paths outside the checkout. If you already have BYD files,
+see [BYD cached raw data](#byd-cached-raw-data).
 
 ```bash
 # Neuroprobe
 brainsets prepare ./imindbench/pipeline/neuroprobe_2025 --local \
+  --raw-dir /path/to/raw --processed-dir /path/to/processed
+
+# BYD
+brainsets prepare ./imindbench/pipeline/keles_byd_2024 --local \
   --raw-dir /path/to/raw --processed-dir /path/to/processed
 
 # PIPPI
@@ -121,9 +115,6 @@ brainsets prepare ./imindbench/pipeline/berezutskaya_pippi_2022 --local \
   `--full --single ID` for one outside the benchmark. Explicit BYD file lists
   (`--local-nwb` or `--hrefs-file`) select their own recordings.
   `brainsets prepare --help` lists the generic runner options.
-- BYD online discovery is currently blocked by the archive's newer DANDI-client
-  requirement. Use the [cached-raw route below](#byd-cached-raw-data) after acquiring
-  NWB files in a separate environment; keep this pipeline's numerical pins fixed.
 - Allow sufficient storage and follow the dataset's terms.
 
 | Dataset | Pipeline directory under `imindbench/pipeline/` | Evaluation name | Benchmark subject/session pairs |
@@ -133,8 +124,16 @@ brainsets prepare ./imindbench/pipeline/berezutskaya_pippi_2022 --local \
 | PIPPI | `berezutskaya_pippi_2022` | `berezutskayapippi2022` | 5 |
 
 Prepare each dataset into the same processed root to run the complete benchmark.
-Each pipeline creates its own named subdirectory. Neuroprobe2025 and NeuroprobeV2
-use the same prepared artifacts through different dataset views.
+Each pipeline creates its own named subdirectory.
+
+**Neuroprobe transfer:** Within-session runs use the five benchmark recordings.
+Pooled training with Neuroprobe checks all 12 Lite recordings before filtering
+donors. The five-recording export alone will fail that check. Use `--full --list`
+to inspect the available recordings and `--full --single ID` to prepare each
+missing recording listed in [`NEUROPROBE_LITE_SUBJECT_TRIALS`](imindbench/datasets/neuroprobe_v2.py#L61).
+
+Neuroprobe2025 and NeuroprobeV2 use the same prepared artifacts through
+different dataset views.
 
 This release requires saved `brainset.derived_version="1.1.2"` on every selected
 recording, including donor recordings and explicit recording lists. Readers check
@@ -149,25 +148,21 @@ directories. This legacy allowance does not apply to recording metadata.
 
 #### BYD cached raw data
 
-From the same repository root, pass absolute paths to cached BYD NWB files to bypass archive
-discovery and downloading while keeping the original processing dependencies:
+The BYD command above downloads recordings from [DANDI](https://dandiarchive.org/dandiset/000623).
+To reuse existing NWB files without contacting the archive, pass absolute paths
+from the same repository root.
 
 ```bash
 brainsets prepare ./imindbench/pipeline/keles_byd_2024 --local \
   --raw-dir /path/to/raw --processed-dir /path/to/processed \
-  --local-nwb /path/to/cache/sub-CS41_ses-P41CSR1_behavior+ecephys.nwb \
+  --local-nwb /path/to/raw/sub-CS41_ses-P41CSR1_behavior+ecephys.nwb \
   --single sub-CS41_ses-P41CSR1
 ```
 
-Repeat `--local-nwb` for multiple recordings; their supplied order is preserved.
-Each source must be an existing canonical `.nwb` file with a unique recording ID.
-Local input cannot be combined with `--hrefs-file` or `--redownload`. Keep cached
-files immutable during preparation and retain their raw identity/checksum receipts.
-This mode processes supplied bytes; it does not verify their identity against DANDI.
-Online acquisition is separate: the archive requires a newer DANDI client whose
-PyNWB/HDMF requirements conflict with the pinned BYD processing environment. Use
-a current DANDI client in a separate acquisition environment to obtain raw files;
-keep the preparation environment's numerical dependencies unchanged.
+For multiple files, omit `--single` and repeat `--local-nwb` for each path.
+The pipeline preserves the supplied order. Use canonical filenames with unique
+recording IDs. Local inputs cannot be combined with `--hrefs-file` or `--redownload`.
+The pipeline processes supplied bytes without checking their identity against DANDI.
 
 ### 3. Set paths
 

@@ -1,9 +1,9 @@
 # /// brainset-pipeline
 # python-version = "3.11"
 # dependencies = [
-#   "dandi==0.74.3",
-#   "pynwb==2.6.0",
-#   "hdmf==3.12.2",
+#   "dandi==0.85.0",
+#   "pynwb==3.1.0",
+#   "hdmf==4.1.0",
 #   "h5py==3.11.0",
 #   "numpy==1.26.4",
 #   "pandas==2.2.2",

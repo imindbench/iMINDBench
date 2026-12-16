@@ -6,6 +6,8 @@ Notable changes and upgrade actions are recorded here.
 
 ### Changed
 
+- Restored automatic BYD downloads from DANDI. The isolated preparation pipeline
+  uses DANDI 0.85.0, PyNWB 3.1.0 and HDMF 4.1.0. Cached NWB files still work.
 - Grid targets and training donors share cohort JSON loading and validation.
   Original manifests may omit `derived_version` or declare `1.1.2`; incompatible
   declarations are rejected even in custom directories. Recording metadata

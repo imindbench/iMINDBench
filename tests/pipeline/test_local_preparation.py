@@ -49,6 +49,9 @@ def test_prepare_local_pipeline_from_checkout(monkeypatch, tmp_path, dataset):
     deps = command[command.index("--with") + 1]
     assert "imindbench" not in deps
     if dataset == "keles_byd_2024":
+        assert "dandi==0.85.0" in deps
+        assert "pynwb==3.1.0" in deps
+        assert "hdmf==4.1.0" in deps
         assert "numpy==1.26.4" in deps
         assert "pandas==2.2.2" in deps
         assert "h5py==3.11.0" in deps
