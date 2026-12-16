@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 from typing import Any
@@ -9,6 +10,7 @@ from typing import Any
 from omegaconf import DictConfig, ListConfig, OmegaConf
 from torch import optim
 
+from imindbench.datasets.utils import PREPARED_DATA_VERSION
 from imindbench.preprocessors import PREPROCESSOR_REGISTRY
 from imindbench.utils.window_slicing import (
     DEFAULT_WINDOW_SLICING_POLICY,
@@ -18,61 +20,36 @@ from imindbench.utils.window_slicing import (
 AUTO_MAX_TRAIN_SAMPLES_PER_SUBJECT = "auto"
 
 
-# =========================
-# Dataset
-# =========================
-
-
-def _require_torch_brain_neuroprobe_v2():
-    # Import lazily so local tooling/tests that do not instantiate datasets can
-    # still import this module without optional data dependencies installed.
+def load_decodable_manifest(*, manifest_dir: str, dataset_provider: str) -> dict:
+    """Load an original cohort, allowing its historical unversioned format."""
+    if not isinstance(manifest_dir, str):
+        raise TypeError("paths.decodable_subject_sessions_dir must be a str.")
+    if not manifest_dir.strip() or manifest_dir != manifest_dir.strip():
+        raise ValueError(
+            "paths.decodable_subject_sessions_dir must be a nonempty path without surrounding whitespace."
+        )
+    path = Path(manifest_dir) / f"{dataset_provider}.json"
     try:
-        from torch_brain.datasets import NeuroprobeV2
-    except ImportError as exc:
-        raise ImportError(
-            "Variable-channel processed mode requires torch_brain.datasets "
-            "with NeuroprobeV2."
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise FileNotFoundError(
+            f"Decodable subject/session manifest not found: '{path}'."
         ) from exc
-    return NeuroprobeV2
-
-
-def _require_torch_brain_neuroprobe2025():
-    # Import lazily so local tooling/tests that do not instantiate datasets can
-    # still import this module without optional data dependencies installed.
-    try:
-        from torch_brain.datasets import Neuroprobe2025
-    except ImportError as exc:
-        raise ImportError(
-            "Processed provider 'neuroprobe2025' requires torch_brain.datasets "
-            "with Neuroprobe2025."
-        ) from exc
-    return Neuroprobe2025
-
-
-def _require_torch_brain_keles_byd_2024():
-    # Import lazily so local tooling/tests that do not instantiate datasets can
-    # still import this module without optional data dependencies installed.
-    try:
-        from torch_brain.datasets import KelesBYD2024
-    except ImportError as exc:
-        raise ImportError(
-            "Processed provider 'kelesbyd2024' requires torch_brain.datasets "
-            "with KelesBYD2024."
-        ) from exc
-    return KelesBYD2024
-
-
-def _require_torch_brain_berezutskaya_pippi_2022():
-    # Import lazily so local tooling/tests that do not instantiate datasets can
-    # still import this module without optional data dependencies installed.
-    try:
-        from torch_brain.datasets import BerezutskayaPippi2022
-    except ImportError as exc:
-        raise ImportError(
-            "Processed provider 'berezutskayapippi2022' requires "
-            "torch_brain.datasets with BerezutskayaPippi2022."
-        ) from exc
-    return BerezutskayaPippi2022
+    if not isinstance(payload, dict):
+        raise ValueError(f"Decodable manifest '{path}' must contain a tasks mapping.")
+    # Bundled originals predate this field; an explicit declaration is binding.
+    version = payload.get("derived_version")
+    if "derived_version" in payload and (
+        not isinstance(version, str) or version != PREPARED_DATA_VERSION
+    ):
+        raise ValueError(
+            f"Decodable manifest '{path}' must declare derived_version='{PREPARED_DATA_VERSION}' "
+            "or omit it for a legacy original cohort. Use a matching cohort and evaluator."
+        )
+    tasks = payload.get("tasks")
+    if not isinstance(tasks, dict):
+        raise ValueError(f"Decodable manifest '{path}' must contain a tasks mapping.")
+    return tasks
 
 
 # =========================
@@ -83,7 +60,7 @@ def _require_torch_brain_berezutskaya_pippi_2022():
 # a small localized patch instead of scattering provider checks across helpers.
 _PROVIDER_SPECS: dict[str, dict[str, Any]] = {
     "neuroprobev2": {
-        "dataset_class_loader": _require_torch_brain_neuroprobe_v2,
+        "dataset_class": "NeuroprobeV2",
         "regime_is_multi_subject": {
             "within-session": False,
             "hold-in-session": True,
@@ -92,7 +69,7 @@ _PROVIDER_SPECS: dict[str, dict[str, Any]] = {
         },
     },
     "neuroprobe2025": {
-        "dataset_class_loader": _require_torch_brain_neuroprobe2025,
+        "dataset_class": "Neuroprobe2025",
         "regime_is_multi_subject": {
             "SS-SM": False,
             "SS-DM": False,
@@ -101,7 +78,7 @@ _PROVIDER_SPECS: dict[str, dict[str, Any]] = {
         "valid_subset_tiers": {"full", "lite", "nano"},
     },
     "kelesbyd2024": {
-        "dataset_class_loader": _require_torch_brain_keles_byd_2024,
+        "dataset_class": "KelesBYD2024",
         "regime_is_multi_subject": {
             "within-session": False,
             "hold-in-session": True,
@@ -111,7 +88,7 @@ _PROVIDER_SPECS: dict[str, dict[str, Any]] = {
         "valid_subset_tiers": {"full"},
     },
     "berezutskayapippi2022": {
-        "dataset_class_loader": _require_torch_brain_berezutskaya_pippi_2022,
+        "dataset_class": "BerezutskayaPippi2022",
         "regime_is_multi_subject": {
             "within-session": False,
             "hold-in-session": True,
@@ -155,7 +132,10 @@ def get_dataset_class(provider: str):
 
     Call only after validate_eval_config has passed.
     """
-    return _get_provider_spec(provider)["dataset_class_loader"]()
+    # Load recording infrastructure only when a validated provider is selected.
+    from imindbench import datasets
+
+    return getattr(datasets, _get_provider_spec(provider)["dataset_class"])
 
 
 def resolve_provider_n_folds(*, dataset_provider: str, regime: str) -> int:

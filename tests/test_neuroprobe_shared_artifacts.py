@@ -23,6 +23,7 @@ def _write_selector_h5(path: Path, *, include_mask: bool = True) -> None:
     if include_mask:
         setattr(channel_splits, key, np.array([True], dtype=bool))
     data = Data(
+        brainset=Data(derived_version="1.1.2"),
         subject=Data(id="1"),
         session=Data(id="sub_1_trial001"),
         channels=ArrayDict(id=np.array(["ch0"]), included=np.array([False])),
@@ -40,7 +41,7 @@ def _write_selector_h5(path: Path, *, include_mask: bool = True) -> None:
 
 @pytest.mark.parametrize("class_name", ["Neuroprobe2025", "NeuroprobeV2"])
 def test_shared_artifact_selector_contract_and_no_writes(tmp_path, class_name):
-    from torch_brain import datasets
+    from imindbench import datasets
 
     artifact = tmp_path / "neuroprobe_2025" / "sub_1_trial001.h5"
     _write_selector_h5(artifact)
@@ -70,7 +71,7 @@ def test_shared_artifact_selector_contract_and_no_writes(tmp_path, class_name):
 
 
 def test_missing_selector_fails_when_recording_is_loaded(tmp_path):
-    from torch_brain.datasets import NeuroprobeV2
+    from imindbench.datasets import NeuroprobeV2
 
     artifact = tmp_path / "neuroprobe_2025" / "sub_1_trial001.h5"
     _write_selector_h5(artifact, include_mask=False)

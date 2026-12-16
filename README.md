@@ -1,11 +1,11 @@
 # iMINDBench
 
-iEEG Multi-Insitution Neural Decoding Benchmark codebase. Includes preprocessing, models, and evaluation code. Obtain datasets w/ splits from [torch_brain](https://github.com/neuro-galaxy/torch_brain/tree/gc/add-seeg-movie-watching-datasets) (see [Prepare data](#2-prepare-data)).
+iEEG Multi-Institution Neural Decoding Benchmark codebase. Includes preprocessing, models, and evaluation code. Prepare datasets with the packaged pipelines (see [Prepare data](#2-prepare-data)).
 
 [![Paper](https://img.shields.io/badge/arXiv-2609.18104-red)](http://arxiv.org/abs/2609.18104)
 [![Website](https://img.shields.io/badge/Website-blue)](https://imindbench.github.io/)
 [![Leaderboard](https://img.shields.io/badge/Leaderboard-orange)](https://imindbench.github.io/leaderboard/)
-[![Dataset](https://img.shields.io/badge/Dataset-teal)](https://github.com/neuro-galaxy/torch_brain/tree/gc/add-seeg-movie-watching-datasets)
+[![Dataset](https://img.shields.io/badge/Dataset-teal)](imindbench/pipeline/)
 
 [Getting started](#getting-started) | [Prepare data](#2-prepare-data) | [Full benchmark](#evaluate-the-complete-benchmark) | [Pretrained weights](#pretrained-weights) | [Customize](#customize) | [Outputs](#outputs) | [Changelog](CHANGELOG.md) | [Citation](#citation)
 
@@ -13,43 +13,156 @@ iEEG Multi-Insitution Neural Decoding Benchmark codebase. Includes preprocessing
 
 ### 1. Install
 
-CPU evaluation is tested on Python 3.10–3.13; GPU models on newer Python versions
-are not yet validated. The default environment uses Python 3.10. From this project directory:
+#### Version compatibility
+
+Choose the software version once, when you check out the code. If you already
+have prepared recordings, match their processed-data version to the table.
+To work in a fork, see [Customize](#customize).
+
+| iMINDBench | Processed data | Protocol |
+| --- | --- | --- |
+| 0.1.1 | 1.1.2 | Original |
+
+**Check out the version described here**
 
 ```bash
-conda env create -f environment.yml
+git clone --branch release/v0.1.1 https://github.com/imindbench/iMINDBench.git
+cd iMINDBench
+```
+
+For a [published release](https://github.com/imindbench/iMINDBench/tags), replace
+the branch name with its tag. To reproduce a result from an existing clean checkout,
+run `git fetch --tags` and `git switch --detach <tag-or-commit>` using the recorded revision.
+
+#### Set up the environment
+
+Run the following commands from the repository root.
+The same install command uses the selected revision's dependencies, pipelines
+and cohort manifests. Keep separate environments and data directories when
+working with multiple releases.
+
+```bash
+conda create -n imindbench python=3.10 pip
 conda activate imindbench
-python -m pip install "torch_brain @ git+https://github.com/neuro-galaxy/torch_brain.git@8afc9df0f79870a0f4d32dc089429687171e2886"
-python -m pip install -e '.[models]'
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
 python -m pip check
 ```
 
-- Includes the software dependencies for all bundled models.
-- The editable installation lets you change code or configs without reinstalling.
+The editable install picks up local code changes immediately. CPU evaluation
+is tested on Python 3.10–3.13. GPU models on newer Python versions are unverified.
+
+- The base install includes evaluation and development tools. Add model extras
+  as needed with `python -m pip install -e '.[dev,diver]'` for DIVER,
+  `'.[dev,barista,warmup]'` for BaRISTA, or `'.[dev,models]'` for all models.
+  BaRISTA requires compatible CUDA/xformers.
 - Requires internet access and Git; GPU models also need a compatible CUDA runtime.
 - Obtain pretrained weights separately; see [Pretrained weights](#pretrained-weights).
 
+For reproducible results, install a fixed revision non-editably in a clean
+environment. Record the commit, dependencies, data version, cohort, configuration,
+seeds and checkpoint hashes. Keep active run environments unchanged.
+
 ### 2. Prepare data
 
-The first pipeline step is **`brainsets prepare <dataset>`**:
+This release uses **processed 1.1.2** and the original benchmark splits,
+preprocessing, and decodable manifests. Within-session, transfer, multi-dataset,
+and sample-efficiency commands below use that protocol.
+
+The packaged Neuroprobe pipeline installs Neuroprobe **0.1.7** in Brainsets' isolated
+preparation environment. The iMINDBench package version is independent of the
+processed-data version. Evaluation dependencies are declared in [pyproject.toml](pyproject.toml); each packaged pipeline declares its preparation dependencies.
+
+TorchBrain is pinned to the immutable generic upstream commit
+`79c409534ad473f2c61f889e65d6c6f4ad012c9f`. Benchmark readers, pipelines and
+assets are installed with iMINDBench; no TorchBrain benchmark dataset branch is required.
+
+Activate the environment from step 1 and change into the **iMINDBench repository
+root** (the directory containing `pyproject.toml` and `imindbench/`). If you are
+already there, skip this step.
 
 ```bash
-brainsets prepare neuroprobe_2025 --raw-dir /path/to/raw --processed-dir /path/to/processed
+cd /path/to/iMINDBench
 ```
 
-- Replace `/path/to/...` with absolute paths outside the checkout.
-- Preparation downloads recordings and creates an environment for each pipeline.
+Run the command for your dataset from that directory. Replace the example
+paths with absolute paths outside the checkout. If you already have BYD files,
+see [BYD cached raw data](#byd-cached-raw-data).
+
+```bash
+# Neuroprobe
+brainsets prepare ./imindbench/pipeline/neuroprobe_2025 --local \
+  --raw-dir /path/to/raw --processed-dir /path/to/processed
+
+# BYD
+brainsets prepare ./imindbench/pipeline/keles_byd_2024 --local \
+  --raw-dir /path/to/raw --processed-dir /path/to/processed
+
+# PIPPI
+brainsets prepare ./imindbench/pipeline/berezutskaya_pippi_2022 --local \
+  --raw-dir /path/to/raw --processed-dir /path/to/processed
+```
+
+- Brainsets downloads recordings and creates an isolated Python 3.11 environment
+  from each pipeline's declared preparation dependencies. The pipeline loads its
+  bundled helper and annotation resources from this checkout.
+- Keep the checkout fixed during preparation. For reproducible preparation,
+  record its commit and any local changes. `--use-active-env` is a development
+  option requiring the preparation dependencies.
+- Preparation and grid evaluation share the [benchmark targets](imindbench/pipeline/benchmark_targets.py)
+  listed by count below. Add `--list` to inspect recording IDs or `--single ID` for one.
+  Use `--full` for all available recordings, `--full --list` to inspect them, or
+  `--full --single ID` for one outside the benchmark. Explicit BYD file lists
+  (`--local-nwb` or `--hrefs-file`) select their own recordings.
+  `brainsets prepare --help` lists the generic runner options.
 - Allow sufficient storage and follow the dataset's terms.
 
-| Dataset | `brainsets prepare` name | Evaluation name | Benchmark subject/session pairs |
+| Dataset | Pipeline directory under `imindbench/pipeline/` | Evaluation name | Benchmark subject/session pairs |
 | --- | --- | --- | ---: |
 | NeuroprobeV2 | `neuroprobe_2025` | `neuroprobev2` | 5 |
 | Bang! You're Dead | `keles_byd_2024` | `kelesbyd2024` | 29 |
 | PIPPI | `berezutskaya_pippi_2022` | `berezutskayapippi2022` | 5 |
 
 Prepare each dataset into the same processed root to run the complete benchmark.
-Each pipeline creates its own named subdirectory. Neuroprobe2025 and NeuroprobeV2
-use the same prepared artifacts through different dataset views.
+Each pipeline creates its own named subdirectory.
+
+**Neuroprobe transfer:** Within-session runs use the five benchmark recordings.
+Pooled training with Neuroprobe checks all 12 Lite recordings before filtering
+donors. The five-recording export alone will fail that check. Use `--full --list`
+to inspect the available recordings and `--full --single ID` to prepare each
+missing recording listed in [`NEUROPROBE_LITE_SUBJECT_TRIALS`](imindbench/datasets/neuroprobe_v2.py#L61).
+
+Neuroprobe2025 and NeuroprobeV2 use the same prepared artifacts through
+different dataset views.
+
+This release requires saved `brainset.derived_version="1.1.2"` on every selected
+recording, including donor recordings and explicit recording lists. Readers check
+only metadata before initializing lazy data or accessing waveforms. Missing,
+non-string or other release identities fail immediately. Renaming a directory does
+not change the version stored in a recording.
+
+Cohort JSONs use a separate boundary: historical original manifests may omit
+`derived_version`, or explicitly declare `"1.1.2"`. Any other declared version
+is rejected for both grid targets and training donors, including custom manifest
+directories. This legacy allowance does not apply to recording metadata.
+
+#### BYD cached raw data
+
+The BYD command above downloads recordings from [DANDI](https://dandiarchive.org/dandiset/000623).
+To reuse existing NWB files without contacting the archive, pass absolute paths
+from the same repository root.
+
+```bash
+brainsets prepare ./imindbench/pipeline/keles_byd_2024 --local \
+  --raw-dir /path/to/raw --processed-dir /path/to/processed \
+  --local-nwb /path/to/raw/sub-CS41_ses-P41CSR1_behavior+ecephys.nwb \
+  --single sub-CS41_ses-P41CSR1
+```
+
+For multiple files, omit `--single` and repeat `--local-nwb` for each path.
+The pipeline preserves the supplied order. Use canonical filenames with unique
+recording IDs. Local inputs cannot be combined with `--hrefs-file` or `--redownload`.
+The pipeline processes supplied bytes without checking their identity against DANDI.
 
 ### 3. Set paths
 
@@ -59,6 +172,7 @@ cp imindbench/conf/paths/example.yaml /path/to/config/paths/local.yaml
 ```
 
 Set `dataset_root: /path/to/processed` and `dataset_dirname: neuroprobe_2025`.
+The root directory name is arbitrary; readers validate the saved data version.
 BYD and PIPPI configs select their own subdirectories under that root. These two
 fields are enough for the first baseline. Add checkpoint/cache paths only when
 needed; omitted optional resources inherit packaged `null` defaults.
@@ -85,14 +199,14 @@ We provide scripts to run for each dataset:
 | [run_kelesbyd2024.sh](scripts/run_kelesbyd2024.sh) | BYD: within-session and optional transfer |
 | [run_berezutskayapippi2022.sh](scripts/run_berezutskayapippi2022.sh) | PIPPI: within-session and optional transfer |
 
-Open the script for your dataset. Each file lists all benchmark subject/session
-pairs and all 15 tasks; the default model is Logistic with multi-STFT inputs.
+Open the script for your dataset. Each script defaults to the benchmark
+recordings and all 15 tasks; the default model is Logistic with multi-STFT inputs.
 
 | Setting | Where to edit it |
 | --- | --- |
 | Model and inputs | `MODEL` and `PREPROCESSOR` in the script; use its compatibility table |
 | Cohort and training-sample caps | `EXPERIMENT=default` or `EXPERIMENT=decodable` in the script |
-| Paths and evaluation selection | `CONFIG_DIR`, `OUTPUT_ROOT`, `TASKS` and `TARGETS` in the script |
+| Paths and evaluation selection | `CONFIG_DIR`, `OUTPUT_ROOT`, `TASKS` and `TARGET_ARGS` in the script |
 | Pretrained checkpoints | `popt_checkpoint`, `brainbert_checkpoint`, `barista_checkpoint` or `diver_checkpoint` in `paths/local.yaml` |
 | Model architecture and training hyperparameters | `imindbench/conf/model/<MODEL>.yaml` |
 
@@ -115,7 +229,8 @@ EXPERIMENT=default
 model/input pairing:
 
 - `default`: unfiltered cohort, no training-sample cap.
-- `decodable`: decodable cohort with automatic training-sample caps.
+- `decodable`: decodable cohort with automatic training-sample caps, using
+  `processed_1.1.2`.
 
 Training hyperparameters live in the model YAML. Supported inputs are:
 
@@ -147,16 +262,17 @@ evaluations per model/input pairing**, before folds.
 
 - Covers the benchmark selection, not every recording in the original datasets.
 - Applies no decodable-target filter.
-- Scripts own the task/target selections; coverage tests check that launch previews
-  match those explicit lists.
+- Scripts select tasks. The grid uses the shared benchmark recordings unless
+  you supply `--target`.
 
 <details>
 <summary>Smaller runs and cohort details</summary>
 
 **Smaller runs and settings**
 
-- For a smoke test, keep only the desired entries in `TASKS` and `TARGETS`.
-  Keep at least one task and subject/session pair.
+- For a Neuroprobe smoke test, set `TASKS=(onset)` and `TARGET_ARGS=(--target sub1_sess1)`.
+  Leave `TARGET_ARGS=()` to use the default recordings. The grid accepts multiple
+  subject/session pairs after `--target`.
 - Set training options such as `max_iter` in the model YAML.
   PyTorch `training_mode` accepts `epoch_based` or `steps_based` (default:
   `epoch_based`); `optimizer` names are case-sensitive PyTorch optimizer classes
@@ -352,7 +468,7 @@ Use a new output root after migrating; existing result JSONs are still skipped.
 | BYD | `full` |
 | PIPPI, including DIVER | `high-cov` |
 
-Subset tiers select eligible recordings and prepared splits; `TASKS` and `TARGETS`
+Subset tiers select eligible recordings and prepared splits; `TASKS` and `TARGET_ARGS`
 select the evaluation grid. For the listed PIPPI within-session targets,
 `high-cov` and `full` use identical splits and channels.
 
@@ -446,8 +562,12 @@ diver_shape_cache_dir: /path/to/diver_shapes
 
 ## Customize
 
+You can develop and evaluate your own models in a fork of this repository.
+To contribute your changes upstream, add tests, run the
+[development checks](#development-checks), and open a pull request.
+
 ```text
-brainsets prepare → prepared recordings and labels → dataset task/split
+brainsets prepare <local pipeline> --local → prepared recordings and labels → dataset task/split
   → preprocessor chain → model training/evaluation → result JSON and logs
 ```
 
@@ -457,11 +577,12 @@ brainsets prepare → prepared recordings and labels → dataset task/split
 | Model settings / implementation | `imindbench/conf/model/` / `imindbench/models/` |
 | Preprocessing settings / implementation | `imindbench/conf/preprocessor/` / `imindbench/preprocessors/` |
 | Cohort / runtime presets | `imindbench/conf/experiment/` / `imindbench/conf/runtime/` |
-| Task and recording selections | `TASKS` and `TARGETS` in each dataset script |
+| Task and recording selections | `TASKS` and `TARGET_ARGS` in each dataset script |
 | Launching / single evaluation | `imindbench/launch.py` / `imindbench/run_eval.py` |
 
-Preparation pipelines and dataset loader implementations live in TorchBrain,
-under `torch_brain/pipeline/brainsets-pipelines/` and `torch_brain/datasets/`.
+Preparation pipelines and their packaged labels/atlas assets live under
+`imindbench/pipeline/`; dataset views live under `imindbench/datasets/`.
+TorchBrain supplies the generic data containers and Brainsets local runner.
 
 <details>
 <summary>Change settings with a small YAML file</summary>
@@ -526,9 +647,7 @@ imindbench-grid --dataset neuroprobev2 --model logistic --preprocessor stft_2048
    from the custom experiment example.
 
 Start with one task/target and check input shapes and class probabilities.
-Then expand `TASKS` and `TARGETS` in the dataset script for a larger run.
-The CLI requires both selections explicitly; automatic all-target expansion and
-`--unit-set` have been removed.
+Restore the full task list and `TARGET_ARGS=()` for the benchmark grid.
 Repeat for all three datasets with matching preprocessors.
 
 </details>
@@ -571,8 +690,7 @@ Each run writes `population_*.json`, resolved Hydra config, `launch.json` and
 
 The launcher accepts `--dry-run` to preview commands or `--count` to count evaluations.
 
-<details>
-<summary>Development checks</summary>
+## Development checks
 
 ```bash
 python -m pip install -e '.[models,dev]'
@@ -581,9 +699,7 @@ python -m ruff format --check .
 python -m pytest -q
 ```
 
-Tests use synthetic data; optional model checks skip when their dependencies are unavailable.
-
-</details>
+Some model checks require optional dependencies. Report any skipped checks.
 
 See [LICENSE.txt](LICENSE.txt) and [third-party notices](THIRD_PARTY.md).
 BaRISTA retains its [upstream license](LICENSES/BaRISTA-LICENSE.md).

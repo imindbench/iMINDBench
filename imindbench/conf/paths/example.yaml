@@ -5,8 +5,8 @@
 # Only the dataset fields below are needed for the first baseline.
 # Optional resources inherit null defaults from conf/config.yaml.
 
-# Root holding the processed brainsets, and the directory name under it.
-dataset_root: /path/to/brainsets/processed
+# Use the same dataset_root as --processed-dir during preparation.
+dataset_root: /path/to/processed
 dataset_dirname: neuroprobe_2025
 
 # Add only the resources you use, for example:

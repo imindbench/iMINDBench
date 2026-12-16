@@ -22,6 +22,7 @@ def test_dataset_default_covers_all_tasks_targets_and_pairings(
         ["bash", script], cwd=tmp_path, text=True, capture_output=True, check=True
     )
     tasks, targets = dataset_selections(dataset)
+    assert len(set(targets)) == (29 if dataset == "kelesbyd2024" else 5)
     expected_units = {
         (task, *target.removeprefix("sub").split("_sess"))
         for task in tasks
@@ -68,7 +69,7 @@ def test_optional_transfer_uses_main_cohort(tmp_path, dataset_script, family, da
     manifest = json.loads(
         (
             ROOT
-            / "imindbench/decodable_subject_sessions/stft_or_htnet_500hz_val_mean0p60"
+            / "imindbench/decodable_subject_sessions/processed_1.1.2"
             / f"{dataset}.json"
         ).read_text()
     )

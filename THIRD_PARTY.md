@@ -8,6 +8,7 @@ may differ from the revisions originally copied.
 
 | Component | License status |
 | --- | --- |
+| TorchBrain benchmark readers, pipelines and assets | Apache-2.0; see `LICENSES/TorchBrain-LICENSE.txt`. |
 | BaRISTA | USC educational, research, and non-profit terms; see below. |
 | DIVER-1-specific code | MIT; upstream copyright and license preserved in `LICENSES/DIVER-1-LICENSE.txt`. |
 | PopT-specific code | MIT; upstream copyright and license preserved in `LICENSES/PopT-LICENSE.txt`. |
@@ -142,3 +143,19 @@ recipe.
   [pytorch-gradual-warmup-lr](https://github.com/ildoonet/pytorch-gradual-warmup-lr),
   installed separately at the revision pinned in `pyproject.toml`. Its package
   terms remain separate from the MIT license for PopT's scheduler adapter.
+
+---
+
+## TorchBrain benchmark code and preparation assets
+
+- **Files:** `imindbench/datasets/`, `imindbench/pipeline/` (copied dataset
+  pipelines, labels, brain-area annotations and PIPPI subset helper), and their
+  adapted tests.
+- **Upstream:** https://github.com/neuro-galaxy/torch_brain
+- **Source revision:** `3baf5606057463f0653d7c137b5fb150c5bafa8b`
+- **License:** Apache-2.0; exact upstream license in
+  `LICENSES/TorchBrain-LICENSE.txt`. Existing asset source notices are preserved.
+
+The original 1.1.2 preparation logic and asset bytes are preserved; imports and
+resource discovery use iMINDBench ownership. Dataset access and reuse terms still
+apply to recordings downloaded from the original providers.
