@@ -3,8 +3,8 @@ Preprocessor registry for automatic preprocessor discovery and instantiation.
 """
 
 import importlib
-import math
 import os
+import re
 from copy import deepcopy
 from pathlib import Path
 
@@ -62,34 +62,10 @@ class CompositePreprocessor(BasePreprocessor):
         """Whether any stage needs a split-level fit pass before transform."""
         return any(pre.requires_fit() for pre in self.preprocessors)
 
-    @property
-    def invalidates_raw_channel_indices(self) -> bool:
-        """Whether any child stage makes raw channel indices invalid."""
-        return any(
-            bool(getattr(pre, "invalidates_raw_channel_indices", False))
-            for pre in self.preprocessors
-        )
-
     def set_fold_context(self, context):
         """Forward fold-level metadata to stages that consume it."""
-        effective_context = dict(context or {})
-        alignment_samples = 1
         for pre in self.preprocessors:
-            get_alignment = getattr(pre, "get_context_alignment_samples", None)
-            if callable(get_alignment):
-                value = get_alignment()
-                if value is not None:
-                    value = int(value)
-                    if value <= 0:
-                        raise ValueError(
-                            "Context alignment samples must be positive, got "
-                            f"{value} from {pre.__class__.__name__}."
-                        )
-                    alignment_samples = math.lcm(alignment_samples, value)
-        effective_context["context_alignment_samples"] = alignment_samples
-        for pre in self.preprocessors:
-            if hasattr(pre, "set_fold_context"):
-                pre.set_fold_context(effective_context)
+            pre.set_fold_context(context)
 
     def fit_split(self, sample_iter):
         """Fit each stage in order and cache the transformed train samples."""
@@ -146,10 +122,26 @@ class CompositePreprocessor(BasePreprocessor):
         return out_samples
 
 
+def validate_temporal_preprocessor_name(name: str) -> None:
+    """Explain how to migrate removed v0.1.1 stages and waveform presets."""
+    if name in {
+        "context_window",
+        "crop_to_target_window",
+        "time_domain_filter_diver_style",
+    } or re.fullmatch(
+        r"wav_(diver|hpf_robust|hpf_zscore|nohpf_robust)_(1000|2048)to500Hz", name
+    ):
+        raise ValueError(
+            f"'{name}' was removed in v0.2.0 because raw context can cross split boundaries. "
+            "Use the dataset's temporal_block_filter recipe in the README or v0.1.1 for historical runs."
+        )
+
+
 def _build_single(cfg: DictConfig):
     """Build one registered preprocessor instance from config."""
     preprocessor_name = cfg.name
     if preprocessor_name not in PREPROCESSOR_REGISTRY:
+        validate_temporal_preprocessor_name(preprocessor_name)
         raise ValueError(
             f"Preprocessor {preprocessor_name} not found in registry. "
             f"Available: {list(PREPROCESSOR_REGISTRY.keys())}"
@@ -157,60 +149,6 @@ def _build_single(cfg: DictConfig):
 
     preprocessor_class = PREPROCESSOR_REGISTRY[preprocessor_name]
     return preprocessor_class(cfg)
-
-
-def _iter_preprocessor_stages(preprocessors):
-    for pre in preprocessors:
-        if isinstance(pre, CompositePreprocessor):
-            yield from _iter_preprocessor_stages(pre.preprocessors)
-        else:
-            yield pre
-
-
-def _validate_context_window_order(preprocessors):
-    stages = list(_iter_preprocessor_stages(preprocessors))
-    seen_derived_channels = False
-    seen_context_window = False
-    seen_context_crop = False
-    # Whether the context_window stage seen so far requires a downstream
-    # crop_to_target_window stage. Defaults to True (today's behavior) and is
-    # only relaxed when that stage was configured with crop_back=False, i.e.
-    # it intentionally feeds the full context window straight to the model.
-    context_window_requires_crop = True
-    for idx, pre in enumerate(stages):
-        if getattr(pre, "is_context_window_stage", False):
-            seen_context_window = True
-            context_window_requires_crop = bool(getattr(pre, "crop_back", True))
-        if seen_context_window and getattr(
-            pre, "is_crop_to_target_window_stage", False
-        ):
-            seen_context_crop = True
-        if getattr(pre, "is_context_window_stage", False) and idx != 0:
-            raise ValueError(
-                "context_window must be the first stage in a preprocessor chain."
-            )
-        if getattr(pre, "is_context_window_stage", False) and seen_derived_channels:
-            raise ValueError(
-                "context_window must run before channel-changing or "
-                "derived-channel stages."
-            )
-        if (
-            seen_context_window
-            and context_window_requires_crop
-            and not seen_context_crop
-            and getattr(pre, "is_standardization_stage", False)
-        ):
-            raise ValueError(
-                "crop_to_target_window must run before standardize when using "
-                "context_window."
-            )
-        if getattr(pre, "invalidates_raw_channel_indices", False):
-            seen_derived_channels = True
-    if seen_context_window and context_window_requires_crop and not seen_context_crop:
-        raise ValueError(
-            "context_window chains must include crop_to_target_window before "
-            "downstream sample-level consumers."
-        )
 
 
 def describe_preprocessor(cfg):
@@ -226,13 +164,11 @@ def build_preprocessor(cfg):
     """Build a preprocessor or chain of preprocessors from configuration."""
     if isinstance(cfg, ListConfig) or isinstance(cfg, list):
         preprocessors = [build_preprocessor(stage_cfg) for stage_cfg in cfg]
-        _validate_context_window_order(preprocessors)
         return CompositePreprocessor(cfg, preprocessors)
 
     chain_cfgs = cfg.get("chain") if hasattr(cfg, "get") else None
     if chain_cfgs:
         preprocessors = [build_preprocessor(stage_cfg) for stage_cfg in chain_cfgs]
-        _validate_context_window_order(preprocessors)
         return CompositePreprocessor(cfg, preprocessors)
 
     return _build_single(cfg)

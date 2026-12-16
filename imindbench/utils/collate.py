@@ -139,6 +139,7 @@ def variable_channel_collate(samples: list[dict[str, Any]]) -> dict[str, Any]:
         "channel_ids": channel_ids,
         "n_channels": n_channels_tensor,
         "recording_ids": recording_ids,
+        "dataset_providers": [sample.get("dataset_provider") for sample in samples],
         "sample_indices": sample_indices,
         "window_start_sec": window_start_sec,
         "window_end_sec": window_end_sec,

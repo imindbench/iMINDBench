@@ -4,6 +4,7 @@
 name: popt
 backend: torch
 requires_aligned_channels: false
+supports_multi_layout: true  # CLS head and masked attention support mixed electrode layouts.
 upstream_ckpt: ${paths.popt_checkpoint}  # Path to pretrained PopT checkpoint
 frozen_upstream: false  # Easy toggle: true = frozen encoder, false = full fine-tuning
 

@@ -33,7 +33,6 @@ class RegionIntersectionPoolPreprocessor(BasePreprocessor):
     """Mean-pool channels by common train/test brain regions."""
 
     execution_type = "fold_fit_transform"
-    invalidates_raw_channel_indices = True
 
     def __init__(self, cfg):
         super().__init__(cfg)

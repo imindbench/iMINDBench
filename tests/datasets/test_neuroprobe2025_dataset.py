@@ -42,7 +42,7 @@ def _write_mock_h5(
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with h5py.File(path, "w") as h5:
-        h5.create_group("brainset").attrs["derived_version"] = "1.1.2"
+        h5.create_group("brainset").attrs["derived_version"] = "1.3.0"
         channels = h5.create_group("channels")
         channels.create_dataset("id", data=np.array(["ch0"], dtype="S8"))
         channel_splits = h5.create_group("channel_splits")
@@ -610,7 +610,7 @@ def channel_metadata_recording(tmp_path):
     path = _mock_dataset_dir(tmp_path) / "sub_1_trial001.h5"
     path.parent.mkdir()
     Data(
-        brainset=Data(derived_version="1.1.2"),
+        brainset=Data(derived_version="1.3.0"),
         domain=Interval(0.0, 1.0),
         subject=Data(id="1"),
         session=Data(id="sub_1_trial001"),

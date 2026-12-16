@@ -12,6 +12,7 @@ from imindbench.pipeline.neuroprobe_2025 import pipeline as neuroprobe
 @pytest.mark.parametrize("full", [False, True])
 def test_neuroprobe_manifest_scope(tmp_path, monkeypatch, full):
     flags = ["--full"] if full else []
+    monkeypatch.setattr(neuroprobe, "_validate_native_neuroprobe_api", lambda: None)
     monkeypatch.setattr(neuroprobe, "_prepare_neuroprobe_lib", lambda _: None)
     monkeypatch.setattr(neuroprobe, "_ensure_common_assets", lambda *a, **kw: None)
     monkeypatch.setattr(

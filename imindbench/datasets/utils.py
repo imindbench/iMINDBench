@@ -6,7 +6,9 @@ from pathlib import Path
 import h5py
 from torch_brain.pipeline.config import CONFIG_FILE, load_config
 
-PREPARED_DATA_VERSION = "1.1.2"
+from imindbench.pipeline.temporal_split import (
+    MOVIE_DERIVED_VERSION as PREPARED_DATA_VERSION,
+)
 
 
 def validate_prepared_recordings(dataset_dir: Path, recording_ids: list[str]) -> None:
