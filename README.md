@@ -124,11 +124,12 @@ brainsets prepare ./imindbench/pipeline/berezutskaya_pippi_2022 --local \
 Prepare each dataset into the same processed root to run the complete benchmark.
 Each pipeline creates its own named subdirectory.
 
-**Neuroprobe transfer:** Within-session runs use the five benchmark recordings.
-Pooled training with Neuroprobe checks all 12 Lite recordings before filtering
-donors. The five-recording export alone will fail that check. Use `--full --list`
-to inspect the available recordings and `--full --single ID` to prepare each
-missing recording listed in [`NEUROPROBE_LITE_SUBJECT_TRIALS`](imindbench/datasets/neuroprobe_v2.py#L61).
+**Transfer data:** Main pooled training selects the task/fold's donor membership
+before opening recordings. The default five Neuroprobe benchmark recordings
+cover its packaged Main cohort; unused Lite recordings are not required.
+Custom cohorts must provide every selected donor in the configured tier. Missing,
+ambiguous or incompatible required donors fail immediately rather than silently
+shrinking the pool. Non-Main pooled runs still require their full eligible pool.
 
 This release requires saved `brainset.derived_version="1.3.0"` on every selected
 recording, including donor recordings and explicit recording lists. Readers check
@@ -305,8 +306,8 @@ Open the script for the **target dataset**. Both transfer commands use Main
 
 1. Set `MODEL=popt` and use the target's Multi-STFT preset from the table above.
    Set `popt_checkpoint` in `paths/local.yaml`. For multi-dataset runs, prepare all
-   three datasets under the same `dataset_root`, including the 12 Neuroprobe Lite
-   recordings described in [Prepare data](#2-prepare-data).
+   three datasets under the same `dataset_root`, including the selected Main
+   donor recordings described in [Prepare data](#2-prepare-data).
 2. Comment out the entire **Within-session** command. Uncomment the command
    from `python -m imindbench.launch` through `--output-group` in **one** transfer
    block. Leave Sample efficiency commented out.

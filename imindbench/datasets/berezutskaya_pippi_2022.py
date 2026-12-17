@@ -20,7 +20,11 @@ from imindbench.pipeline.pippi_subset_tiers import (
 )
 
 from .temporal import TemporalBlockDatasetMixin
-from .utils import get_processed_dir, validate_prepared_recordings
+from .utils import (
+    get_processed_dir,
+    select_subject_session_recording_ids,
+    validate_prepared_recordings,
+)
 
 SubsetTier = Literal["full", "high-cov", "low-cov"]
 LabelMode = Literal["binary", "multiclass"]
@@ -181,6 +185,7 @@ class BerezutskayaPippi2022(
         uniquify_channel_ids_with_subject: bool = True,
         uniquify_channel_ids_with_session: bool = False,
         dirname: str = "berezutskaya_pippi_2022",
+        include_subject_sessions: set[tuple[int, int]] | None = None,
         **kwargs,
     ):
         if root is None:
@@ -212,8 +217,28 @@ class BerezutskayaPippi2022(
 
             self._validate_split_args()
             self.h5_regime = H5_REGIME
-            active_recording_ids = self._split_recording_ids()
+            if include_subject_sessions is not None:
+                if self.split != "train" or self.regime != "hold-in-session":
+                    raise ValueError(
+                        "include_subject_sessions requires hold-in-session training."
+                    )
+                eligible = self._eligible_recording_ids_for_subset_tier()
+                recording_pairs = {}
+                for rid in eligible:
+                    subject, _acquisition, run = _from_recording_id(rid)
+                    recording_pairs[rid] = (subject, run)
+                active_recording_ids = select_subject_session_recording_ids(
+                    recording_pairs,
+                    include_subject_sessions,
+                    dataset_dir=self._dataset_dir,
+                )
+            else:
+                active_recording_ids = self._split_recording_ids()
         else:
+            if include_subject_sessions is not None:
+                raise ValueError(
+                    "include_subject_sessions is only valid in split-selection mode."
+                )
             unexpected_split_args = [
                 name
                 for name, value in (

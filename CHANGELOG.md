@@ -23,6 +23,11 @@ Notable changes and upgrade actions are recorded here.
 
 ### Changed
 
+- Main pooled training resolves task/fold donor membership before recording
+  release checks and lazy H5 initialization. Unused tier recordings and unused
+  source target anchors are not required. Missing or incompatible selected donors
+  still fail fast, and empty Main sources retain their skip behavior. Target
+  validation/test splits and within-session selection are unchanged.
 - Removed raw context, target cropping and the legacy DIVER filter along with
   their eight waveform presets. Raw context could cross temporal split boundaries.
   Use the dataset-specific block recipes in the README.

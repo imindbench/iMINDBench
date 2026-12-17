@@ -1262,18 +1262,21 @@ def _apply_decodable_train_recording_filter(
     regime: str,
     fold_idx: int,
     allow_empty: bool = False,
+    selected_recording_ids: list[str] | None = None,
 ):
     if not enabled:
         return provider
     _ = regime
     candidate_ids = list(provider.recording_ids)
-    selected_ids = _select_decodable_train_recording_ids(
-        dataset_provider=dataset_provider,
-        task=task,
-        manifest_dir=manifest_dir,
-        recording_ids=candidate_ids,
-        fold_idx=fold_idx,
-    )
+    selected_ids = selected_recording_ids
+    if selected_ids is None:
+        selected_ids = _select_decodable_train_recording_ids(
+            dataset_provider=dataset_provider,
+            task=task,
+            manifest_dir=manifest_dir,
+            recording_ids=candidate_ids,
+            fold_idx=fold_idx,
+        )
     if not selected_ids:
         if allow_empty:
             return None
@@ -1304,6 +1307,55 @@ def _apply_decodable_train_recording_filter(
         provider,
         include_recording_ids=selected_ids,
         filter_label="decodable_subject_sessions",
+    )
+
+
+def build_pooled_train_provider(
+    *,
+    dataset_cfg,
+    fold_idx: int,
+    decodable_subject_sessions_only: bool,
+    decodable_subject_sessions_dir,
+    allow_empty: bool = False,
+):
+    """Select the fold's required Main donors before any recording is opened."""
+    selection_kwargs = {}
+    if decodable_subject_sessions_only:
+        members = _load_decodable_subject_sessions(
+            manifest_dir=decodable_subject_sessions_dir,
+            dataset_provider=dataset_cfg.provider,
+            task=dataset_cfg.task,
+        )
+        selected_pairs = {pair for pair, folds in members.items() if fold_idx in folds}
+        if not selected_pairs:
+            if allow_empty:
+                return None
+            raise ValueError(
+                "dataset.decodable_subject_sessions_only=true filtered out all "
+                f"training recordings for dataset.provider='{dataset_cfg.provider}', "
+                f"task='{dataset_cfg.task}'."
+            )
+        selection_kwargs["include_subject_sessions"] = selected_pairs
+    provider = build_processed_split_provider(
+        dataset_provider=dataset_cfg.provider,
+        dataset_cfg=dataset_cfg,
+        split="train",
+        fold_idx=fold_idx,
+        regime=dataset_cfg.regime,
+        **selection_kwargs,
+    )
+    # Preserve the existing zero-window skip and provenance/cache filter identity;
+    # membership itself has already been enforced at the constructor boundary.
+    return _apply_decodable_train_recording_filter(
+        provider,
+        enabled=decodable_subject_sessions_only,
+        dataset_provider=dataset_cfg.provider,
+        task=dataset_cfg.task,
+        manifest_dir=decodable_subject_sessions_dir,
+        regime=dataset_cfg.regime,
+        fold_idx=fold_idx,
+        allow_empty=allow_empty,
+        selected_recording_ids=list(provider.recording_ids),
     )
 
 
@@ -2899,15 +2951,23 @@ def build_neuroprobe_torch_fold(
             f"dataset.provider='{dataset_provider}'",
             priority=0,
         )
-        split_providers[split] = build_processed_split_provider(
-            dataset_provider=dataset_provider,
-            dataset_cfg=dataset_cfg,
-            split=split,
-            fold_idx=fold_idx,
-            regime=regime,
-        )
+        if split == "train" and regime == "hold-in-session":
+            split_providers[split] = build_pooled_train_provider(
+                dataset_cfg=dataset_cfg,
+                fold_idx=fold_idx,
+                decodable_subject_sessions_only=decodable_subject_sessions_only,
+                decodable_subject_sessions_dir=decodable_subject_sessions_dir,
+            )
+        else:
+            split_providers[split] = build_processed_split_provider(
+                dataset_provider=dataset_provider,
+                dataset_cfg=dataset_cfg,
+                split=split,
+                fold_idx=fold_idx,
+                regime=regime,
+            )
         split_ctor_seconds[split] = time.time() - split_ctor_start
-    if not uses_train_sources:
+    if not uses_train_sources and regime != "hold-in-session":
         split_providers["train"] = _apply_decodable_train_recording_filter(
             split_providers["train"],
             enabled=decodable_subject_sessions_only,
@@ -2947,21 +3007,11 @@ def build_neuroprobe_torch_fold(
                 f"'{source_provider}' (regime='{source_dataset_cfg.regime}')",
                 priority=0,
             )
-            provider = build_processed_split_provider(
-                dataset_provider=source_dataset_cfg.provider,
+            provider = build_pooled_train_provider(
                 dataset_cfg=source_dataset_cfg,
-                split="train",
                 fold_idx=fold_idx,
-                regime=source_dataset_cfg.regime,
-            )
-            provider = _apply_decodable_train_recording_filter(
-                provider,
-                enabled=decodable_subject_sessions_only,
-                dataset_provider=source_provider,
-                task=str(source_dataset_cfg.task),
-                manifest_dir=decodable_subject_sessions_dir,
-                regime=str(source_dataset_cfg.regime),
-                fold_idx=fold_idx,
+                decodable_subject_sessions_only=decodable_subject_sessions_only,
+                decodable_subject_sessions_dir=decodable_subject_sessions_dir,
                 allow_empty=True,
             )
             train_source_ctor_seconds[source_provider] = time.time() - split_ctor_start

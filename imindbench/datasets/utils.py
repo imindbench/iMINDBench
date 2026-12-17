@@ -11,6 +11,46 @@ from imindbench.pipeline.temporal_split import (
 )
 
 
+def select_subject_session_recording_ids(
+    recording_subject_sessions: dict[str, tuple[int, int]],
+    include_subject_sessions: set[tuple[int, int]],
+    *,
+    dataset_dir: Path,
+) -> list[str]:
+    """Resolve an explicit donor cohort without opening excluded recordings."""
+    if not isinstance(include_subject_sessions, set) or not include_subject_sessions:
+        raise TypeError(
+            "include_subject_sessions must be a nonempty set of integer pairs."
+        )
+    if any(
+        not isinstance(pair, tuple)
+        or len(pair) != 2
+        or any(type(value) is not int or value < 0 for value in pair)
+        for pair in include_subject_sessions
+    ):
+        raise TypeError(
+            "include_subject_sessions must contain nonnegative integer pairs."
+        )
+    matches = {
+        pair: [
+            rid for rid, actual in recording_subject_sessions.items() if actual == pair
+        ]
+        for pair in sorted(include_subject_sessions)
+    }
+    missing = [pair for pair, ids in matches.items() if not ids]
+    if missing:
+        raise FileNotFoundError(
+            f"Required selected donor subject/sessions are not present or tier-eligible under "
+            f"'{dataset_dir}': {missing}. Prepare the required recordings; do not shrink the cohort."
+        )
+    ambiguous = {pair: ids for pair, ids in matches.items() if len(ids) != 1}
+    if ambiguous:
+        raise ValueError(
+            f"Ambiguous selected donor recordings under '{dataset_dir}': {ambiguous}"
+        )
+    return sorted(ids[0] for ids in matches.values())
+
+
 def validate_prepared_recordings(dataset_dir: Path, recording_ids: list[str]) -> None:
     """Check every selected recording's release before initializing lazy data."""
     for recording_id in recording_ids:

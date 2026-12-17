@@ -273,6 +273,7 @@ def build_processed_split_provider(
     split: str,
     fold_idx: int,
     regime: str,
+    include_subject_sessions: set[tuple[int, int]] | None = None,
 ):
     """Instantiate one split provider object via dataset.provider."""
     from imindbench.pipeline.temporal_split import MOVIE_DERIVED_VERSION
@@ -281,6 +282,11 @@ def build_processed_split_provider(
     dataset_cls = get_dataset_class(dataset_provider)
     # Constructor kwargs are intentionally mirrored from dataset_cfg so this
     # helper stays a thin adapter over dataset-class APIs.
+    selection_kwargs = (
+        {}
+        if include_subject_sessions is None
+        else {"include_subject_sessions": include_subject_sessions}
+    )
     provider = dataset_cls(
         root=dataset_cfg.root,
         dirname=dataset_cfg.dirname,
@@ -294,6 +300,7 @@ def build_processed_split_provider(
         fold=fold_idx,
         uniquify_channel_ids_with_subject=dataset_cfg.uniquify_channel_ids_with_subject,
         uniquify_channel_ids_with_session=dataset_cfg.uniquify_channel_ids_with_session,
+        **selection_kwargs,
     )
 
     # The provider validates file geometry; use its actual release, never a config mirror.

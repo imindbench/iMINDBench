@@ -24,7 +24,7 @@ from imindbench.utils.data_adapter import build_neuroprobe_torch_fold
 from imindbench.utils.pipeline_contracts import validate_eval_config
 
 
-def write_recording(root, dirname, rid, subject, channels, step):
+def write_recording(root, dirname, rid, subject, channels, step, tier="full"):
     domain = Interval(start=[0.0], end=[100.0])
     starts = np.arange(0.1, 99, step)
     folds = generate_temporal_folds(
@@ -33,7 +33,7 @@ def write_recording(root, dirname, rid, subject, channels, step):
     splits, masks = Data(domain=domain), Data()
     for fold, parts in folds.items():
         for split, interval in parts.items():
-            key = f"full$binary$within_session$speech$fold{fold}${split}"
+            key = f"{tier}$binary$within_session$speech$fold{fold}${split}"
             setattr(splits, key, interval)
             setattr(masks, key, np.ones(channels, dtype=bool))
     chan = ArrayDict(
@@ -288,6 +288,9 @@ def test_source_without_main_donors_is_skipped(native_pool):
     data = json.loads(path.read_text())
     data["tasks"]["speech"]["subject_sessions"] = []
     path.write_text(json.dumps(data))
+    # An inactive source must not require even a placeholder recording.
+    for recording in (Path(cfg.dataset.root) / "berezutskaya_pippi_2022").glob("*.h5"):
+        recording.unlink()
     fold = prepare(cfg)
     assert fold["metadata"]["skipped_empty_decodable_train_sources"] == [
         "berezutskayapippi2022"
@@ -296,6 +299,141 @@ def test_source_without_main_donors_is_skipped(native_pool):
         r["recording_id"].split("/")[0]
         for r in fold["train_split"].training_window_records()
     } == {"kelesbyd2024"}
+
+
+@pytest.fixture
+def sparse_lite_pool(native_pool):
+    cfg, _ = native_pool
+    for subject, trial in [(1, 1), (3, 0)]:
+        write_recording(
+            Path(cfg.dataset.root),
+            "neuroprobe_2025",
+            f"sub_{subject}_trial{trial:03d}",
+            subject,
+            2,
+            0.5,
+            tier="lite",
+        )
+    cfg.dataset.provider = "neuroprobev2"
+    cfg.dataset.dirname = "neuroprobe_2025"
+    cfg.dataset.subset_tier = "lite"
+    cfg.dataset.test_subject = 1
+    cfg.dataset.test_session = 1
+    cfg.dataset.regime = "hold-in-session"
+    members = dict(
+        subject_sessions=["sub1_sess1", "sub3_sess0"],
+        subject_session_details=[
+            dict(subject_session="sub1_sess1", supported_folds=[0, 1]),
+            dict(subject_session="sub3_sess0", supported_folds=[0]),
+        ],
+    )
+    path = Path(cfg.paths.decodable_subject_sessions_dir) / "neuroprobev2.json"
+    path.write_text(
+        json.dumps(dict(derived_version="1.3.0", tasks=dict(speech=members)))
+    )
+    return cfg
+
+
+def pooled_provider(cfg, fold):
+    from imindbench.utils.data_adapter import build_pooled_train_provider
+
+    return build_pooled_train_provider(
+        dataset_cfg=cfg.dataset,
+        fold_idx=fold,
+        decodable_subject_sessions_only=True,
+        decodable_subject_sessions_dir=cfg.paths.decodable_subject_sessions_dir,
+    )
+
+
+@pytest.mark.parametrize("fold", [0, 1])
+def test_main_donors_selected_before_lite_file_validation(sparse_lite_pool, fold):
+    from imindbench.utils.pipeline_contracts import build_processed_split_provider
+
+    cfg = sparse_lite_pool
+    # An incompatible non-Main eligible file is never opened; the other unused
+    # Lite recordings do not exist at all.
+    path = Path(cfg.dataset.root) / "neuroprobe_2025/sub_2_trial000.h5"
+    with h5py.File(path, "w") as handle:
+        handle.create_group("brainset").attrs["derived_version"] = "1.1.2"
+    provider = pooled_provider(cfg, fold)
+    expected = {"sub_1_trial001", "sub_3_trial000"} if fold == 0 else {"sub_1_trial001"}
+    assert set(provider.recording_ids) == expected
+    intervals = provider.get_sampling_intervals()
+    for rid in expected:
+        subject, trial = rid.removeprefix("sub_").split("_trial")
+        cfg.dataset.test_subject, cfg.dataset.test_session = int(subject), int(trial)
+        control = build_processed_split_provider(
+            dataset_provider="neuroprobev2",
+            dataset_cfg=cfg.dataset,
+            split="train",
+            fold_idx=fold,
+            regime="within-session",
+        ).get_sampling_intervals()[rid]
+        for name in ("start", "end", "label"):
+            np.testing.assert_array_equal(
+                getattr(intervals[rid], name), getattr(control, name)
+            )
+    cfg.dataset.test_subject, cfg.dataset.test_session = 1, 1
+    for split in ("val", "test"):
+        actual = build_processed_split_provider(
+            dataset_provider="neuroprobev2",
+            dataset_cfg=cfg.dataset,
+            split=split,
+            fold_idx=fold,
+            regime="hold-in-session",
+        )
+        assert actual.recording_ids == ["sub_1_trial001"]
+
+
+def test_missing_required_lite_donor_still_fails(sparse_lite_pool):
+    cfg = sparse_lite_pool
+    (Path(cfg.dataset.root) / "neuroprobe_2025/sub_3_trial000.h5").unlink()
+    with pytest.raises(FileNotFoundError, match="sub_3_trial000"):
+        pooled_provider(cfg, 0)
+    assert pooled_provider(cfg, 1).recording_ids == ["sub_1_trial001"]
+
+
+def test_incompatible_required_donor_still_fails(sparse_lite_pool):
+    cfg = sparse_lite_pool
+    with h5py.File(
+        Path(cfg.dataset.root) / "neuroprobe_2025/sub_3_trial000.h5", "r+"
+    ) as handle:
+        handle["brainset"].attrs["derived_version"] = "1.1.2"
+    with pytest.raises(ValueError, match="expected brainset.derived_version"):
+        pooled_provider(cfg, 0)
+    assert pooled_provider(cfg, 1).recording_ids == ["sub_1_trial001"]
+
+
+def test_missing_main_donor_is_not_silently_dropped_from_full(native_pool):
+    cfg, _ = native_pool
+    cfg.dataset.regime = "hold-in-session"
+    (Path(cfg.dataset.root) / "keles_byd_2024/sub-CS42_ses-P42CSR1.h5").unlink()
+    with pytest.raises(FileNotFoundError, match="Required selected donor"):
+        pooled_provider(cfg, 0)
+    assert pooled_provider(cfg, 1).recording_ids == ["sub-CS41_ses-P41CSR1"]
+
+
+def test_source_pool_does_not_require_unused_target_anchor(native_pool):
+    cfg, _ = native_pool
+    add_sources(cfg)
+    cfg.dataset.train_sources[1].test_subject = 99
+    fold = prepare(cfg)
+    assert len(fold["metadata"]["train_source_preprocessor_names"]) == 2
+
+
+def test_ambiguous_selected_pippi_donor_fails(native_pool):
+    cfg, _ = native_pool
+    add_sources(cfg)
+    write_recording(
+        Path(cfg.dataset.root),
+        "berezutskaya_pippi_2022",
+        "sub-1_ses-iemu_task-film_acq-research_run-1",
+        1,
+        4,
+        0.25,
+    )
+    with pytest.raises(ValueError, match="Ambiguous selected donor"):
+        prepare(cfg)
 
 
 @pytest.mark.parametrize("model", ["barista", "diver", "popt"])
