@@ -190,6 +190,11 @@ def test_native_pool_retains_target_splits_and_masks(
         split: reference[f"{split}_split"].training_window_records()
         for split in ("train", "val", "test")
     }
+    target_selection = reference["train_split"].get_split_summary()["selection"]
+    assert target_selection["recording_filter"] == {
+        "name": "decodable_subject_sessions",
+        "recording_ids": ["sub-CS41_ses-P41CSR1"],
+    }
     n = len(target_records["train"])
     if multi_dataset:
         add_sources(cfg)
@@ -334,12 +339,13 @@ def sparse_lite_pool(native_pool):
     return cfg
 
 
-def pooled_provider(cfg, fold):
+def pooled_provider(cfg, fold, *, allow_empty=False):
     from imindbench.utils.data_adapter import build_pooled_train_provider
 
     return build_pooled_train_provider(
         dataset_cfg=cfg.dataset,
         fold_idx=fold,
+        allow_empty=allow_empty,
         decodable_subject_sessions_only=True,
         decodable_subject_sessions_dir=cfg.paths.decodable_subject_sessions_dir,
     )
@@ -358,6 +364,12 @@ def test_main_donors_selected_before_lite_file_validation(sparse_lite_pool, fold
     provider = pooled_provider(cfg, fold)
     expected = {"sub_1_trial001", "sub_3_trial000"} if fold == 0 else {"sub_1_trial001"}
     assert set(provider.recording_ids) == expected
+    selection = provider.describe_selection()
+    assert selection["recording_ids"] == sorted(expected)
+    assert selection["recording_filter"] == {
+        "name": "decodable_subject_sessions",
+        "recording_ids": sorted(expected),
+    }
     intervals = provider.get_sampling_intervals()
     for rid in expected:
         subject, trial = rid.removeprefix("sub_").split("_trial")
@@ -383,6 +395,23 @@ def test_main_donors_selected_before_lite_file_validation(sparse_lite_pool, fold
             regime="hold-in-session",
         )
         assert actual.recording_ids == ["sub_1_trial001"]
+
+
+def test_main_pool_without_windows_only_skips_optional_sources(
+    sparse_lite_pool, monkeypatch
+):
+    from imindbench.datasets.neuroprobe_v2 import NeuroprobeV2
+
+    def no_windows(provider):
+        return {
+            rid: Interval(start=[], end=[], label=[]) for rid in provider.recording_ids
+        }
+
+    monkeypatch.setattr(NeuroprobeV2, "get_sampling_intervals", no_windows)
+    cfg = sparse_lite_pool
+    with pytest.raises(ValueError, match="no sampled windows"):
+        pooled_provider(cfg, 0)
+    assert pooled_provider(cfg, 0, allow_empty=True) is None
 
 
 def test_missing_required_lite_donor_still_fails(sparse_lite_pool):

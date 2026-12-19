@@ -1225,89 +1225,29 @@ def resolve_decodable_fold_indices(
     return [fold for fold in available if fold in folds]
 
 
-def _select_decodable_train_recording_ids(
-    *,
-    dataset_provider: str,
-    task: str,
-    manifest_dir: Any,
-    recording_ids: list[str],
-    fold_idx: int,
-) -> list[str]:
-    decodable_pairs = _load_decodable_subject_sessions(
-        manifest_dir=manifest_dir,
-        dataset_provider=dataset_provider,
-        task=task,
+def select_decodable_subject_sessions(
+    *, dataset_provider: str, task: str, manifest_dir: Any, fold_idx: int
+) -> set[tuple[int, int]]:
+    """Resolve Main donors before opening any recording."""
+    members = _load_decodable_subject_sessions(
+        manifest_dir=manifest_dir, dataset_provider=dataset_provider, task=task
     )
-    selected_ids: list[str] = []
-    for recording_id in sorted(set(recording_ids)):
-        subject_session = _subject_session_from_recording_id(
-            recording_id=recording_id,
-            dataset_provider=dataset_provider,
-        )
-        if (
-            subject_session in decodable_pairs
-            and fold_idx in decodable_pairs[subject_session]
-        ):
-            selected_ids.append(recording_id)
-    return selected_ids
+    return {pair for pair, folds in members.items() if fold_idx in folds}
 
 
-def _apply_decodable_train_recording_filter(
-    provider: Any,
-    *,
-    enabled: bool,
-    dataset_provider: str,
-    task: str,
-    manifest_dir: Any,
-    regime: str,
-    fold_idx: int,
-    allow_empty: bool = False,
-    selected_recording_ids: list[str] | None = None,
-):
-    if not enabled:
-        return provider
-    _ = regime
-    candidate_ids = list(provider.recording_ids)
-    selected_ids = selected_recording_ids
-    if selected_ids is None:
-        selected_ids = _select_decodable_train_recording_ids(
-            dataset_provider=dataset_provider,
-            task=task,
-            manifest_dir=manifest_dir,
-            recording_ids=candidate_ids,
-            fold_idx=fold_idx,
-        )
-    if not selected_ids:
-        if allow_empty:
-            return None
-        raise ValueError(
-            "dataset.decodable_subject_sessions_only=true filtered out all "
-            f"training recordings for dataset.provider='{dataset_provider}', "
-            f"task='{task}'."
-        )
-    interval_map = provider.get_sampling_intervals()
-    selected_sample_count = sum(
-        len(np.asarray(interval_map[recording_id].label))
-        for recording_id in selected_ids
-    )
-    if selected_sample_count == 0:
+def _prepare_main_train_provider(provider, dataset_cfg, *, allow_empty: bool = False):
+    """Check the selected windows and retain the Main cache/provenance identity."""
+    intervals = provider.get_sampling_intervals()
+    if not any(len(intervals[rid].label) for rid in provider.recording_ids):
         if allow_empty:
             return None
         raise ValueError(
             "dataset.decodable_subject_sessions_only=true filtered train set "
-            f"contains no sampled windows for dataset.provider='{dataset_provider}', "
-            f"task='{task}'."
+            f"contains no sampled windows for dataset.provider='{dataset_cfg.provider}', "
+            f"task='{dataset_cfg.task}'."
         )
-    log(
-        f"Train recordings for provider '{dataset_provider}' filtered to decodable "
-        f"subject/sessions: {len(selected_ids)}/{len(candidate_ids)}",
-        priority=0,
-    )
-    return _FilteredRecordingProvider(
-        provider,
-        include_recording_ids=selected_ids,
-        filter_label="decodable_subject_sessions",
-    )
+    provider.recording_filter = "decodable_subject_sessions"
+    return provider
 
 
 def build_pooled_train_provider(
@@ -1319,14 +1259,14 @@ def build_pooled_train_provider(
     allow_empty: bool = False,
 ):
     """Select the fold's required Main donors before any recording is opened."""
-    selection_kwargs = {}
+    selected_pairs = None
     if decodable_subject_sessions_only:
-        members = _load_decodable_subject_sessions(
+        selected_pairs = select_decodable_subject_sessions(
             manifest_dir=decodable_subject_sessions_dir,
             dataset_provider=dataset_cfg.provider,
             task=dataset_cfg.task,
+            fold_idx=fold_idx,
         )
-        selected_pairs = {pair for pair, folds in members.items() if fold_idx in folds}
         if not selected_pairs:
             if allow_empty:
                 return None
@@ -1335,28 +1275,19 @@ def build_pooled_train_provider(
                 f"training recordings for dataset.provider='{dataset_cfg.provider}', "
                 f"task='{dataset_cfg.task}'."
             )
-        selection_kwargs["include_subject_sessions"] = selected_pairs
     provider = build_processed_split_provider(
         dataset_provider=dataset_cfg.provider,
         dataset_cfg=dataset_cfg,
         split="train",
         fold_idx=fold_idx,
         regime=dataset_cfg.regime,
-        **selection_kwargs,
+        include_subject_sessions=selected_pairs,
     )
-    # Preserve the existing zero-window skip and provenance/cache filter identity;
-    # membership itself has already been enforced at the constructor boundary.
-    return _apply_decodable_train_recording_filter(
-        provider,
-        enabled=decodable_subject_sessions_only,
-        dataset_provider=dataset_cfg.provider,
-        task=dataset_cfg.task,
-        manifest_dir=decodable_subject_sessions_dir,
-        regime=dataset_cfg.regime,
-        fold_idx=fold_idx,
-        allow_empty=allow_empty,
-        selected_recording_ids=list(provider.recording_ids),
-    )
+    if decodable_subject_sessions_only:
+        return _prepare_main_train_provider(
+            provider, dataset_cfg, allow_empty=allow_empty
+        )
+    return provider
 
 
 def _select_same_subject_train_recording_ids(
@@ -1680,82 +1611,6 @@ class _PrefixedProvider:
                     _prefix_nested_id(self.source_provider, rid): value
                     for rid, value in selection[key].items()
                 }
-        return selection
-
-
-class _FilteredRecordingProvider:
-    """Wrap a processed provider with a fixed recording-id subset."""
-
-    def __init__(
-        self,
-        provider: Any,
-        *,
-        include_recording_ids: list[str],
-        filter_label: str,
-    ):
-        if not include_recording_ids:
-            raise ValueError("Filtered provider requires at least one recording id.")
-        self.provider = provider
-        self.filter_label = str(filter_label)
-        interval_map = provider.get_sampling_intervals()
-        include_ids = sorted(set(include_recording_ids))
-        missing_ids = sorted(set(include_ids) - set(interval_map.keys()))
-        if missing_ids:
-            raise ValueError(
-                "Filtered provider include_recording_ids contains unknown recording "
-                f"ids: {missing_ids}."
-            )
-        self.recording_ids = include_ids
-
-    def __getattr__(self, name: str):
-        return getattr(self.provider, name)
-
-    def _require_recording_id(self, recording_id: str) -> str:
-        if not isinstance(recording_id, str):
-            raise TypeError(
-                "recording_id must be a str for filtered provider lookup, got "
-                f"{type(recording_id).__name__}."
-            )
-        if recording_id not in self.recording_ids:
-            raise ValueError(
-                f"recording_id '{recording_id}' is not selected by "
-                f"filter '{self.filter_label}'."
-            )
-        return recording_id
-
-    def get_sampling_intervals(self):
-        interval_map = self.provider.get_sampling_intervals()
-        return {
-            recording_id: interval_map[recording_id]
-            for recording_id in self.recording_ids
-        }
-
-    def get_recording(self, recording_id):
-        return self.provider.get_recording(self._require_recording_id(recording_id))
-
-    def get_channel_metadata(self, recording_id):
-        return self.provider.get_channel_metadata(
-            self._require_recording_id(recording_id)
-        )
-
-    def describe_selection(self):
-        base_selection = self.provider.describe_selection()
-        if isinstance(base_selection, dict):
-            selection = dict(base_selection)
-        else:
-            selection = {"provider_selection": base_selection}
-        for key in ("temporal_selection_digests", "temporal_recording_fingerprints"):
-            if key in selection:
-                selection[key] = {
-                    rid: value
-                    for rid, value in selection[key].items()
-                    if rid in self.recording_ids
-                }
-        selection["recording_ids"] = list(self.recording_ids)
-        selection["recording_filter"] = {
-            "name": self.filter_label,
-            "recording_ids": list(self.recording_ids),
-        }
         return selection
 
 
@@ -2967,16 +2822,13 @@ def build_neuroprobe_torch_fold(
                 regime=regime,
             )
         split_ctor_seconds[split] = time.time() - split_ctor_start
-    if not uses_train_sources and regime != "hold-in-session":
-        split_providers["train"] = _apply_decodable_train_recording_filter(
-            split_providers["train"],
-            enabled=decodable_subject_sessions_only,
-            dataset_provider=str(dataset_provider),
-            task=str(dataset_cfg.task),
-            manifest_dir=decodable_subject_sessions_dir,
-            regime=str(regime),
-            fold_idx=fold_idx,
-        )
+    # The fold check above already established Main membership for this target.
+    if (
+        decodable_subject_sessions_only
+        and not uses_train_sources
+        and regime == "within-session"
+    ):
+        _prepare_main_train_provider(split_providers["train"], dataset_cfg)
 
     train_source_datasets: list[WindowedNeuroprobeSplitDataset] = []
     train_source_ctor_seconds: dict[str, float] = {}

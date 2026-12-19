@@ -43,6 +43,7 @@ class TemporalBlockDatasetMixin:
 
     def __init__(self, *args, **kwargs):
         self._temporal_selection_cache: dict = {}
+        self.recording_filter: str | None = None
         super().__init__(*args, **kwargs)
 
     @staticmethod
@@ -187,7 +188,7 @@ class TemporalBlockDatasetMixin:
             return {}
         if len(native) != len(selections):
             raise ValueError("Cannot mix historical and native temporal recordings")
-        return {
+        summary = {
             "derived_version": next(iter(native.values()))["derived_version"],
             "temporal_selection_digests": {
                 rid: info["selection_digest"] for rid, info in native.items()
@@ -196,3 +197,10 @@ class TemporalBlockDatasetMixin:
                 rid: info["recording_fingerprint"] for rid, info in native.items()
             },
         }
+        if self.recording_filter is not None:
+            summary["recording_ids"] = list(self.recording_ids)
+            summary["recording_filter"] = {
+                "name": self.recording_filter,
+                "recording_ids": list(self.recording_ids),
+            }
+        return summary

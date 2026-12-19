@@ -37,11 +37,10 @@ def _payload():
 def entrypoint(request, tmp_path):
     def select():
         if request.param == "adapter":
-            return data_adapter._select_decodable_train_recording_ids(
+            return data_adapter.select_decodable_subject_sessions(
                 manifest_dir=str(tmp_path),
                 dataset_provider="neuroprobev2",
                 task="onset",
-                recording_ids=["sub_4_trial000", "sub_3_trial000"],
                 **ADAPTER_SELECTION_ARGS,
             )
         args = launch.parser().parse_args(
@@ -81,7 +80,7 @@ def test_matching_cohort_identity_selects_only_members(tmp_path, entrypoint, ide
         json.dumps({"tasks": _payload()["tasks"], **identity})
     )
     name, select = entrypoint
-    assert select() == (["sub_3_trial000"] if name == "adapter" else ["sub3_sess0"])
+    assert select() == ({(3, 0)} if name == "adapter" else ["sub3_sess0"])
     assert not (tmp_path / "runs").exists()
 
 
@@ -129,7 +128,7 @@ def test_empty_membership_preserves_caller_behavior(tmp_path, entrypoint):
         with pytest.raises(ValueError, match="No evaluations remain"):
             entrypoint[1]()
     else:
-        assert entrypoint[1]() == []
+        assert entrypoint[1]() == set()
 
 
 def test_missing_task_keeps_a_clear_selection_error(tmp_path, entrypoint):
@@ -150,11 +149,10 @@ def test_subject_session_validation_stays_with_each_caller(tmp_path, entrypoint)
 def test_adapter_rejects_outer_path_whitespace(tmp_path):
     (tmp_path / "neuroprobev2.json").write_text(json.dumps(_payload()))
     with pytest.raises(ValueError, match="surrounding whitespace"):
-        data_adapter._select_decodable_train_recording_ids(
+        data_adapter.select_decodable_subject_sessions(
             manifest_dir=f" {tmp_path} ",
             dataset_provider="neuroprobev2",
             task="onset",
-            recording_ids=["sub_3_trial000"],
             fold_idx=0,
         )
 
@@ -171,17 +169,16 @@ def test_packaged_manifest_tasks_are_unchanged(manifest):
     )
 
 
-@pytest.mark.parametrize("fold_idx,expected", [(0, []), (1, ["sub_3_trial000"])])
+@pytest.mark.parametrize("fold_idx,expected", [(0, set()), (1, {(3, 0)})])
 def test_adapter_retains_supported_fold_filtering(tmp_path, fold_idx, expected):
     payload = _payload()
     payload["tasks"]["onset"]["subject_session_details"][0]["supported_folds"] = [1]
     (tmp_path / "neuroprobev2.json").write_text(json.dumps(payload))
     assert (
-        data_adapter._select_decodable_train_recording_ids(
+        data_adapter.select_decodable_subject_sessions(
             manifest_dir=str(tmp_path),
             dataset_provider="neuroprobev2",
             task="onset",
-            recording_ids=["sub_3_trial000"],
             fold_idx=fold_idx,
         )
         == expected
