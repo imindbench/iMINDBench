@@ -11,7 +11,10 @@ from omegaconf import DictConfig, ListConfig, OmegaConf
 from torch import optim
 
 from imindbench.datasets.utils import PREPARED_DATA_VERSION
-from imindbench.preprocessors import PREPROCESSOR_REGISTRY
+from imindbench.preprocessors import (
+    PREPROCESSOR_REGISTRY,
+    validate_temporal_preprocessor_name,
+)
 from imindbench.utils.window_slicing import (
     DEFAULT_WINDOW_SLICING_POLICY,
     validate_window_slicing_policy,
@@ -21,7 +24,7 @@ AUTO_MAX_TRAIN_SAMPLES_PER_SUBJECT = "auto"
 
 
 def load_decodable_manifest(*, manifest_dir: str, dataset_provider: str) -> dict:
-    """Load an original cohort, allowing its historical unversioned format."""
+    """Read the provider's cohort only for this prepared-data release."""
     if not isinstance(manifest_dir, str):
         raise TypeError("paths.decodable_subject_sessions_dir must be a str.")
     if not manifest_dir.strip() or manifest_dir != manifest_dir.strip():
@@ -37,14 +40,12 @@ def load_decodable_manifest(*, manifest_dir: str, dataset_provider: str) -> dict
         ) from exc
     if not isinstance(payload, dict):
         raise ValueError(f"Decodable manifest '{path}' must contain a tasks mapping.")
-    # Bundled originals predate this field; an explicit declaration is binding.
     version = payload.get("derived_version")
-    if "derived_version" in payload and (
-        not isinstance(version, str) or version != PREPARED_DATA_VERSION
-    ):
+    if not isinstance(version, str) or version != PREPARED_DATA_VERSION:
         raise ValueError(
-            f"Decodable manifest '{path}' must declare derived_version='{PREPARED_DATA_VERSION}' "
-            "or omit it for a legacy original cohort. Use a matching cohort and evaluator."
+            f"Decodable manifest '{path}' must declare derived_version='{PREPARED_DATA_VERSION}'. "
+            "Use Main manifests selected for this prepared-data release. "
+            "Use iMINDBench 0.1.1 for legacy unversioned or 1.1.2 cohorts."
         )
     tasks = payload.get("tasks")
     if not isinstance(tasks, dict):
@@ -52,12 +53,66 @@ def load_decodable_manifest(*, manifest_dir: str, dataset_provider: str) -> dict
     return tasks
 
 
+def resolve_class_coverage_skip_result(
+    train_class_counts: dict[int, int],
+    val_class_counts: dict[int, int],
+    test_class_counts: dict[int, int],
+    *,
+    merge_val_into_test: bool = False,
+) -> dict | None:
+    """Apply basic evaluation coverage to already-counted selected labels.
+
+    Evaluation needs two observed classes, not every training class. Separate
+    eval splits must contain no unseen labels. The historical sklearn merged
+    mode checks the combined eval split and retains its existing label policy.
+    Callers enable merging only for sklearn; Torch evaluates separate splits.
+    """
+    eval_counts = None
+    if len(train_class_counts) < 2:
+        insufficient = ["train"]
+    elif merge_val_into_test:
+        eval_counts = dict(test_class_counts)
+        for label, count in val_class_counts.items():
+            eval_counts[label] = eval_counts.get(label, 0) + count
+        insufficient = ["eval"] if len(eval_counts) < 2 else []
+    else:
+        insufficient = [
+            split
+            for split, counts in (
+                ("val", val_class_counts),
+                ("test", test_class_counts),
+            )
+            if len(counts) < 2
+        ]
+        if not insufficient:
+            insufficient = [
+                split
+                for split, counts in (
+                    ("val", val_class_counts),
+                    ("test", test_class_counts),
+                )
+                if set(counts).difference(train_class_counts)
+            ]
+    if not insufficient:
+        return None
+    result = {
+        "status": "skipped",
+        "skip_reason": "insufficient_class_coverage",
+        "insufficient_splits": insufficient,
+        "train_class_counts": dict(sorted(train_class_counts.items())),
+        "val_class_counts": dict(sorted(val_class_counts.items())),
+        "test_class_counts": dict(sorted(test_class_counts.items())),
+    }
+    if eval_counts is not None:
+        result["eval_class_counts"] = dict(sorted(eval_counts.items()))
+    return result
+
+
 # =========================
 # Routing
 # =========================
 
-# Keep all provider facts in one place so public/private variants can differ by
-# a small localized patch instead of scattering provider checks across helpers.
+# Keep provider capabilities together for routing and configuration validation.
 _PROVIDER_SPECS: dict[str, dict[str, Any]] = {
     "neuroprobev2": {
         "dataset_class": "NeuroprobeV2",
@@ -218,13 +273,21 @@ def build_processed_split_provider(
     split: str,
     fold_idx: int,
     regime: str,
+    include_subject_sessions: set[tuple[int, int]] | None = None,
 ):
     """Instantiate one split provider object via dataset.provider."""
-    dataset_cls = get_dataset_class(dataset_provider)
+    from imindbench.pipeline.temporal_split import MOVIE_DERIVED_VERSION
 
+    validate_native_temporal_config(dataset_cfg)
+    dataset_cls = get_dataset_class(dataset_provider)
     # Constructor kwargs are intentionally mirrored from dataset_cfg so this
     # helper stays a thin adapter over dataset-class APIs.
-    return dataset_cls(
+    selection_kwargs = (
+        {}
+        if include_subject_sessions is None
+        else {"include_subject_sessions": include_subject_sessions}
+    )
+    provider = dataset_cls(
         root=dataset_cfg.root,
         dirname=dataset_cfg.dirname,
         subset_tier=dataset_cfg.subset_tier,
@@ -237,7 +300,36 @@ def build_processed_split_provider(
         fold=fold_idx,
         uniquify_channel_ids_with_subject=dataset_cfg.uniquify_channel_ids_with_subject,
         uniquify_channel_ids_with_session=dataset_cfg.uniquify_channel_ids_with_session,
+        **selection_kwargs,
     )
+
+    # The provider validates file geometry; use its actual release, never a config mirror.
+    selection = provider.describe_selection()
+    if selection.get("derived_version") != MOVIE_DERIVED_VERSION:
+        raise ValueError(
+            f"This release requires processed {MOVIE_DERIVED_VERSION}. "
+            "Reprepare older recordings for this release. "
+            "Use iMINDBench 0.1.1 for original 1.1.2 recordings."
+        )
+    return provider
+
+
+def validate_native_temporal_config(dataset_cfg) -> None:
+    """Require native training blocks and target-only validation/test splits."""
+    if not hasattr(dataset_cfg, "get"):
+        dataset_cfg = vars(dataset_cfg)
+    if (
+        dataset_cfg.get("provider")
+        not in {"neuroprobev2", "kelesbyd2024", "berezutskayapippi2022"}
+        or dataset_cfg.get("regime") not in {"within-session", "hold-in-session"}
+        or dataset_cfg.get("label_mode") != "binary"
+        or dataset_cfg.get("merge_val_into_test", False)
+        or dataset_cfg.get("window_slicing_policy", "ceil") != "ceil"
+    ):
+        raise ValueError(
+            "Native temporal evaluation requires a supported binary provider, within-session "
+            "or hold-in-session selection, ceil slicing, and separate validation/test"
+        )
 
 
 # =========================
@@ -463,6 +555,7 @@ _TRAIN_SOURCE_ALLOWED_KEYS = {
     "regime",
     "train_sample_fraction",
     "max_train_samples_per_subject",
+    "brain_area_key",
 }
 
 _PREPROCESSOR_CONFIG_DIR = (
@@ -497,6 +590,7 @@ def _parse_optional_train_source_preprocessor(
     # Runtime loads source overrides from preset YAMLs, not the stage registry.
     cfg_path = _PREPROCESSOR_CONFIG_DIR / f"{value}.yaml"
     if not cfg_path.exists():
+        validate_temporal_preprocessor_name(value)
         raise ValueError(
             "dataset.train_sources[].preprocessor must reference an existing "
             f"preprocessor config. Missing '{cfg_path.name}' for provider "
@@ -677,6 +771,9 @@ def resolve_train_source_configs(dataset_cfg: Any) -> list[dict[str, Any]]:
                 source_cfg[key] = raw_source[key]
 
         source_cfg["provider"] = provider
+        source_cfg["brain_area_key"] = _parse_optional_dataset_brain_area_key(
+            raw_source
+        )
         source_cfg["preprocessor"] = _parse_optional_train_source_preprocessor(
             raw_source,
             source_provider=provider,
@@ -694,6 +791,10 @@ def resolve_train_source_configs(dataset_cfg: Any) -> list[dict[str, Any]]:
 
         regime = source_cfg["regime"]
         _validate_provider_regime(dataset_provider=provider, dataset_regime=regime)
+        if regime != "hold-in-session":
+            raise ValueError(
+                "Native temporal train_sources require regime=hold-in-session."
+            )
         _validate_subset_tier(source_cfg["subset_tier"], provider=provider)
 
         if not isinstance(source_cfg["root"], str):
@@ -805,6 +906,7 @@ def _validate_preprocessor_config(cfg, context="preprocessor") -> set[str]:
         return names
     name = _require_non_empty_cfg_str(cfg, section=context, key="name")
     if name not in PREPROCESSOR_REGISTRY:
+        validate_temporal_preprocessor_name(name)
         raise ValueError(f"{context}.name: unknown preprocessor '{name}'.")
     return {name}
 
@@ -827,6 +929,21 @@ def validate_eval_config(cfg: DictConfig) -> None:
     if not isinstance(dataset_cfg, dict):
         raise TypeError("cfg.dataset must resolve to a mapping/dict.")
 
+    if dataset_cfg.get("temporal_split_manifest_dir") is not None:
+        raise ValueError(
+            "temporal_split_manifest_dir was removed; reprepare native temporal H5 files"
+        )
+    retired = {
+        "min_samples_per_class",
+        "main_min_samples_per_class",
+        "main_membership_required",
+    }.intersection(dataset_cfg)
+    if retired:
+        raise ValueError(
+            f"Removed dataset settings: {', '.join(sorted(retired))}. "
+            "Class-count cutoffs belong to decodable manifest generation; "
+            "use decodable_subject_sessions_only and manifest supported_folds for Main selection."
+        )
     validate_window_slicing_policy(
         dataset_cfg.get("window_slicing_policy", DEFAULT_WINDOW_SLICING_POLICY)
     )
@@ -905,7 +1022,7 @@ def validate_eval_config(cfg: DictConfig) -> None:
             )
     # -- model / channel compatibility --
     model_cfg = _require_cfg_mapping(cfg, "model")
-    model_name = _require_non_empty_cfg_str(model_cfg, section="model", key="name")
+    _require_non_empty_cfg_str(model_cfg, section="model", key="name")
     backend = _require_non_empty_cfg_str(model_cfg, section="model", key="backend")
     if backend not in {"sklearn", "torch"}:
         raise ValueError(f"model.backend must be sklearn or torch, got {backend!r}.")
@@ -952,11 +1069,15 @@ def validate_eval_config(cfg: DictConfig) -> None:
             "model.requires_aligned_channels=true. Multi-source training "
             "currently supports only non-aligned variable-channel models."
         )
-    if train_sources and model_name == "diver":
+    multi_layout = model_cfg.get("supports_multi_layout", False)
+    if not isinstance(multi_layout, bool):
+        raise TypeError("model.supports_multi_layout must be a bool.")
+    if (train_sources or regime != "within-session") and (
+        not multi_layout or requires_aligned
+    ):
         raise ValueError(
-            "model=diver is unsupported with dataset.train_sources because DIVER "
-            "input scaling is provider-specific and multi-source batches do not "
-            "currently carry a per-sample provider scaling contract."
+            "Temporal transfer requires model.supports_multi_layout=true and "
+            "model.requires_aligned_channels=false, with a variable-layout head and padding support."
         )
 
     # Derive region-intersection pooling need from (dataset, regime, model).
@@ -1054,3 +1175,5 @@ def validate_eval_config(cfg: DictConfig) -> None:
             value = submitter_cfg.get(key)
             if value is not None and not isinstance(value, str):
                 raise TypeError(f"submitter.{key} must be a str or null.")
+
+    validate_native_temporal_config(dataset_cfg)

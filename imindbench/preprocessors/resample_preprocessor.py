@@ -15,8 +15,7 @@ class ResamplePreprocessor(BasePreprocessor):
     """Resample (channels, time) waveforms to float32 NumPy arrays.
 
     Output length is ceil(input_length * target_rate / source_rate), matching
-    scipy.signal.resample_poly. Crop context windows before resampling so their
-    sample-index metadata is consumed at the original sampling rate.
+    scipy.signal.resample_poly.
     """
 
     def __init__(self, cfg):

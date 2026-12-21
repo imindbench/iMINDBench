@@ -1,11 +1,14 @@
 import io
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import h5py
 import numpy as np
 import pandas as pd
 import pytest
+import torch
+from torch.utils.data import Subset
 from torch_brain.data import ArrayDict, Data, RegularTimeSeries
 
 from imindbench.pipeline.neuroprobe_2025 import (
@@ -21,8 +24,10 @@ def test_interval_export_is_chronological_and_stable(monkeypatch, empty):
         SimpleNamespace(SAMPLING_RATE=2),
         raising=False,
     )
-    items = [] if empty else [((6, 8), 1), ((0, 2), 0), ((2, 4), 2), ((2, 4), 3)]
-    interval = neuroprobe_pipeline._intervals_from_dataset(items)
+    starts = np.array([] if empty else [6, 0, 2, 2], dtype=np.int64)
+    labels = np.array([] if empty else [1, 0, 2, 3], dtype=np.int64)
+    dataset = SimpleNamespace(get_window_bounds=lambda: (starts, starts + 2, labels))
+    interval = neuroprobe_pipeline._intervals_from_dataset(dataset)
     np.testing.assert_array_equal(interval.start, [] if empty else [0, 1, 1, 3])
     np.testing.assert_array_equal(interval.end, [] if empty else [1, 2, 2, 4])
     np.testing.assert_array_equal(interval.label, [] if empty else [0, 2, 3, 1])
@@ -101,12 +106,20 @@ def test_process_prepares_worker_runtime_even_when_processing_is_skipped(
     pipeline_instance.raw_dir = tmp_path / "raw"
     pipeline_instance.processed_dir = tmp_path / "processed"
     pipeline_instance.processed_dir.mkdir(parents=True, exist_ok=True)
-    pipeline_instance.args = SimpleNamespace(reprocess=False, no_splits=False)
+    pipeline_instance.args = SimpleNamespace(reprocess=False, no_splits=True)
     pipeline_instance.update_status = lambda _status: None
 
     input_file = tmp_path / "already_downloaded_asset.h5"
     input_file.touch()
-    (pipeline_instance.processed_dir / input_file.name).touch()
+    with h5py.File(pipeline_instance.processed_dir / input_file.name, "w") as handle:
+        handle.create_group("brainset").attrs["derived_version"] = "1.3.0"
+        for key in ("subject", "session", "domain", "channels", "seeg_data"):
+            handle.create_group(key)
+        handle["seeg_data/data"] = np.zeros((4, 2), dtype=np.float32)
+        handle["channels/id"] = np.array(["a", "b"], dtype="S1")
+        handle.attrs["preparation_settings_json"] = (
+            '{"splits_enabled":false,"pre_offset_s":0.0,"post_offset_s":1.0,"label_files":{}}'
+        )
 
     prepared_raw_dirs = []
     monkeypatch.setattr(
@@ -128,6 +141,7 @@ def test_process_prepares_worker_runtime_even_when_processing_is_skipped(
 
 @pytest.fixture
 def neuroprobe_preparation(tmp_path, monkeypatch):
+    monkeypatch.setattr(neuroprobe_pipeline, "version", lambda _: "0.2.0")
     input_file = tmp_path / "sub_1_trial001.h5"
     signal = np.array([1.0, 2.0, 3.0], dtype=np.float32)
     with h5py.File(input_file, "w") as handle:
@@ -215,11 +229,11 @@ def test_failed_publication_preserves_previous_output(
     assert not list(pipeline.processed_dir.glob("*.tmp"))
 
 
-def test_get_brainset_description_records_dataset_and_neuroprobe_versions():
+def test_get_brainset_description_records_dataset_and_neuroprobe_versions(monkeypatch):
+    monkeypatch.setattr(neuroprobe_pipeline, "version", lambda package: "0.2.0")
     description = neuroprobe_pipeline.get_brainset_description()
-
-    assert description.origin_version == "dataset=0.0.0; neuroprobe=0.1.7"
-    assert description.derived_version == "1.1.2"
+    assert description.origin_version == "dataset=0.0.0; neuroprobe_distribution=0.2.0"
+    assert description.derived_version == "1.3.0"
 
 
 def test_extract_channel_data_adds_btb_lip_and_xyz_coordinate_fields(
@@ -273,6 +287,7 @@ def test_iterate_extract_splits_prepares_and_deduplicates_subject_initialization
         neuroprobe_pipeline.Pipeline
     )
     pipeline_instance.raw_dir = tmp_path / "raw"
+    pipeline_instance.args = SimpleNamespace(reprocess=False, no_splits=False)
     pipeline_instance.update_status = lambda _status: None
 
     prepared_raw_dirs = []
@@ -296,7 +311,7 @@ def test_iterate_extract_splits_prepares_and_deduplicates_subject_initialization
 
     def _fake_extract_and_structure_splits(**kwargs):
         seen_subject_keys.append(sorted(kwargs["all_subjects"].keys()))
-        return {"split_key": object()}, {"split_key": np.array([True], dtype=bool)}
+        return {"split_key": object()}, {"split_key": np.array([True], dtype=bool)}, {}
 
     monkeypatch.setattr(neuroprobe_pipeline, "_prepare_neuroprobe_lib", _fake_prepare)
     monkeypatch.setattr(
@@ -320,7 +335,7 @@ def test_iterate_extract_splits_prepares_and_deduplicates_subject_initialization
         _fake_extract_and_structure_splits,
     )
 
-    split_indices, split_channel_masks = (
+    split_indices, split_channel_masks, temporal = (
         neuroprobe_pipeline.Pipeline.iterate_extract_splits(
             pipeline_instance,
             subject_id=1,
@@ -354,6 +369,10 @@ def test_extract_and_structure_splits_returns_masks_without_mutating_channels(
     val_dataset = SimpleNamespace(electrode_labels=np.array(["B"], dtype=np.str_))
     test_dataset = SimpleNamespace(electrode_labels=np.array(["A", "B"], dtype=np.str_))
     fold = {
+        "temporal_split": {
+            "sampling_rate": 2,
+            "blocks_samples": {"train": [100, 200], "val": [0, 60], "test": [60, 100]},
+        },
         "train_dataset": train_dataset,
         "val_dataset": val_dataset,
         "test_dataset": test_dataset,
@@ -362,10 +381,17 @@ def test_extract_and_structure_splits_returns_masks_without_mutating_channels(
     monkeypatch.setattr(
         neuroprobe_pipeline,
         "neuroprobe_config",
-        SimpleNamespace(NEUROPROBE_TASKS_MAPPING={"speech": object()}),
+        SimpleNamespace(NEUROPROBE_TASKS_MAPPING={"speech": object()}, SAMPLING_RATE=2),
+    )
+    second_fold = dict(
+        fold,
+        temporal_split=dict(
+            fold["temporal_split"],
+            blocks_samples={"train": [0, 100], "val": [100, 140], "test": [140, 200]},
+        ),
     )
     monkeypatch.setattr(
-        neuroprobe_pipeline, "_extract_splits", lambda **_kwargs: [fold]
+        neuroprobe_pipeline, "_extract_splits", lambda **_kwargs: [fold, second_fold]
     )
     monkeypatch.setattr(
         neuroprobe_pipeline,
@@ -373,9 +399,9 @@ def test_extract_and_structure_splits_returns_masks_without_mutating_channels(
         lambda dataset: f"interval-{dataset.electrode_labels[0]}",
     )
 
-    split_indices, split_channel_masks = (
+    split_indices, split_channel_masks, temporal = (
         neuroprobe_pipeline._extract_and_structure_splits(
-            all_subjects={1: object()},
+            all_subjects={1: SimpleNamespace(get_trial_n_samples=lambda _: 200)},
             all_channels={1: channels},
             subject_id=1,
             trial_id=1,
@@ -392,6 +418,104 @@ def test_extract_and_structure_splits_returns_masks_without_mutating_channels(
     assert not hasattr(channels, selector_key)
 
 
+@pytest.mark.parametrize("old_cuts", [False, True])
+@pytest.mark.parametrize("gap_samples", [0, 1])
+def test_native_export_checks_actual_cuts(monkeypatch, old_cuts, gap_samples):
+    # A fractional recording cut and odd-sample gap exercise both rounding steps.
+    sampling_rate, n_samples = 2048, 204801
+    cuts = [51201, 102401, 153601] if old_cuts else [61441, 102401, 143361]
+    early, midpoint, late = cuts
+    layouts = (
+        {"val": [0, early], "test": [early, midpoint], "train": [midpoint, n_samples]},
+        {"train": [0, midpoint], "val": [midpoint, late], "test": [late, n_samples]},
+    )
+    starts = np.arange(2048, 200000, 2048)
+    ends, labels = starts + 2048, np.arange(len(starts)) % 2
+    candidates = SimpleNamespace(
+        electrode_labels=np.array(["A"]),
+        get_window_bounds=lambda: (starts, ends, labels),
+    )
+    folds = []
+    for layout in layouts:
+        blocks = {
+            split: [lo + (gap_samples if lo else 0), hi]
+            for split, (lo, hi) in layout.items()
+        }
+        fold = {
+            "temporal_split": dict(
+                sampling_rate=sampling_rate,
+                blocks_samples=blocks,
+            )
+        }
+        for split, (lo, hi) in blocks.items():
+            fold[f"{split}_dataset"] = Subset(
+                candidates, np.flatnonzero((starts >= lo) & (ends <= hi))
+            )
+        folds.append(fold)
+    monkeypatch.setattr(
+        neuroprobe_pipeline,
+        "neuroprobe_config",
+        SimpleNamespace(
+            NEUROPROBE_TASKS_MAPPING={"speech": "Speech"}, SAMPLING_RATE=sampling_rate
+        ),
+    )
+    monkeypatch.setattr(neuroprobe_pipeline, "_extract_splits", lambda **_: folds)
+    arguments = dict(
+        all_subjects={1: SimpleNamespace(get_trial_n_samples=lambda _: n_samples)},
+        all_channels={1: SimpleNamespace(name=np.array(["A"]))},
+        subject_id=1,
+        trial_id=1,
+        lite=False,
+        nano=False,
+        binary_tasks=True,
+        eval_setting="within_session",
+        gap_s=gap_samples / sampling_rate,
+    )
+    if old_cuts:
+        with pytest.raises(ValueError, match="temporal boundaries differ"):
+            neuroprobe_pipeline._extract_and_structure_splits(**arguments)
+    else:
+        intervals, masks, metadata = neuroprobe_pipeline._extract_and_structure_splits(
+            **arguments
+        )
+        assert len(intervals) == len(masks) == 6
+        assert metadata["blocks"]["0"]["val"] == [0, early / sampling_rate]
+
+
+@pytest.mark.parametrize("indices", [[4, 1, 4], []])
+def test_native_interval_export_preserves_nested_subset_membership(
+    monkeypatch, indices
+):
+    starts = np.arange(6, dtype=np.int64) * 10
+    ends = starts + 4
+    labels = np.arange(6, dtype=np.int64) % 2
+
+    class NativeCandidates:
+        def get_window_bounds(self):
+            return starts, ends, labels
+
+        def __getitem__(self, index):
+            raise AssertionError(
+                "Native interval export must not read individual items"
+            )
+
+    monkeypatch.setattr(
+        neuroprobe_pipeline, "neuroprobe_config", SimpleNamespace(SAMPLING_RATE=2)
+    )
+    base = NativeCandidates()
+    nested = Subset(Subset(base, [5, 3, 0, 2, 4]), indices)
+    interval = neuroprobe_pipeline._intervals_from_dataset(nested)
+    selected = np.array([5, 3, 0, 2, 4], dtype=np.int64)[
+        np.asarray(indices, dtype=np.int64)
+    ]
+    selected = selected[np.argsort(starts[selected], kind="stable")]
+    np.testing.assert_array_equal(interval.start, starts[selected] / 2)
+    np.testing.assert_array_equal(interval.end, ends[selected] / 2)
+    np.testing.assert_array_equal(interval.label, labels[selected])
+    assert interval.start.dtype == interval.end.dtype == np.float64
+    assert interval.label.dtype == np.int64
+
+
 def test_xyz_coordinates_reflect_replaced_source(tmp_path):
     localization = tmp_path / "localization"
     localization.mkdir()
@@ -406,3 +530,57 @@ def test_xyz_coordinates_reflect_replaced_source(tmp_path):
     second = neuroprobe_pipeline._load_btb_xyz_coordinates(str(tmp_path))
     assert first.loc[("sub_1", "A"), "X"] == 1.0
     assert second.loc[("sub_1", "A"), "X"] == 9.0
+
+
+@pytest.mark.parametrize(
+    ("lite", "nano"), [(False, False), (True, False), (False, True)]
+)
+@pytest.mark.parametrize("binary_tasks", [True, False])
+def test_within_session_delegates_selection_to_neuroprobe(
+    monkeypatch, lite, nano, binary_tasks
+):
+    subject = object()
+    split = Mock()
+    monkeypatch.setattr(
+        neuroprobe_pipeline,
+        "neuroprobe",
+        SimpleNamespace(generate_splits_within_session=split),
+        raising=False,
+    )
+    monkeypatch.setattr(
+        neuroprobe_pipeline,
+        "neuroprobe_config",
+        SimpleNamespace(SAMPLING_RATE=2048),
+        raising=False,
+    )
+    folds = neuroprobe_pipeline._extract_splits(
+        all_subjects={1: subject},
+        subject_id=1,
+        trial_id=2,
+        lite=lite,
+        nano=nano,
+        binary_tasks=binary_tasks,
+        eval_name="speech",
+        eval_setting="within_session",
+        context_width_s=2.0,
+        gap_s=1.0,
+        random_seed=17,
+    )
+    assert folds is split.return_value
+    split.assert_called_once_with(
+        test_subject=subject,
+        test_trial_id=2,
+        dtype=torch.float32,
+        eval_name="speech",
+        binary_tasks=binary_tasks,
+        output_indices=True,
+        output_dict=True,
+        start_neural_data_before_word_onset=0,
+        end_neural_data_after_word_onset=2048,
+        lite=lite,
+        nano=nano,
+        max_samples=None,
+        context_width_s=2.0,
+        gap_s=1.0,
+        random_seed=17,
+    )

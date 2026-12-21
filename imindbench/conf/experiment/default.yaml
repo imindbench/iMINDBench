@@ -1,9 +1,15 @@
 # @package _global_
+# All evaluable folds for this release's native temporal recordings.
 paths:
   decodable_subject_sessions_dir: null
 dataset:
+  regime: within-session
   label_mode: binary
   train_same_subject_only: false
   train_sample_fraction: 1.0
   max_train_samples_per_subject: null
   decodable_subject_sessions_only: false
+  merge_val_into_test: false
+  window_slicing_policy: ceil
+runtime:
+  preprocessed_split_cache_enabled: true

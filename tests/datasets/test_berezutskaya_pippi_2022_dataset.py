@@ -1,4 +1,4 @@
-# Reader tests relocated from TorchBrain 3baf560; Apache-2.0.
+# Reader tests relocated from TorchBrain 559c81b; Apache-2.0.
 from pathlib import Path
 
 import h5py
@@ -40,7 +40,7 @@ def _write_mock_h5(
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with h5py.File(path, "w") as h5:
-        h5.create_group("brainset").attrs["derived_version"] = "1.1.2"
+        h5.create_group("brainset").attrs["derived_version"] = "1.3.0"
         channels = h5.create_group("channels")
         channels.create_dataset("id", data=np.array(["0"], dtype="S8"))
         channels.create_dataset("name", data=np.array(["A1"], dtype="S8"))

@@ -1,0 +1,1435 @@
+{
+  "complete": true,
+  "derived_version": "1.3.0",
+  "boundary_fractions": [
+    0.3,
+    0.5,
+    0.7
+  ],
+  "selector_id": "logistic_multistft_or_htnet_500hz_supported_val_mean0p60",
+  "rule_name": "logistic_multistft_or_htnet_500hz_supported_val_mean0p60",
+  "provider": "neuroprobev2",
+  "mean_val_threshold": 0.6,
+  "min_samples_per_class": 10,
+  "selection_rule": "max(mean supported-fold logistic validation AUC, mean supported-fold HTNet validation AUC) > 0.60",
+  "tasks": {
+    "delta_volume": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/delta_volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "delta_volume",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.8316454503086887,
+            "htnet": 0.8415920908629149
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/delta_volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "delta_volume",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.7804460409804733,
+            "htnet": 0.7582225387366536
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/delta_volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "delta_volume",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.8017232439341531,
+            "htnet": 0.7775913991417025
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/delta_volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "delta_volume",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.611646392870047,
+            "htnet": 0.5505631804114804
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/delta_volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "delta_volume",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.7179220917823219,
+            "htnet": 0.7171189079150206
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "face_num": {
+      "subject_sessions": [
+        "sub1_sess1"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/face_num",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "face_num",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6056270913080134,
+            "htnet": 0.5884462923301688
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/face_num",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "face_num",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5126277039728961,
+            "htnet": 0.5151961836737899
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/face_num",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "face_num",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5262133850446806,
+            "htnet": 0.511330935333423
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/face_num",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "face_num",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5060507202739711,
+            "htnet": 0.543826484926873
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/face_num",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "face_num",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.493844550686237,
+            "htnet": 0.48899166880488454
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "frame_brightness": {
+      "subject_sessions": [],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/frame_brightness",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "frame_brightness",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5484712178416391,
+            "htnet": 0.5666364697935267
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/frame_brightness",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "frame_brightness",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5351627751100965,
+            "htnet": 0.5608973184129362
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/frame_brightness",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "frame_brightness",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5776019797246468,
+            "htnet": 0.5948778917645093
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/frame_brightness",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "frame_brightness",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5552131497782362,
+            "htnet": 0.5980682728610403
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/frame_brightness",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "frame_brightness",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.517534386320878,
+            "htnet": 0.5298371628950512
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "global_flow": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/global_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "global_flow",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6761306808958523,
+            "htnet": 0.6123035675947406
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/global_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "global_flow",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6872345773397777,
+            "htnet": 0.6905492514491881
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/global_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "global_flow",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5501111987750674,
+            "htnet": 0.6135191845447321
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/global_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "global_flow",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6127931758557672,
+            "htnet": 0.5990317800271248
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/global_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "global_flow",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.56952153872945,
+            "htnet": 0.5795388863707528
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "gpt2_surprisal": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6309243908697222,
+            "htnet": 0.6097062874079039
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6846111148929931,
+            "htnet": 0.6510899674816332
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5709003664162364,
+            "htnet": 0.5347182299764792
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5685661023516906,
+            "htnet": 0.5511706088422729
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/gpt2_surprisal",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "gpt2_surprisal",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6130011686334438,
+            "htnet": 0.5866914180409224
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "local_flow": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/local_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "local_flow",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6266305002382586,
+            "htnet": 0.5686826134084589
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/local_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "local_flow",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6312490508930769,
+            "htnet": 0.6233786635527232
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/local_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "local_flow",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5565411981738106,
+            "htnet": 0.623214626827336
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/local_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "local_flow",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5332126007911956,
+            "htnet": 0.5663567923473327
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/local_flow",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "local_flow",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.567332848462526,
+            "htnet": 0.5524429930318238
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "onset": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/onset",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "onset",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.961118376952117,
+            "htnet": 0.9587267866327576
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/onset",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "onset",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.9474572965894679,
+            "htnet": 0.9585955524167664
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/onset",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "onset",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.9118959945841036,
+            "htnet": 0.9011582767980643
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/onset",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "onset",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.8943532318191578,
+            "htnet": 0.9216626146712661
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/onset",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "onset",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.9468559075348131,
+            "htnet": 0.9281497675451758
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "pitch": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub4_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/pitch",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "pitch",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6873235970236007,
+            "htnet": 0.6496944530264074
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/pitch",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "pitch",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5900565013169677,
+            "htnet": 0.5538019259670418
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/pitch",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "pitch",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6087883898443066,
+            "htnet": 0.5958999470433108
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/pitch",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "pitch",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5447476214007692,
+            "htnet": 0.522060567609891
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/pitch",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "pitch",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5399922606764019,
+            "htnet": 0.5946455003247519
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "speech": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "speech",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.9726866664222988,
+            "htnet": 0.9740952720074986
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "speech",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.9440260665524987,
+            "htnet": 0.9583914788548066
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "speech",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.8046803407882955,
+            "htnet": 0.8813760348538244
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "speech",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.894686186417085,
+            "htnet": 0.8923889240990999
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "speech",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.8789096659667276,
+            "htnet": 0.8671904864140254
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "volume": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "volume",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.757215301197492,
+            "htnet": 0.7157444377877551
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "volume",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.8346119589044805,
+            "htnet": 0.7453125116069612
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "volume",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6560290062529971,
+            "htnet": 0.7077647635557067
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "volume",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6231896769867903,
+            "htnet": 0.5890565915955517
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/volume",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "volume",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6403103567340794,
+            "htnet": 0.7119418204417267
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "word_gap": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_gap",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_gap",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6249967272175065,
+            "htnet": 0.6350402421335402
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_gap",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_gap",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6653448609970265,
+            "htnet": 0.6507034032767209
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_gap",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_gap",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6001568032649377,
+            "htnet": 0.5988448928920784
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_gap",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_gap",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5072653933596131,
+            "htnet": 0.5273665606066391
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_gap",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_gap",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6130947287815951,
+            "htnet": 0.6799186469558318
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "word_head_pos": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_head_pos",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_head_pos",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6199487874995417,
+            "htnet": 0.6149087024595615
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_head_pos",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_head_pos",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6555147694128367,
+            "htnet": 0.6438558090580146
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_head_pos",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_head_pos",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.580602087249763,
+            "htnet": 0.5559658897517399
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_head_pos",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_head_pos",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5457980091009536,
+            "htnet": 0.5238441841345978
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_head_pos",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_head_pos",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5621540668904377,
+            "htnet": 0.5696186292015981
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_index": {
+      "subject_sessions": [
+        "sub10_sess0",
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_index",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_index",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.7423493343772656,
+            "htnet": 0.7511268356071283
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_index",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_index",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.7928490037549063,
+            "htnet": 0.8337013450654005
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_index",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_index",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.723783904587476,
+            "htnet": 0.6776859720712742
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_index",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_index",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6038689498553222,
+            "htnet": 0.5701562436120493
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_index",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_index",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.773575757201342,
+            "htnet": 0.7616565403281947
+          },
+          "is_main": true
+        }
+      ]
+    },
+    "word_length": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub4_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_length",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_length",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6081301153590374,
+            "htnet": 0.5826364488477187
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_length",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_length",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6532761861872869,
+            "htnet": 0.5932088454147009
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_length",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_length",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5983481194526858,
+            "htnet": 0.6205640146572744
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_length",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_length",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5548649257209286,
+            "htnet": 0.5287572852138305
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_length",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_length",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5844567328765496,
+            "htnet": 0.5698576667604971
+          },
+          "is_main": false
+        }
+      ]
+    },
+    "word_part_speech": {
+      "subject_sessions": [
+        "sub1_sess1",
+        "sub3_sess0",
+        "sub7_sess0"
+      ],
+      "subject_session_details": [
+        {
+          "unit": "neuroprobe/sub1_sess1/word_part_speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_part_speech",
+          "subject_session": "sub1_sess1",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6087678108474374,
+            "htnet": 0.6102984542721726
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub3_sess0/word_part_speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_part_speech",
+          "subject_session": "sub3_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.64385598458746,
+            "htnet": 0.6297123972725703
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub4_sess0/word_part_speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_part_speech",
+          "subject_session": "sub4_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5696107353895409,
+            "htnet": 0.5325583824365004
+          },
+          "is_main": false
+        },
+        {
+          "unit": "neuroprobe/sub7_sess0/word_part_speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_part_speech",
+          "subject_session": "sub7_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.6251325011637143,
+            "htnet": 0.5647986332768234
+          },
+          "is_main": true
+        },
+        {
+          "unit": "neuroprobe/sub10_sess0/word_part_speech",
+          "provider": "neuroprobev2",
+          "dataset": "neuroprobe",
+          "task": "word_part_speech",
+          "subject_session": "sub10_sess0",
+          "supported_folds": [
+            0,
+            1
+          ],
+          "n_val_folds": 2,
+          "validation_auc": {
+            "logistic": 0.5633029910051872,
+            "htnet": 0.559273986101894
+          },
+          "is_main": false
+        }
+      ]
+    }
+  },
+  "migration": {
+    "source": "/home/geeling/Projects/ieeg_project/iMINDBench-experiments/outputs/runs/20261211_fixed30_70_main/analysis/decodable_subject_sessions/logistic_multistft_or_htnet_500hz_supported_val_mean0p60/neuroprobev2.json",
+    "source_sha256": "e4a7f3e626498047b9eb8702e85ca1190767319836c7b086264aeb7748045742"
+  }
+}

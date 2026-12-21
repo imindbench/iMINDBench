@@ -1,4 +1,4 @@
-# Adapted from neuro-galaxy/torch_brain at 3baf5606057463f0653d7c137b5fb150c5bafa8b.
+# Adapted from neuro-galaxy/torch_brain at 559c81b68bd65ca9d89fbc54ea11887280e1e876.
 # SPDX-License-Identifier: Apache-2.0
 
 from __future__ import annotations
@@ -19,7 +19,12 @@ from imindbench.pipeline.pippi_subset_tiers import (
     pippi_subject_numbers_for_subset_tier,
 )
 
-from .utils import get_processed_dir, validate_prepared_recordings
+from .temporal import TemporalBlockDatasetMixin
+from .utils import (
+    get_processed_dir,
+    select_subject_session_recording_ids,
+    validate_prepared_recordings,
+)
 
 SubsetTier = Literal["full", "high-cov", "low-cov"]
 LabelMode = Literal["binary", "multiclass"]
@@ -144,7 +149,9 @@ def _from_recording_id(recording_id: str) -> tuple[int, str, int]:
     return int(match.group("subject")), match.group("acq"), int(match.group("run"))
 
 
-class BerezutskayaPippi2022(MultiChannelDatasetMixin, Dataset):
+class BerezutskayaPippi2022(
+    TemporalBlockDatasetMixin, MultiChannelDatasetMixin, Dataset
+):
     """Pippi movie SEEG dataset prepared from OpenNeuro ds003688.
 
     Each instance operates in exactly one of two mutually-exclusive modes:
@@ -178,6 +185,7 @@ class BerezutskayaPippi2022(MultiChannelDatasetMixin, Dataset):
         uniquify_channel_ids_with_subject: bool = True,
         uniquify_channel_ids_with_session: bool = False,
         dirname: str = "berezutskaya_pippi_2022",
+        include_subject_sessions: set[tuple[int, int]] | None = None,
         **kwargs,
     ):
         if root is None:
@@ -209,8 +217,28 @@ class BerezutskayaPippi2022(MultiChannelDatasetMixin, Dataset):
 
             self._validate_split_args()
             self.h5_regime = H5_REGIME
-            active_recording_ids = self._split_recording_ids()
+            if include_subject_sessions is not None:
+                if self.split != "train" or self.regime != "hold-in-session":
+                    raise ValueError(
+                        "include_subject_sessions requires hold-in-session training."
+                    )
+                eligible = self._eligible_recording_ids_for_subset_tier()
+                recording_pairs = {}
+                for rid in eligible:
+                    subject, _acquisition, run = _from_recording_id(rid)
+                    recording_pairs[rid] = (subject, run)
+                active_recording_ids = select_subject_session_recording_ids(
+                    recording_pairs,
+                    include_subject_sessions,
+                    dataset_dir=self._dataset_dir,
+                )
+            else:
+                active_recording_ids = self._split_recording_ids()
         else:
+            if include_subject_sessions is not None:
+                raise ValueError(
+                    "include_subject_sessions is only valid in split-selection mode."
+                )
             unexpected_split_args = [
                 name
                 for name, value in (
@@ -397,22 +425,24 @@ class BerezutskayaPippi2022(MultiChannelDatasetMixin, Dataset):
                 "split": self.split,
                 "test_subject": self.test_subject,
                 "test_session": self.test_session,
-                "split_key": self._split_key(),
+                "split_key": self.get_split_key(),
             }
         )
+        summary.update(self.describe_temporal_selection())
         return summary
 
-    def _split_key(self) -> str:
+    def get_split_key(self) -> str:
+        """Return the canonical key shared under `splits` and `channel_splits`."""
         return (
             f"{self.subset_tier}${self.label_mode}${self.h5_regime}${self.task}$"
             f"fold{self.fold}${self.split}"
         )
 
     def _interval_attr_path(self) -> str:
-        return f"splits.{self._split_key()}"
+        return f"splits.{self.get_split_key()}"
 
     def _channel_split_attr_path(self) -> str:
-        return f"channel_splits.{self._split_key()}"
+        return f"channel_splits.{self.get_split_key()}"
 
     def _validate_split_args(self) -> None:
         if self.subset_tier not in VALID_SUBSET_TIERS:

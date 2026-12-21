@@ -53,8 +53,6 @@ class StandardizationPreprocessor(BasePreprocessor):
           different natural scales.
     """
 
-    is_standardization_stage = True
-
     VARIABLE_MODES = {
         "global_feature",
         "global_scalar",
